@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<com.google.android.material.switchmaterial.SwitchMaterial
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/switch2"
+    android:paddingEnd="@dimen/_2sdp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:thumb="@drawable/check_toggle_thumb"
+    app:thumbTint="@color/white"
+    style="@style/CheckToggle"
+    android:contentDescription="@string/app_name"/>

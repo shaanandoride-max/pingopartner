@@ -1,0 +1,643 @@
+package com.pingo.partner.fragments;
+
+import android.annotation.SuppressLint;
+import android.app.ProgressDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import androidx.viewpager.widget.ViewPager;
+
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.NoConnectionError;
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.TimeoutError;
+import com.android.volley.VolleyError;
+import com.android.volley.VolleyLog;
+import com.android.volley.toolbox.StringRequest;
+import com.google.gson.Gson;
+import com.pingo.partner.App;
+import com.pingo.partner.R;
+import com.pingo.partner.activity.DriverJobActivity;
+import com.pingo.partner.activity.ForSalePage;
+import com.pingo.partner.activity.InvoiceActivity;
+import com.pingo.partner.activity.LeadsBookingDetail;
+import com.pingo.partner.activity.MainActivity;
+import com.pingo.partner.activity.Membership;
+import com.pingo.partner.activity.MyDriversAndCabs;
+import com.pingo.partner.activity.availablecars.AllAvailCars;
+import com.pingo.partner.activity.postbookings.AllPostBookings;
+import com.pingo.partner.adapters.BookingAdapter;
+import com.pingo.partner.adapters.SliderAdapter;
+import com.pingo.partner.helper.Constant;
+import com.pingo.partner.helper.Session;
+import com.pingo.partner.model.BookingModel;
+import com.pingo.partner.model.Slider;
+import com.pingo.partner.service.AddMoneyToWallet;
+import com.pingo.partner.util.BaseUrl;
+import com.pingo.partner.util.CustomVolleyJsonRequest;
+import com.pingo.partner.util.MultiLanguageApp;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Timer;
+import java.util.TimerTask;
+
+public class HomeFragment extends Fragment {
+
+    private final List<BookingModel> bookingModels = new ArrayList<>();
+    private final List<BookingModel> leadsBookingModels = new ArrayList<>();
+    private BookingAdapter bookingAdapter;
+    private RecyclerView recyclerView;
+    private SwipeRefreshLayout refreshLayout;
+    private Context activity;
+    private ProgressDialog progressDialog;
+    private HomeFragment fragment;
+    private TextView pendingText;
+
+    private ViewPager mPager;
+    private ArrayList<Slider> sliderArrayList;
+    private LinearLayout mMarkersLayout;
+    private int size;
+    private Handler handler;
+    private Runnable Update;
+    private int currentPage = 0;
+    private Timer swipeTimer;
+
+    String notificationBookingId = "";
+
+    int listCount = 0;
+
+    String TAG = "HomeFragmentData";
+
+    public HomeFragment() {
+        // Required empty public constructor
+    }
+
+    @SuppressLint("MissingInflatedId")
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        // Inflate the layout for this fragment
+        View view = inflater.inflate(R.layout.fragment_home, container, false);
+        activity = getActivity();
+
+        if (getArguments() != null) {
+            try {
+                notificationBookingId = getArguments().getString("bookingId");
+                Log.d("LeadsNewBookingId", "Received data: " + notificationBookingId);
+            } catch (Exception e) {
+//                throw new RuntimeException(e);
+            }
+            Log.d("LeadsNewBookingId", "Received data: " + notificationBookingId);
+        }
+
+
+        fragment = this;
+        bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false);
+        recyclerView = view.findViewById(R.id.recyclerviewhome);
+        pendingText = view.findViewById(R.id.pending_text);
+        refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
+        LinearLayout lvl_itemclick = view.findViewById(R.id.lvl_itemclick);
+        lvl_itemclick.setOnClickListener(view1 -> {
+            getActivity().overridePendingTransition(R.anim.enter, R.anim.exit);
+            Constant.goToNextActivity(activity, AllPostBookings.class);
+        });
+
+        LinearLayout lvl_itemclick2 = view.findViewById(R.id.lvl_itemclick2);
+        lvl_itemclick2.setOnClickListener(view1 -> {
+            getActivity().overridePendingTransition(R.anim.enter, R.anim.exit);
+            Constant.goToNextActivity(activity, AllAvailCars.class);
+        });
+
+        LinearLayout lvl_itemclick3 = view.findViewById(R.id.lvl_itemclick3);
+        lvl_itemclick3.setOnClickListener(view1 -> {
+            getActivity().overridePendingTransition(R.anim.enter, R.anim.exit);
+            Constant.goToNextActivity(activity, Membership.class);
+        });
+
+        LinearLayout lvl_itemclick4 = view.findViewById(R.id.lvl_itemclick4);
+        lvl_itemclick4.setOnClickListener(view1 -> {
+            getActivity().overridePendingTransition(R.anim.enter, R.anim.exit);
+            Constant.goToNextActivity(activity, DriverJobActivity.class);
+        });
+
+        LinearLayout lvl_forSaleItemclick = view.findViewById(R.id.forSale);
+        lvl_forSaleItemclick.setOnClickListener(view1 -> {
+            Intent forSaleList = new Intent(getActivity(), ForSalePage.class);
+            startActivity(forSaleList);
+        });
+        LinearLayout lvl_itemclick6 = view.findViewById(R.id.lvl_itemclick6);
+        lvl_itemclick6.setOnClickListener(view1 -> {
+            Intent cabsList = new Intent(getActivity(), MyDriversAndCabs.class);
+            startActivity(cabsList);
+        });
+
+        LinearLayout invoiceLayout = view.findViewById(R.id.invoiceLayout);
+        invoiceLayout.setOnClickListener(view1 -> {
+            Intent invoiceClass = new Intent(getActivity(), InvoiceActivity.class);
+//            requireActivity().finish();
+            startActivity(invoiceClass);
+        });
+
+        LinearLayoutManager manager = new LinearLayoutManager(activity);
+        recyclerView.setLayoutManager(manager);
+        recyclerView.setAdapter(bookingAdapter);
+        refreshLayout.setRefreshing(true);
+        refreshLayout.setOnRefreshListener(() -> {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+            HomeFragment.this.GetSlider(view);
+        });
+        getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+        GetSlider(view);
+        return view;
+    }
+
+    private void GetSlider(View view) {
+        String url = BaseUrl.BASE_URL + "get_slider.php";
+        Log.e("GetSlider", "GetSlider START");
+        StringRequest jsonObjReq = new StringRequest(Request.Method.POST,
+                url,
+                response -> {
+                    try {
+                        sliderArrayList = new ArrayList<>();
+                        Log.e("GetSlider", "onResponse: " + response);
+                        JSONObject json = new JSONObject(response);
+                        JSONObject msg = json.getJSONObject("msg");
+                        String etat = msg.getString("etat");
+                        if (etat.equals("1")) {
+                            for (int i = 0; i < (msg.length() - 1); i++) {
+                                JSONObject jsonObject = msg.getJSONObject(String.valueOf(i));
+                                sliderArrayList.add(new Slider(jsonObject.getString("type"), jsonObject.getString("type_id"), jsonObject.getString("type"), jsonObject.getString("img"),
+                                        jsonObject.getString("contact"),jsonObject.getString("banner_url")));
+                            }
+                            mMarkersLayout = view.findViewById(R.id.layout_markers);
+                            mPager = view.findViewById(R.id.pager);
+                            mPager.setAdapter(new SliderAdapter(sliderArrayList, getActivity(), R.layout.lyt_slider, "home"));
+                            size = msg.length();
+
+                            App.addMarkers(0, sliderArrayList, mMarkersLayout, getActivity());
+                            handler = new Handler();
+                            Update = () -> {
+                                if (currentPage == size) {
+                                    currentPage = 0;
+                                }
+                                try {
+                                    mPager.setCurrentItem(currentPage++, true);
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+                            };
+                            swipeTimer = new Timer();
+                            swipeTimer.schedule(new TimerTask() {
+                                @Override
+                                public void run() {
+                                    handler.post(Update);
+                                }
+                            }, 6000, 6000);
+                        }
+                    } catch (JSONException e) {
+                        e.printStackTrace();
+                    }
+                }, error -> {
+            Log.e("GetSlider error:", "Check Your Internet Connection!" + error.getMessage());
+        }) {
+            @Override
+            protected Map<String, String> getParams() {
+                return new HashMap<>();
+            }
+        };
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq);
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                10000,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        Log.e("GetSlider", "GetSlider END");
+    }
+
+    private void getBookingList(String string) {
+        bookingModels.clear();
+        listCount = 0;
+        getOtherAppsUrlLiat();
+        getLeadsBookingList(notificationBookingId);
+        String tag_json_obj = "json_login_req";
+       /* pendingText.setVisibility(View.GONE);
+        recyclerView.setVisibility(View.GONE);*/
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_booking", "fetch");
+        params.put("vendor_id", string);
+        Log.e("TAG", "getBookingList: " + params);
+        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.BOOKING_API, params, response -> {
+            Log.d(TAG, " getBookingList:- "+response.toString());
+            try {
+                if (refreshLayout != null) {
+                    refreshLayout.setRefreshing(false);
+                }
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    bookingAdapter.notifyDataSetChanged();
+                    JSONArray jsonArray = response.getJSONArray("0");
+                    for (int i = 0; i < jsonArray.length(); i++) {
+                        JSONObject jsonObject = jsonArray.getJSONObject(i);
+//                        if (jsonObject.getString("status").equalsIgnoreCase("vendor_pass")) {
+//                                if (jsonObject.getString("status") != null) {
+                        BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
+                        /*model.setId(jsonObject.getString("id"));
+                        model.setStatus(jsonObject.getString("status"));
+                        model.setBooking_from(jsonObject.getString("booking_from"));
+                        model.setBooking_to(jsonObject.getString("booking_to"));
+                        model.setPickup_date(jsonObject.getString("pickup_date"));
+                        model.setPickup_time(jsonObject.getString("pickup_time"));
+                        model.setPickup_address(jsonObject.getString("pickup_address"));
+                        model.setPrice(jsonObject.getString("price"));
+                        model.setCab_type(jsonObject.getString("cab_type"));
+                        model.setTrip_type(jsonObject.getString("trip_type"));
+                        model.setToll_tax(jsonObject.getString("toll_tax"));
+                        model.setDriver_id(jsonObject.getString("driver_id"));
+                        model.setCab_id(jsonObject.getString("cab_id"));
+                        model.setDrop_date(jsonObject.getString("drop_date"));
+                        model.setAdmin_commission(jsonObject.getString("admin_commission"));
+                        model.setTax(jsonObject.getString("tax"));
+
+//                        model.setLeadsBooking(false);
+
+//                        Log.e("12e4",jsonObject.getString("status"));
+//                        if (jsonObject.getString("status").equals("")){
+//
+//                        }
+                        if (jsonObject.has("image"))
+                            model.setImage(jsonObject.getString("image"));
+                        if (jsonObject.has("post_by_name"))
+                            model.setPost_by_name(jsonObject.getString("post_by_name"));
+                        if (jsonObject.has("accept_time"))
+                            model.setAccept_Time(jsonObject.getString("accept_time"));
+                        if (jsonObject.has("booking_days"))
+                            model.setNo_of_days(jsonObject.getString("booking_days"));
+                        if (jsonObject.has("number_of_passenger"))
+                            model.setNo_of_people(jsonObject.getString("number_of_passenger"));
+                        if (jsonObject.has("booking_hrs"))
+                            model.setBooking_hrs(jsonObject.getString("booking_hrs"));
+
+                        if (jsonObject.has("bidding_id")) {
+                            model.setBidding_id(jsonObject.getString("bidding_id"));
+                        }
+                        if (jsonObject.has("distance"))
+                            model.setDistance(jsonObject.getString("distance"));
+                        if (jsonObject.has("remark"))
+                            model.setRemark(jsonObject.getString("remark"));
+                        if (jsonObject.has("cab_image"))
+                            model.setCab_img(jsonObject.getString("cab_image"));
+                        if (jsonObject.has("luggage"))
+                            model.setLuggage(jsonObject.getString("luggage"));
+                        if (jsonObject.has("night_charge"))
+                            model.setNight_charge(jsonObject.getString("night_charge"));
+                        if (jsonObject.has("parking"))
+                            model.setParking(jsonObject.getString("parking"));
+                        if (jsonObject.has("extra_price"))
+                            model.setExtra_price(jsonObject.getString("extra_price"));*/
+
+                        if (model.getStatus().equalsIgnoreCase("confirmed")|| model.getStatus().equalsIgnoreCase("vendor_pass")){
+                            Log.e("json_filter", "onSuccess: " + jsonObject);
+
+                            model.setBookingOwnerType("Pingo");
+                            bookingModels.add(model);
+                        }
+                    }
+
+                    if (bookingModels.isEmpty() || bookingModels.size() > listCount){
+                        setListAdapter();
+                    }
+
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, new Response.ErrorListener() {
+
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                error.printStackTrace();
+                if (refreshLayout != null) {
+                    refreshLayout.setRefreshing(false);
+                }
+
+                VolleyLog.d("TAG", "Error: " + error.getMessage());
+               /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                    Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
+                }*/
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void hideProgressDialog() {
+        if (progressDialog != null && progressDialog.isShowing()) {
+            progressDialog.dismiss();
+        }
+    }
+
+    private void showProgressDialog() {
+        if (progressDialog != null && !progressDialog.isShowing()) {
+            progressDialog.show();
+        }
+    }
+
+    public void AcceptRejectBooking(final String id, final boolean isAccept, final String adminCommision) {
+        if (activity != null) {
+            progressDialog = new ProgressDialog(activity);
+            progressDialog.setTitle("Updating Data");
+            progressDialog.setMessage("Please Wait...");
+            progressDialog.setCancelable(false);
+            progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+        }
+
+        showProgressDialog();
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("update_booking", "upd");
+        params.put("booking_id", id);
+        params.put("vendor_id", Constant.getString(activity, Session.VENDOR_ID));
+        if (isAccept) {
+            params.put("status", "confirmed");
+        } else {
+            params.put("status", "cancelled");
+        }
+        Log.e("TAG", "AcceptRejectBooking: " + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.BOOKING_API, params, new Response.Listener<JSONObject>() {
+            @Override
+            public void onResponse(JSONObject response) {
+                Log.d("TAG", response.toString());
+                try {
+                    hideProgressDialog();
+                    boolean status = response.getBoolean("status");
+                    if (status) {
+                        if (isAccept) {
+                            Constant.showToast(activity, "Accept Successfully...", 1);
+                            int UserAmount = Integer.parseInt(Constant.getString(activity, Session.WALLET_AMOUNT));
+                            Log.e("TAG", "onClick: balanceLeft" + UserAmount);
+                            int balanceLeft = UserAmount - Integer.parseInt(adminCommision);
+                            Log.e("TAG", "onClick: balanceLeft" + balanceLeft);
+                            Constant.setString(activity, Session.WALLET_AMOUNT, String.valueOf(balanceLeft));
+                            Intent serviceIntent = new Intent(activity, AddMoneyToWallet.class);
+                            serviceIntent.putExtra("points", Constant.getString(activity, Session.WALLET_AMOUNT));
+                            serviceIntent.putExtra("action", "Admin Commission Amount for booking id: " + id);
+                            serviceIntent.putExtra("txn_type", "debit");
+                            serviceIntent.putExtra("txn_amount", adminCommision);
+                            activity.startService(serviceIntent);
+                            ((MainActivity) activity).updatenavigationHeader();
+                        } else {
+                            Constant.showToast(activity, "Reject Successfully...", 1);
+                        }
+                        getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+                    } else {
+                        if (response.getString("message").equalsIgnoreCase("This Booking is Already Assign to Another Vendor")) {
+                            Constant.showToast(activity, response.getString("message"), 1);
+                            getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+                            return;
+                        }
+                        Constant.showToast(activity, "Not Updated Try Again...", 1);
+                    }
+                } catch (JSONException e) {
+                    hideProgressDialog();
+                    e.printStackTrace();
+                }
+            }
+        }, new Response.ErrorListener() {
+
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                error.printStackTrace();
+                VolleyLog.d("TAG", "Error: " + error.getMessage());
+                hideProgressDialog();
+               /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                    Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
+                }*/
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void getOtherAppsUrlLiat() {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_url", "fetch");
+        Log.e(TAG, "getCabZ4youBookingLiat: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.OTHER_API, params, response -> {
+            Log.d(TAG, " RESPONSE:- "+response.toString());
+
+            try {
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    // Parse the 'output' array
+                    JSONArray outputArray = response.getJSONArray("output");
+                    for (int i = 0; i < outputArray.length(); i++) {
+                        JSONObject outputObject = outputArray.getJSONObject(i);
+                        if (outputObject.getString("company_name").equalsIgnoreCase("Cabz4you")) {
+                            if (outputObject.has("booking")) {
+                                // Save booking data in a string
+                                String bookingUrl = outputObject.getString("booking");
+                                String baseUrl = outputObject.getString("api_url");
+                                Log.d(TAG, "Image URL: " + baseUrl);
+                                getOthersAppBookings(baseUrl, bookingUrl);
+                            }
+                        }
+                    }
+                }else {
+                    Constant.showToast(getActivity(), response.getString("message"), 1);
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(getActivity(), getResources().getString(R.string.connection_time_out), 1);
+            }*/
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+
+    }
+
+    public void getOthersAppBookings(String baseUrl,String bookingUrl){
+        String tag_json_obj1 = "json_other_api_req";
+        Map<String, String> params1 = new HashMap<String, String>();
+        params1.put("get_booking", "fetch");
+        params1.put("vendor_type", "0");
+        params1.put("vendor_id", Constant.getString(getContext(), Session.VENDOR_ID));
+        params1.put("screen", "home");
+        Log.e(TAG, "other_api: " + params1);
+
+        CustomVolleyJsonRequest jsonObjReq1 = new CustomVolleyJsonRequest(Request.Method.POST,
+                bookingUrl, params1, response1 -> {
+
+            Log.d(TAG, "other_api response:-" + response1.toString());
+
+            try {
+                boolean otherApiStatus = response1.getBoolean("status");
+                if (otherApiStatus) {
+                    JSONArray jsonArray = response1.getJSONArray("0");
+                    for (int bookingItmes = 0; bookingItmes < jsonArray.length(); bookingItmes++) {
+                        JSONObject jsonObject = jsonArray.getJSONObject(bookingItmes);
+                        if (jsonObject.getString("status").equalsIgnoreCase("vendor_pass") ||
+                                jsonObject.getString("status").equalsIgnoreCase("confirmed")) {
+                            BookingModel model = new Gson().fromJson(jsonObject.toString().replaceAll("\\n", ""), BookingModel.class);
+                            model.setBookingOwnerType("CabZ");
+                            model.setImage(baseUrl+model.getImage());
+                            bookingModels.add(model);
+                        }
+                    }
+                    if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
+                        setListAdapter();
+                    }
+                } else {
+                    Constant.showToast(getActivity(), response1.getString("message"), 1);
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(getActivity(), getResources().getString(R.string.connection_time_out), 1);
+            }*/
+        });
+        jsonObjReq1.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq1, tag_json_obj1);
+    }
+
+    private void getLeadsBookingList(String id) {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("get_lead", "fetch");
+        Log.e("TAG", "getBookingList: " + params);
+
+        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.Leads, params, response -> {
+            Log.d("LeadsNewBookingId", response.toString());
+
+            try {
+                // Check if the status is true
+                if (response.getBoolean("status")) {
+                    // Get the msg array from the response
+                    JSONArray msgArray = response.getJSONArray("msg");
+
+                    // Loop through the msg array and populate the ArrayList
+                    for (int i = 0; i < msgArray.length(); i++) {
+                        JSONObject leadJson = msgArray.getJSONObject(i);
+                        BookingModel model = new BookingModel();
+                        model.setLeadsBooking(true);
+                        model.setId(leadJson.getString("id"));
+                        model.setBooking_from(leadJson.getString("pickup_address"));
+                        model.setBooking_to(leadJson.getString("drop_address"));
+                        model.setPickup_address(leadJson.getString("pickup_address"));
+                        model.setCab_type(leadJson.getString("vehicle"));
+                        model.setContact(leadJson.getString("phone"));
+                        model.setStatus(leadJson.getString("status"));
+                        model.setMessage(leadJson.getString("message"));
+                        model.setCreated_at(leadJson.getString("created_at"));
+
+
+                        if (!id.isEmpty() && id.equalsIgnoreCase(leadJson.getString("id"))){
+                            Log.d("LeadsNewBookingId","id:- "+ leadJson.getString("id") + " notificationBookingId:- "+id);
+                            Log.d("LeadsNewBookingId", "Received data: " + " id:- "+model.getId()+ " pickup_address:- "+
+                                    model.getBooking_from()+" drop_address:- "+model.getBooking_to()+" message:- "+model.getMessage());
+                            Intent serviceIntent = new Intent(getContext(), LeadsBookingDetail.class);
+                            serviceIntent.putExtra("bookingData", model);
+                            activity.startActivity(serviceIntent);
+                            return;
+                        }
+
+                        model.setBookingOwnerType("Leads");
+                        bookingModels.add(model);
+
+                    }
+
+                    if (bookingModels.isEmpty() || bookingModels.size() > listCount){
+                        setListAdapter();
+                    }
+                    // Now you can use the leadBookings ArrayList as needed
+                    // For example, you can notify an adapter or update the UI
+
+                } else {
+                    Log.e("TAG", "Status is false: " + response.getString("msg"));
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+                Log.e("TAG", "JSON Parsing error: " + e.getMessage());
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+           /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
+            }*/
+        });
+
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    public void setListAdapter(){
+        listCount = bookingModels.size();
+        bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false);
+        recyclerView.setAdapter(bookingAdapter);
+
+        if (bookingModels.isEmpty()) {
+            pendingText.setVisibility(View.VISIBLE);
+            recyclerView.setVisibility(View.GONE);
+        } else {
+            pendingText.setVisibility(View.GONE);
+            recyclerView.setVisibility(View.VISIBLE);
+        }
+    }
+
+}

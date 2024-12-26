@@ -1,0 +1,148 @@
+<resources>
+    <string name="app_name" translatable="false">Pingo Partner</string>
+    <!--    for accepting the bookings of other app such as cabz-->
+    <string name="company_type" translatable="false">Pingo Partner</string>
+
+    <string name="action_settings">Settings</string>
+    <string name="text_hindi" translatable="false"> हिंदी </string>
+    <string name="text_english" translatable="false">English</string>
+
+    <string name="terms_and_condition_url" translatable="false">https://google.com</string>
+
+    <string name="next">Next</string>
+    <string name="mobile_no">Mobile No.</string>
+    <string name="enter_otp">Enter OTP</string>
+    <string name="get_otp">Get OTP</string>
+    <string name="resend_otp">Didn\'t receive OTP? <font color='#1162A0'>RESEND</font>"</string>
+    <string name="new_to_driver">Enter your 10 digit mobile number</string>
+    <string name="term_and_condtions">By clicking on Register you will Accept <font color='#1162A0'>Terms and Condition</font></string>
+    <string name="connection_time_out">Please Check your Internet connection…</string>
+    <string name="design_by">Design by : Creative Digital Infotech</string>
+    <string name="call_number" translatable="false">9717119152</string>
+    <string name="full_name">Full Name</string>
+    <string name="email">Email</string>
+    <string name="register">Register</string>
+    <string name="alternative_no">Alternative Number</string>
+    <string name="profile">Your Profile</string>
+    <string name="name">Name</string>
+    <string name="pin_code">Pin Code</string>
+    <string name="address">Address</string>
+    <string name="update_profile">Update Profile</string>
+    <string name="incomplete_profile">Incomplete Profile</string>
+    <string name="update_profile_first">Update Your Profile</string>
+    <string name="menu_home">Home</string>
+    <string name="booking">Bookings</string>
+    <string name="booking_id"><font color='#FF0000'>Booking ID : </font></string>
+    <string name="transactions">Transfer History</string>
+    <string name="statement">Statement</string>
+    <string name="my_cities">Manage Cities</string>
+    <string name="logout">Logout</string>
+    <string name="services">Services</string>
+    <string name="free_v_card">Free Digital VCard</string>
+    <string name="taxi_billing">Taxi Billing Software</string>
+    <string name="taxi_fleet">Taxi Fleet Manager</string>
+
+    <string name="navigation_drawer_open" translatable="false">Open navigation drawer</string>
+    <string name="navigation_drawer_close" translatable="false">Close navigation drawer</string>
+    <string name="my_account">My Account</string>
+    <string name="add_money">Add Now</string>
+    <string name="select_state">Select State</string>
+    <string name="select_city">Select City</string>
+    <string name="submit">Submit</string>
+    <string name="add_cab">Add Cab</string>
+    <string name="select_cab">Select Cab</string>
+    <string name="select_trip">Select Trip</string>
+    <string name="add_driver">Add Driver</string>
+    <string name="getStart">LET\'S GO!</string>
+    <string name="view_more">View More</string>
+    <string name="currency">₹</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="chat">Chat</string>
+    <string name="pending1">New Booking</string>
+    <string name="accept">Accepted</string>
+    <string name="rejected">Rejected Booking</string>
+    <string name="completed">Completed Booking</string>
+    <string name="empty_complete">No Completed Booking</string>
+    <string name="empty_reject">No Rejected Booking</string>
+    <string name="empty_accept">No Accepted Booking</string>
+    <string name="empty_pending">No New Bookings</string>
+
+    <string name="anything" translatable="false">anything</string>
+    <string name="refer_earn">Refer And Earn</string>
+    <string name="your_refer_code">Your Referal Code</string>
+    <string name="tap_copy">Tap HERE To Copy!</string>
+    <string name="refer_code_copied">Refer Code Copied!</string>
+    <string name="trip_prompt">Select Trip Type</string>
+    <string name="allowance_prompt">Driver Allowance</string>
+    <string name="tax_prompt">Tax</string>
+    <string name="toll_tax_prompt">Toll Tax</string>
+    <string name="post_booking">Post Booking</string>
+    <string name="post_new_ride">CREATE BOOKING</string>
+    <string name="post_bookings">MY POST BOOKING</string>
+    <string name="cabs_drivers">Cabs/Drivers</string>
+    <string name="my_cabs">My Cabs</string>
+    <string name="my_drivers">My Drivers</string>
+    <string name="account">ACCOUNT</string>
+    <string name="membership">Membership</string>
+    <string name="help_support">Help And Support</string>
+    <string name="support">Support</string>
+    <string name="penalty">Penalty Chart</string>
+    <string name="notification">Notification</string>
+    <string name="requirements">POST BOOKING</string>
+    <string name="available_cars">FREE VEHICLE</string>
+    <string name="training_videos">Training Videos</string>
+    <string name="vendor_groups">Vendor Groups</string>
+    <string name="wallet_balance">Wallet Balance :</string>
+    <string name="city_note">NOTE :- You will be notified for selected Cities only!</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="refund_policy">Refund Policy</string>
+
+    <string name="show_less">show Less</string>
+
+    <string name="donation">Donation</string>
+
+    <string name="language">Language</string>
+
+
+    <string name="trip_details"><b>Trip Details</b></string>
+    <string name="dv_details"><b>Driver And Vehicle Details</b></string>
+    <string name="tp_details"><b>Tax and Other Payment Details</b></string>
+
+    <string-array name="trip_arrays">
+        <item>Select Trip</item>
+        <item>One Way</item>
+        <item>Round Trip</item>
+    </string-array>
+
+    <string-array name="incl_allowance">
+        <item>Select Driver Allowance</item>
+        <item>Exclude</item>
+        <item>Include</item>
+    </string-array>
+
+    <string-array name="parking">
+        <item>Select Parking</item>
+        <item>Exclude</item>
+        <item>Include</item>
+    </string-array>
+    <string-array name="incl_tax">
+        <item>Select Tax</item>
+        <item>Exclude</item>
+        <item>Include</item>
+    </string-array>
+    <string-array name="incl_toll_tax">
+        <item>Select Toll</item>
+        <item>Exclude</item>
+        <item>Include</item>
+    </string-array>
+
+    <string-array name="HrsMin">
+        <item>Mins</item>
+        <item>Hrs</item>
+    </string-array>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!--        <string name="admob_app_id" translatable="false">ca-app-pub-6537688887642449~1434998103</string>-->
+    <string name="admob_app_id" translatable="false">ca-app-pub-1368442877934651~1028647887</string>
+</resources>

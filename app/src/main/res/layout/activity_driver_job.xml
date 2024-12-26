@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".activity.DriverJobActivity">
+
+    <include layout="@layout/toolbar" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="56dp"
+        android:layout_alignParentTop="true"
+        android:layout_above="@+id/buttonCreateJob"
+        android:orientation="vertical">
+
+        <RelativeLayout
+            android:id="@+id/path_lyt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/_10sdp"
+            android:paddingTop="@dimen/_5sdp"
+            android:paddingEnd="@dimen/_10sdp"
+            android:visibility="visible">
+
+            <RadioGroup
+                android:id="@+id/radio"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:background="@drawable/radiogroup_bg"
+                android:fadingEdge="vertical"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/all_job"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/rb_bg_path_selected"
+                    android:button="@android:color/transparent"
+                    android:checked="true"
+                    android:fontFamily="@font/roboto_slab_bold"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="All Jobs"
+                    android:textAllCaps="true"
+                    android:textColor="@color/radiobuttoncolor2"
+                    android:textSize="14sp" />
+
+                <RadioButton
+                    android:id="@+id/my_job"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:button="@android:color/transparent"
+                    android:buttonTint="@color/colorPrimaryDark"
+                    android:checked="false"
+                    android:fontFamily="@font/roboto_slab_bold"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="My Job"
+                    android:textAllCaps="true"
+                    android:textColor="@color/radiobuttoncolor2"
+                    android:textSize="14sp" />
+
+            </RadioGroup>
+
+        </RelativeLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvJobs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/buttonCreateJob"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:text="Hire A Driver"
+        android:layout_marginBottom="16dp" />
+
+</RelativeLayout>

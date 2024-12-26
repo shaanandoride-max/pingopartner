@@ -1,0 +1,6 @@
+<!-- res/xml/pdf_file_paths.xml -->
+<paths >
+    <external-path
+        name="external_files"
+        path="Documents/Invoices/" />
+</paths>

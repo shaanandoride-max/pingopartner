@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32"
+        tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+    <application
+        android:name=".util.MultiLanguageApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/my_logo"
+        android:label="@string/app_name"
+        android:requestLegacyExternalStorage="true"
+        android:roundIcon="@mipmap/my_logo"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".activity.AddSaleItem"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ForSalePage"
+            android:exported="false" />
+        <activity
+            android:name=".activity.DonationPage"
+            android:exported="false"
+            android:windowSoftInputMode="adjustPan" />
+        <activity
+            android:name=".activity.CabZBookingDetails"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ChatDetailsPage"
+            android:exported="true" />
+        <activity
+            android:name=".activity.LeadsBookingDetail"
+            android:exported="false" />
+        <activity
+            android:name=".activity.InvoiceHistory"
+            android:exported="false" />
+        <activity
+            android:name=".activity.InvoiceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activity.MyDriversAndCabs"
+            android:exported="false" />
+        <activity
+            android:name=".activity.CreateJobPostActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.DriverJobActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.postbookings.MyPostBookings"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.postbookings.AllPostBookings"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.CityActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.postbookings.PostBookingDetail"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.BookingDetail"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.Membership"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.SupportActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.WebViewActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.TransHistoryActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.inboxActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.ReferAndEarn"
+            android:exported="false"
+            android:theme="@style/CustomTheme" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
+
+        <activity
+            android:name=".activity.BookingActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.DriverActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.CabListActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.PenaltyChart"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.postbookings.PostNewRide"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.availablecars.AllAvailCars"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.availablecars.AvailNewCar"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.ThanksOrder"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.AccountActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.ProfileActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.RegisterActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.LoginActivity"
+            android:exported="false"
+            android:theme="@style/NoActionBar"
+            android:windowSoftInputMode="adjustNothing" />
+        <activity
+            android:name=".activity.WelcomeScreen"
+            android:exported="false"
+            android:theme="@style/NoActionBar" />
+        <activity
+            android:name=".activity.SplashActivity"
+            android:exported="true"
+            android:theme="@style/AppFullScreenTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".activity.MainActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/NoActionBar" /> <!-- Add Your Merchant key of Razer Pay Here -->
+        <meta-data
+            android:name="preloaded_fonts"
+            android:resource="@array/preloaded_fonts" />
+
+        <service
+            android:name=".service.AddMoneyToWallet"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
+            android:name=".service.MySMSBroadcastReceiver"
+            android:exported="true"
+            android:permission="com.google.android.gms.auth.api.phone.permission.SEND">
+            <intent-filter>
+                <action android:name="com.google.android.gms.auth.api.phone.SMS_RETRIEVED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- one signal service for +13 -->
+        <service
+            android:name="com.onesignal.ADMMessageHandler"
+            android:exported="false" />
+
+        <receiver
+            android:name="com.onesignal.ADMMessageHandler$Receiver"
+            android:exported="true"
+            android:permission="com.amazon.device.messaging.permission.SEND">
+
+            <!-- To interact with ADM, your app must listen for the following intents. -->
+            <intent-filter>
+                <action android:name="com.amazon.device.messaging.intent.REGISTRATION" />
+                <action android:name="com.amazon.device.messaging.intent.RECEIVE" />
+                <!-- Replace the name in the category tag with your app's package name. -->
+                <category android:name="com.pingo.partner" />
+            </intent-filter>
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <!--
+<provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="me.kariot.invoicegenerator.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
+        -->
+        <meta-data
+            android:name="com.onesignal.NotificationServiceExtension"
+            android:value="com.pingo.partner.notification.NotificationServiceExtension" />
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/admob_app_id" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.pdffileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/pdf_file_paths" />
+        </provider>
+    </application>
+
+</manifest>

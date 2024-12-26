@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/gray"
+    tools:context=".activity.BookingActivity">
+
+    <include layout="@layout/toolbar" />
+
+    <RelativeLayout
+        android:id="@+id/path_lyt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="?attr/actionBarSize"
+        android:paddingStart="@dimen/_10sdp"
+        android:paddingTop="@dimen/_5sdp"
+        android:paddingEnd="@dimen/_10sdp"
+        android:paddingBottom="@dimen/_5sdp"
+        android:visibility="visible">
+
+
+        <RadioGroup
+            android:id="@+id/radio"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="@drawable/radiogroup_bg"
+            android:fadingEdge="vertical"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/all_posts"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/rb_bg_path_selected"
+                android:button="@android:color/transparent"
+                android:checked="true"
+                android:fontFamily="@font/roboto_slab_bold"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="All Vehicles"
+                android:textColor="@color/radiobuttoncolor2"
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/my_posts"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:button="@android:color/transparent"
+                android:buttonTint="@color/colorPrimaryDark"
+                android:checked="false"
+                android:fontFamily="@font/roboto_slab_bold"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="My Vehicles"
+                android:textColor="@color/radiobuttoncolor2"
+                android:textSize="14sp" />
+
+        </RadioGroup>
+
+
+    </RelativeLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/booking_recyclerview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/path_lyt"
+        android:visibility="visible"/>
+
+    <LinearLayout
+        android:id="@+id/accept_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:layout_centerInParent="true"
+        android:orientation="vertical">
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/animationView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            app:lottie_rawRes="@raw/waiting_animation"
+            app:lottie_speed="1" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="No Available Vehicles"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_24ssp"
+            android:textAppearance="@style/TextAppearance.AppCompat.Body2"/>
+
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/post_new_btn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:elevation="2dp"
+        android:layout_alignParentBottom="true"
+        android:layout_marginStart="@dimen/_20sdp"
+        android:layout_marginEnd="@dimen/_20sdp"
+        android:backgroundTint="@color/colorPrimaryDark"
+        android:drawableStart="@drawable/ic_add"
+        android:drawableEnd="@drawable/ic_add"
+        android:padding="@dimen/_5sdp"
+        android:text="CREATE AVAILABLE VEHICLE"
+        android:textColor="@color/white"
+        android:textStyle="bold" />
+
+</RelativeLayout>

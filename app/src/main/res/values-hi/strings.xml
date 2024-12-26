@@ -1,0 +1,110 @@
+<resources>
+
+    <string name="action_settings">समायोजन</string>
+
+    <string name="new_to_driver">आरंभ करने के लिए अपना मोबाइल नंबर दर्ज करें।</string>
+    <string name="term_and_condtions">रजिस्टर पर क्लिक करके आप स्वीकार करेंगे <font color="#1162A0">नियम और शर्तें</font></string>
+    <string name="connection_time_out">कृपया अपने इंटरनेट कनेक्शन की जाँच करें…</string>
+    <string name="design_by">द्वारा डिज़ाइन किया गया: क्रिएटिव डिजिटल इन्फोटेक</string>
+    <string name="full_name">पूरा नाम</string>
+    <string name="email">ईमेल</string>
+    <string name="register">पंजीकरण करें</string>
+    <string name="alternative_no">" वैकल्पिक मोबाइल नंबर"</string>
+    <string name="profile">आपकी प्रोफ़ाइल</string>
+    <string name="name">नाम</string>
+    <string name="pin_code">" पिन कोड"</string>
+    <string name="address">पता</string>
+    <string name="update_profile">प्रोफ़ाइल को नवीनतम बनाओ</string>
+    <string name="incomplete_profile">" अधूरा प्रोफाइल"</string>
+    <string name="update_profile_first">अपनी प्रोफ़ाइल अद्यतित करें</string>
+    <string name="menu_home">होम</string>
+    <string name="booking">बुकिंग</string>
+    <string name="booking_id"><font color='#FF0000'>Booking ID : </font></string>
+    <string name="transactions">स्थानांतरण इतिहास</string>
+    <string name="my_cities">शहर प्रबंधन</string>
+    <string name="logout">" लॉग आउट"</string>
+    <string name="services">सेवाएं</string>
+    <string name="free_v_card">Free Digital VCard</string>
+    <string name="taxi_billing">Taxi Billing Software</string>
+    <string name="taxi_fleet">Taxi Fleet Manager</string>
+
+    <string name="statement"><u>Statement</u>.</string>
+
+    <string name="add_money">" अभी जोड़ें"</string>
+    <string name="select_state">" राज्य चुनें"</string>
+    <string name="select_city">" शहर चुनें"</string>
+    <string name="submit">सबमिट</string>
+    <string name="add_cab">कैब जोड़ें</string>
+    <string name="select_cab">कैब का चयन करें</string>
+    <string name="add_driver">ड्राइवर जोड़ें</string>
+    <string name="getStart">शुरू करो</string>
+    <string name="view_more">और देखें</string>
+    <string name="currency">₹</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="pending1">नई बुकिंग</string>
+    <string name="accept">" स्वीकृत बुकिंग"</string>
+    <string name="rejected">अस्वीकृत बुकिंग</string>
+    <string name="completed">" पूरी हुई बुकिंग"</string>
+    <string name="empty_complete">कोई पूर्ण बुकिंग नहीं</string>
+    <string name="empty_reject">कोई अस्वीकृत बुकिंग नहीं</string>
+    <string name="empty_accept">कोई स्वीकृत बुकिंग नहीं</string>
+    <string name="empty_pending">कोई नई बुकिंग नहीं</string>
+
+    <string name="refer_earn">रेफर करें और कमाएं</string>
+    <string name="your_refer_code">" आपका रेफ़रल कोड"</string>
+    <string name="tap_copy">कॉपी करने के लिए यहां टैप करें!</string>
+    <string name="refer_code_copied">संदर्भ कोड कॉपी किया गया!</string>
+    <string name="trip_prompt">यात्रा प्रकार चुनें</string>
+    <string name="allowance_prompt">चालक भत्ता</string>
+    <string name="tax_prompt">टैक्स</string>
+    <string name="toll_tax_prompt">" टोल टैक्स"</string>
+    <string name="privacy_policy">" Privacy Policy </string>
+    <string name="refund_policy">" Refund Policy"</string>
+    <string name="language">भाषा</string>
+
+    <string-array name="trip_arrays">
+        <item>Select Trip</item>
+        <item>One Way</item>
+        <item>Round Trip</item>
+    </string-array>
+
+    <string-array name="incl_allowance">
+        <item>Select Driver Allowance</item>
+        <item>Include</item>
+        <item>Exclude</item>
+    </string-array>
+    <string-array name="incl_tax">
+        <item>Select Tax</item>
+        <item>Include</item>
+        <item>Exclude</item>
+    </string-array>
+    <string-array name="incl_toll_tax">
+        <item>Select Toll</item>
+        <item>Include</item>
+        <item>Exclude</item>
+    </string-array>
+    <string name="next">अगला</string>
+    <string name="enter_otp">ओटीपी दर्ज करें</string>
+    <string name="mobile_no">मोबाइल नंबर</string>
+    <string name="get_otp">ओटीपी प्राप्त करें</string>
+    <string name="resend_otp">ओटीपी प्राप्त नहीं हुआ? पुन: भेजें</string>
+    <string name="post_booking">पोस्ट बुकिंग</string>
+    <string name="post_new_ride">बुकिंग पोस्ट करें</string>
+    <string name="post_bookings">सब पोस्ट बुकिंगस</string>
+    <string name="cabs_drivers">कैब/ड्राइवर</string>
+    <string name="my_cabs">मेरे कैबस</string>
+    <string name="my_drivers">मेरे ड्राइवरस</string>
+    <string name="account">Account</string>
+    <string name="membership">Membership</string>
+    <string name="help_support">Help And Support</string>
+    <string name="support">Support</string>
+    <string name="penalty">Penalty Chart</string>
+    <string name="notification">Notification</string>
+    <string name="requirements">POST BOOKING</string>
+    <string name="available_cars">Free VEHICLE</string>
+    <string name="training_videos">Training Videos</string>
+    <string name="vendor_groups">Vendor Groups</string>
+    <string name="wallet_balance">वॉलेट राशि :</string>
+    <string name="city_note">NOTE :- You will be notified for selected Cities only!</string>
+
+</resources>

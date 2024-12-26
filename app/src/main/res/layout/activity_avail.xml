@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:weightSum="2"
+    tools:context=".activity.postbookings.PostNewRide">
+
+    <include layout="@layout/toolbar" />
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#0FA6CE39">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_4sdp"
+                android:layout_marginEnd="@dimen/_4sdp"
+                android:gravity="center"
+                android:textAllCaps="true"
+                android:text="Please Fill The Form Below"
+                android:textColor="@color/gray_purple"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:elevation="@dimen/_5sdp"
+                android:orientation="vertical"
+                app:cardCornerRadius="@dimen/_3sdp"
+                app:cardUseCompatPadding="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="@dimen/_10sdp"
+                    android:orientation="vertical">
+
+                    <EditText
+                        android:id="@+id/et_pick_address"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:background="@drawable/xml_textbox_bg"
+                        android:hint="From"
+                        android:inputType="text"
+                        android:padding="@dimen/_10sdp"
+                        android:textColor="#000"
+                        android:textColorHint="@color/gray_purple"
+                        android:textSize="14sp" />
+
+                    <EditText
+                        android:id="@+id/et_reciver_address"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:background="@drawable/xml_textbox_bg"
+                        android:ems="10"
+                        android:hint="To"
+                        android:inputType="textAutoCorrect"
+                        android:padding="@dimen/_10sdp"
+                        android:textColor="#000"
+                        android:textColorHint="@color/gray_purple"
+                        android:textSize="14sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/et_pick_date"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_weight="1"
+                            android:drawableEnd="@drawable/post_book_calendar"
+                            android:ems="10"
+                            android:focusable="false"
+                            android:longClickable="false"
+                            android:hint="Avail Date"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="14sp" />
+
+                        <EditText
+                            android:id="@+id/et_pick_time"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:drawableEnd="@drawable/post_book_calendar"
+                            android:layout_weight="1"
+                            android:longClickable="false"
+                            android:focusable="false"
+                            android:ems="10"
+                            android:hint="Avail Time"
+                            android:inputType="text"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_4sdp"
+                android:layout_marginEnd="@dimen/_4sdp"
+                android:gravity="center"
+                android:text="Vehicle Preferences"
+                android:textColor="@color/gray_purple"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:elevation="@dimen/_5sdp"
+                android:orientation="vertical"
+                app:cardCornerRadius="@dimen/_3sdp"
+                app:cardUseCompatPadding="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_4sdp"
+                    android:layout_marginBottom="@dimen/_4sdp"
+                    android:orientation="vertical">
+
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="Cab Type"
+                        android:textAllCaps="true"
+                        android:textColor="@color/black" />
+
+
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/rdcorner1"
+                        android:layout_margin="@dimen/_10sdp"
+                        android:backgroundTint="@color/gray"
+                        android:paddingHorizontal="1dp"
+                        android:paddingBottom="5dp"
+                        android:paddingTop="1dp">
+
+                        <Spinner
+                            android:id="@+id/spinner_add_cab"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="10dp"
+                            android:layout_marginBottom="-5dp"
+                            android:minHeight="50dp" />
+                    </RelativeLayout>
+
+
+
+                    <EditText
+                        android:id="@+id/remark_et"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:background="@drawable/xml_textbox_bg"
+                        android:hint="Comment \n "
+                        android:inputType="text"
+                        android:padding="@dimen/_10sdp"
+                        android:textColor="#000"
+                        android:textColorHint="@color/gray_purple"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/submit_btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:background="@color/colorPrimary"
+            android:text="Submit"
+            android:textColor="@color/white" />
+
+    </RelativeLayout>
+
+
+</LinearLayout>

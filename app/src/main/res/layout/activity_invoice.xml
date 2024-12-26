@@ -1,0 +1,987 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:weightSum="2"
+    tools:context=".activity.InvoiceActivity">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <include layout="@layout/toolbar" />
+
+    </FrameLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_above="@+id/createInvoice"
+            android:layout_alignParentStart="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="10dp"
+                android:orientation="vertical"
+                android:paddingHorizontal="5dp">
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="@dimen/_2sdp"
+                    app:cardCornerRadius="@dimen/_4sdp"
+                    app:cardElevation="@dimen/_5sdp"
+                    app:cardUseCompatPadding="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="5dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_2sdp"
+                            android:layout_marginTop="@dimen/_2sdp"
+                            android:layout_marginEnd="@dimen/_2sdp"
+                            android:layout_marginBottom="@dimen/_2sdp"
+                            android:gravity="center"
+                            android:text="Invoice Details"
+                            android:textAllCaps="true"
+                            android:textColor="@color/black"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <!--   <LinearLayout
+                               android:layout_width="match_parent"
+                               android:layout_height="56dp"
+                               android:layout_marginTop="8dp"
+                               android:orientation="horizontal">
+
+                               <TextView
+                                   android:id="@+id/oneWay"
+                                   android:layout_width="0dp"
+                                   android:layout_height="match_parent"
+                                   android:layout_margin="4dp"
+                                   android:layout_weight="1"
+                                   android:background="@drawable/trip_type_unselected"
+                                   android:gravity="center"
+                                   android:text="One Way"
+                                   android:textColor="@color/black"
+                                   android:textStyle="bold" />
+
+                               <TextView
+                                   android:id="@+id/roundTrip"
+                                   android:layout_width="0dp"
+                                   android:layout_height="match_parent"
+                                   android:layout_margin="4dp"
+                                   android:layout_weight="1"
+                                   android:background="@drawable/trip_type_unselected"
+                                   android:gravity="center"
+                                   android:text="Round Trip"
+                                   android:textColor="@color/black"
+                                   android:textStyle="bold" />
+
+                               <TextView
+                                   android:id="@+id/local"
+                                   android:layout_width="0dp"
+                                   android:layout_height="match_parent"
+                                   android:layout_margin="4dp"
+                                   android:layout_weight="1"
+                                   android:background="@drawable/trip_type_unselected"
+                                   android:gravity="center"
+                                   android:text="Local"
+                                   android:textColor="@color/black"
+                                   android:textStyle="bold" />
+
+                           </LinearLayout>-->
+
+                        <RadioGroup
+                            android:id="@+id/tripTypeGroup"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:paddingVertical="@dimen/_10sdp">
+
+                            <RadioButton
+                                android:id="@+id/oneWay"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:layout_marginHorizontal="5dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/trip_type_selected"
+                                android:button="@null"
+                                android:cursorVisible="false"
+                                android:elevation="2dp"
+                                android:gravity="center"
+                                android:text="One-Way"
+                                android:textSize="12dp"
+                                android:textStyle="bold" />
+
+                            <RadioButton
+                                android:id="@+id/roundTrip"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:layout_marginHorizontal="5dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/trip_type_unselected"
+                                android:button="@null"
+                                android:elevation="2dp"
+                                android:gravity="center"
+                                android:text="Round Trip"
+                                android:textColor="@color/black"
+                                android:textSize="12dp"
+                                android:textStyle="bold" />
+
+                            <RadioButton
+                                android:id="@+id/rentalTrip"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:layout_marginHorizontal="5dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/trip_type_unselected"
+                                android:button="@null"
+                                android:elevation="2dp"
+                                android:gravity="center"
+                                android:text="Rental Trip"
+                                android:textColor="@color/black"
+                                android:textSize="12dp"
+                                android:textStyle="bold" />
+
+                            <RadioButton
+                                android:id="@+id/tourTrip"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="5dp"
+                                android:layout_marginEnd="10dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/trip_type_unselected"
+                                android:button="@null"
+                                android:elevation="2dp"
+                                android:gravity="center"
+                                android:text="Tour Trip"
+                                android:textColor="@color/black"
+                                android:textSize="12dp"
+                                android:textStyle="bold" />
+
+                        </RadioGroup>
+
+
+                        <EditText
+                            android:id="@+id/RTTypeFiled"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="@dimen/_5sdp"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="Rental Type"
+                            android:inputType="text"
+                            android:padding="@dimen/_10sdp"
+                            android:textAllCaps="true"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size"
+                            android:visibility="gone"
+                            tools:ignore="TextFields" />
+
+                        <EditText
+                            android:id="@+id/invoiceNumberFiled"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="@dimen/_5sdp"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="Invoice Number"
+                            android:inputType="number"
+                            android:padding="@dimen/_10sdp"
+                            android:textAllCaps="true"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size"
+                            tools:ignore="TextFields" />
+
+                        <EditText
+                            android:id="@+id/pickAddress"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="@dimen/_5sdp"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/spinner_bg"
+                            android:hint="Pick Up Location"
+                            android:inputType="text"
+                            android:padding="@dimen/_10sdp"
+                            android:textAllCaps="true"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size" />
+
+                        <EditText
+                            android:id="@+id/dropAddress"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="@dimen/_5sdp"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="Drop Location"
+                            android:inputType="textAutoCorrect"
+                            android:padding="@dimen/_10sdp"
+                            android:textAllCaps="true"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size" />
+
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="vertical">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_marginHorizontal="@dimen/_5sdp"
+                                android:orientation="horizontal">
+
+                                <EditText
+                                    android:id="@+id/pick_date"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="@dimen/_5sdp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/spinner_bg"
+                                    android:clickable="true"
+                                    android:ems="10"
+                                    android:focusable="false"
+                                    android:hint="Pick Up Date"
+                                    android:inputType="text"
+                                    android:padding="@dimen/_10sdp"
+                                    android:textColor="#000"
+                                    android:textColorHint="@color/normal_gray"
+                                    android:textSize="@dimen/invoice_page_text_size" />
+
+                                <EditText
+                                    android:id="@+id/drop_date"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/spinner_bg"
+                                    android:clickable="true"
+                                    android:ems="10"
+                                    android:focusable="false"
+                                    android:hint="Drop Date"
+                                    android:inputType="text"
+                                    android:padding="@dimen/_10sdp"
+                                    android:textColor="#000"
+                                    android:textColorHint="@color/normal_gray"
+                                    android:textSize="@dimen/invoice_page_text_size"
+                                    android:visibility="gone" />
+                            </LinearLayout>
+
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="@dimen/_2sdp"
+                    android:layout_marginTop="2dp"
+                    app:cardCornerRadius="@dimen/_4sdp"
+                    app:cardElevation="@dimen/_5sdp"
+                    app:cardUseCompatPadding="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="5dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_2sdp"
+                            android:layout_marginTop="@dimen/_2sdp"
+                            android:layout_marginEnd="@dimen/_2sdp"
+                            android:layout_marginBottom="@dimen/_2sdp"
+                            android:gravity="center"
+                            android:text="Driver and Vehicle Details"
+                            android:textAllCaps="true"
+                            android:textColor="@color/black"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+
+                        <EditText
+                            android:id="@+id/driverNameFiled"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="@dimen/_5sdp"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="Driver Name (optional)"
+                            android:inputType="text"
+                            android:padding="@dimen/_10sdp"
+                            android:textAllCaps="true"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size"
+                            tools:ignore="TextFields" />
+
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginHorizontal="@dimen/_5sdp"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/vehicleNumber"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Vehicle Number (optional)"
+                                android:inputType="text"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                            <!--<EditText
+                                android:id="@+id/vehicleType"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:focusable="false"
+                                android:hint="Vehicle Type"
+                                android:inputType="text"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="14sp" />-->
+
+
+                            <Spinner
+                                android:id="@+id/spinner_add_cab"
+                                android:layout_width="0dp"
+                                android:layout_height="45dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:padding="@dimen/_2sdp" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="@dimen/_2sdp"
+                    android:layout_marginTop="2dp"
+                    app:cardCornerRadius="@dimen/_4sdp"
+                    app:cardElevation="@dimen/_5sdp"
+                    app:cardUseCompatPadding="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="10dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_2sdp"
+                            android:layout_marginTop="@dimen/_2sdp"
+                            android:layout_marginEnd="@dimen/_2sdp"
+                            android:layout_marginBottom="@dimen/_2sdp"
+                            android:gravity="center"
+                            android:text="Payment Details"
+                            android:textAllCaps="true"
+                            android:textColor="@color/black"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+
+                        <EditText
+                            android:id="@+id/price"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="15dp"
+                            android:layout_marginEnd="@dimen/_2sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:digits="0123456789"
+                            android:ems="10"
+                            android:hint="Booking Amount"
+                            android:inputType="number"
+                            android:padding="@dimen/_10sdp"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size" />
+
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_2sdp"
+                            android:layout_marginTop="@dimen/_10sdp"
+                            android:layout_marginEnd="@dimen/_2sdp"
+                            android:text="(Optional)"
+                            android:textColor="@color/normal_gray"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/perKm"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Per Km"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                            <EditText
+                                android:id="@+id/Distance"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Distance (Km)"
+                                android:inputType="number"
+                                android:paddingHorizontal="@dimen/_5sdp"
+                                android:paddingVertical="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                            <EditText
+                                android:id="@+id/tripCharges"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/_1sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Trip Charges"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size"
+                                android:visibility="gone" />
+                        </LinearLayout>
+
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/TTax"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Toll Tax"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                            <EditText
+                                android:id="@+id/STax"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="State Tax"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                            <EditText
+                                android:id="@+id/parkingCharges"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Parking Charges"
+                                android:inputType="number"
+                                android:paddingHorizontal="@dimen/_5sdp"
+                                android:paddingVertical="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/waitingTime"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_1sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Waiting Time"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+
+                            <Spinner
+                                android:id="@+id/spinner_hrs_min"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_gravity="center"
+                                android:layout_marginHorizontal="@dimen/_2sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:paddingHorizontal="@dimen/_2sdp" />
+
+                            <EditText
+                                android:id="@+id/waitingCharge"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/_1sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Waiting Charge"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/extraKmTravelled"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Extra Km Travelled"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                            <EditText
+                                android:id="@+id/extraChargePerKM"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Extra Charge / KM"
+                                android:inputType="number"
+                                android:paddingHorizontal="@dimen/_5sdp"
+                                android:paddingVertical="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/numberOfNightDays"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="No. of Night / Days"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                            <EditText
+                                android:id="@+id/driverAllowance"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Night/Day Charge (DriverAllowance)"
+                                android:inputType="number"
+                                android:paddingHorizontal="@dimen/_5sdp"
+                                android:paddingVertical="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                        </LinearLayout>
+
+
+                        <RadioGroup
+                            android:id="@+id/invoiceStatusGroup"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <RadioButton
+                                android:id="@+id/online"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="ONLINE" />
+
+                            <RadioButton
+                                android:id="@+id/unpaid"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="UNPAID" />
+
+                            <RadioButton
+                                android:id="@+id/offline"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="OFFLINE" />
+
+                        </RadioGroup>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="@dimen/_2sdp"
+                    android:layout_marginVertical="2dp"
+                    app:cardCornerRadius="@dimen/_4sdp"
+                    app:cardElevation="@dimen/_5sdp"
+                    app:cardUseCompatPadding="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="10dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_2sdp"
+                            android:layout_marginTop="@dimen/_2sdp"
+                            android:layout_marginEnd="@dimen/_2sdp"
+                            android:layout_marginBottom="@dimen/_2sdp"
+                            android:gravity="center"
+                            android:text="Customer Details"
+                            android:textAllCaps="true"
+                            android:textColor="@color/black"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+
+                        <EditText
+                            android:id="@+id/customerName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="Customer Name"
+                            android:inputType="text"
+                            android:padding="@dimen/_10sdp"
+                            android:textAllCaps="true"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size"
+                            tools:ignore="TextFields" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/customerNumber"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_5sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:hint="Customer Number"
+                                android:inputType="number"
+                                android:maxLength="10"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+
+                            <EditText
+                                android:id="@+id/billingDate"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:clickable="true"
+                                android:ems="10"
+                                android:focusable="false"
+                                android:hint="Billing Date (optional)"
+                                android:inputType="text"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="@dimen/invoice_page_text_size" />
+                        </LinearLayout>
+
+                        <EditText
+                            android:id="@+id/customerEmail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/spinner_bg"
+                            android:hint="Customer Email (optional)"
+                            android:inputType="text"
+                            android:padding="@dimen/_10sdp"
+                            android:textAllCaps="true"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size" />
+
+                        <EditText
+                            android:id="@+id/customerAddress"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="Customer Address (optional)"
+                            android:inputType="textAutoCorrect"
+                            android:padding="@dimen/_10sdp"
+                            android:textAllCaps="true"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size" />
+
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="vertical">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="horizontal">
+
+                                <EditText
+                                    android:id="@+id/GST"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="@dimen/_5sdp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/spinner_bg"
+                                    android:clickable="true"
+                                    android:ems="10"
+                                    android:hint="GST (Optional)"
+                                    android:inputType="text"
+                                    android:padding="@dimen/_10sdp"
+                                    android:textColor="#000"
+                                    android:textColorHint="@color/normal_gray"
+                                    android:textSize="@dimen/invoice_page_text_size" />
+
+                                <EditText
+                                    android:id="@+id/orderNO"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="5dp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/spinner_bg"
+                                    android:clickable="true"
+                                    android:ems="10"
+                                    android:hint="Order NO, (Optional)"
+                                    android:inputType="number"
+                                    android:padding="@dimen/_10sdp"
+                                    android:textColor="#000"
+                                    android:textColorHint="@color/normal_gray"
+                                    android:textSize="@dimen/invoice_page_text_size" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <RadioGroup
+                            android:id="@+id/invoiceTaxStatusGroup"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <RadioButton
+                                android:id="@+id/withoutGst"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:textAllCaps="true"
+                                android:text="without gst" />
+
+                            <RadioButton
+                                android:id="@+id/withGst"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:textAllCaps="true"
+                                android:text="with gst" />
+
+                        </RadioGroup>
+
+                       <!-- <EditText
+                            android:id="@+id/gstNumber"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="GST Number"
+                            android:inputType="text"
+                            android:padding="@dimen/_10sdp"
+                            android:textAllCaps="true"
+                            android:textColor="#000"
+                            android:visibility="gone"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="@dimen/invoice_page_text_size"
+                            tools:ignore="TextFields" />-->
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+            </LinearLayout>
+
+
+        </androidx.core.widget.NestedScrollView>
+
+        <Button
+            android:id="@+id/createInvoice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:background="@color/colorPrimary"
+            android:text="Create"
+            android:textColor="@color/white" />
+
+    </RelativeLayout>
+
+
+</LinearLayout>

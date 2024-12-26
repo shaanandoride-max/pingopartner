@@ -1,0 +1,612 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:weightSum="2"
+    tools:context=".activity.postbookings.PostNewRide">
+
+    <include layout="@layout/toolbar" />
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_above="@+id/submit_btn"
+            android:layout_alignParentStart="true"
+            android:layout_marginStart="0dp"
+            android:layout_marginLeft="@dimen/_5sdp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:layout_marginRight="@dimen/_5sdp">
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:cardCornerRadius="@dimen/_4sdp"
+                app:cardElevation="@dimen/_2sdp"
+                app:cardUseCompatPadding="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/_10sdp"
+                    android:layout_marginLeft="@dimen/_10sdp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="@dimen/_10sdp"
+                    android:layout_marginRight="@dimen/_10sdp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_2sdp"
+                        android:layout_marginTop="@dimen/_2sdp"
+                        android:layout_marginEnd="@dimen/_2sdp"
+                        android:layout_marginBottom="@dimen/_2sdp"
+                        android:gravity="center"
+                        android:text="Booking Details"
+                        android:textAllCaps="true"
+                        android:textColor="@color/black"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/et_customer_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_2sdp"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:layout_weight="1"
+                        android:background="@drawable/spinner_bg"
+                        android:ems="10"
+                        android:hint="Customer Name"
+                        android:inputType="textPersonName"
+                        android:padding="@dimen/_10sdp"
+                        android:textAllCaps="true"
+                        android:textColor="#000"
+                        android:textColorHint="@color/normal_gray"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <EditText
+                        android:id="@+id/et_customer_phone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_2sdp"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:layout_weight="1"
+                        android:background="@drawable/spinner_bg"
+                        android:ems="10"
+                        android:hint="Customer Number"
+                        android:inputType="number"
+                        android:padding="@dimen/_10sdp"
+                        android:textAllCaps="true"
+                        android:textColor="#000"
+                        android:textColorHint="@color/normal_gray"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <EditText
+                        android:id="@+id/no_of_people"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_2sdp"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:layout_weight="1"
+                        android:background="@drawable/spinner_bg"
+                        android:ems="10"
+                        android:hint="Number of Persons"
+                        android:inputType="number"
+                        android:padding="@dimen/_10sdp"
+                        android:text="0"
+                        android:textAllCaps="true"
+                        android:textColor="#000"
+                        android:textColorHint="@color/normal_gray"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_marginHorizontal="2dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:text=" Trip Type"
+                                    android:textColor="@color/black" />
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="10dp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/spinner_bg">
+
+                                    <Spinner
+                                        android:id="@+id/triptype_spinner"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="40dp"
+                                        android:textColor="@color/black"
+                                        android:textSize="@dimen/_10sdp" />
+
+                                </FrameLayout>
+
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_marginHorizontal="2dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:text="Cab Type"
+                                    android:textColor="@color/black" />
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="10dp"
+                                    android:layout_weight="1"
+                                    android:background="@drawable/spinner_bg">
+
+                                    <Spinner
+                                        android:id="@+id/spinner_add_cab"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="40dp"
+                                        android:padding="@dimen/_2sdp" />
+                                </FrameLayout>
+
+                            </LinearLayout>
+                        </LinearLayout>
+
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/llCityLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="2dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text=" City"
+                            android:textColor="@color/black" />
+
+                        <Spinner
+                            android:id="@+id/citySpinner"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="10dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:textColor="@color/black"
+                            android:textSize="@dimen/_10sdp" />
+
+                    </LinearLayout>
+
+
+                    <EditText
+                        android:id="@+id/et_pick_address"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/spinner_bg"
+                        android:hint="Pick Up Location"
+                        android:inputType="text"
+                        android:padding="@dimen/_10sdp"
+                        android:textAllCaps="true"
+                        android:textColor="#000"
+                        android:textColorHint="@color/normal_gray"
+                        android:textSize="14sp" />
+
+
+                    <LinearLayout
+                        android:id="@+id/llPackage"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="2dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text=" Package Type "
+                            android:textColor="@color/black" />
+
+                        <Spinner
+                            android:id="@+id/packageSpinner"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="10dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:textColor="@color/black"
+                            android:textSize="@dimen/_10sdp" />
+
+                    </LinearLayout>
+
+                    <EditText
+                        android:id="@+id/et_reciver_address"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:background="@drawable/spinner_bg"
+                        android:ems="10"
+                        android:hint="Drop Location"
+                        android:inputType="textAutoCorrect"
+                        android:padding="@dimen/_10sdp"
+                        android:textAllCaps="true"
+                        android:textColor="#000"
+                        android:textColorHint="@color/normal_gray"
+                        android:textSize="14sp" />
+
+                    <Button
+                        android:id="@+id/moreReceivingAddressBtn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="8dp"
+                        android:drawableLeft="@drawable/ic_add"
+                        android:text="Add Next Address"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_11ssp"
+                        android:visibility="visible" />
+
+                    <LinearLayout
+                        android:id="@+id/multiReceivingAddressLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:visibility="visible" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/et_pick_date"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_centerHorizontal="true"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_marginEnd="@dimen/_2sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:clickable="true"
+                            android:ems="10"
+                            android:focusable="false"
+                            android:hint="Pick Up Date"
+                            android:inputType="text"
+                            android:padding="@dimen/_10sdp"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="14sp" />
+
+                        <EditText
+                            android:id="@+id/et_pick_time"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_2sdp"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:clickable="true"
+                            android:ems="10"
+                            android:focusable="false"
+                            android:hint="Pick Up Time"
+                            android:inputType="text"
+                            android:padding="@dimen/_10sdp"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <EditText
+                        android:id="@+id/et_drop_date"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:layout_marginEnd="@dimen/_2sdp"
+                        android:layout_weight="1"
+                        android:background="@drawable/spinner_bg"
+                        android:clickable="true"
+                        android:ems="10"
+                        android:focusable="false"
+                        android:hint="Drop Off Date"
+                        android:inputType="text"
+                        android:padding="@dimen/_10sdp"
+                        android:textColor="#000"
+                        android:textColorHint="@color/normal_gray"
+                        android:textSize="14sp" />
+
+                    <EditText
+                        android:id="@+id/et_drop_time"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_2sdp"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:layout_weight="1"
+                        android:background="@drawable/spinner_bg"
+                        android:clickable="true"
+                        android:ems="10"
+                        android:focusable="false"
+                        android:hint="Drop Off Time"
+                        android:inputType="text"
+                        android:padding="@dimen/_10sdp"
+                        android:textColor="#000"
+                        android:textColorHint="@color/normal_gray"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <EditText
+                            android:id="@+id/et_totalkms"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_marginEnd="@dimen/_2sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="Total KMs"
+                            android:inputType="number"
+                            android:padding="@dimen/_10sdp"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="14sp" />
+
+                        <EditText
+                            android:id="@+id/etextraprice"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_2sdp"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:layout_marginBottom="10dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="Extra Price"
+                            android:inputType="number"
+                            android:padding="@dimen/_10sdp"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <RadioGroup
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/rbAmount"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:buttonTint="@color/colorPrimaryDark"
+                            android:checked="true"
+                            android:gravity="center_vertical"
+                            android:paddingStart="16dp"
+                            android:text="Amount" />
+
+                        <RadioButton
+                            android:id="@+id/rbQuote"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:buttonTint="@color/colorPrimaryDark"
+                            android:gravity="center_vertical"
+                            android:paddingStart="16dp"
+                            android:text="Quote" />
+
+                    </RadioGroup>
+
+                    <LinearLayout
+                        android:id="@+id/llPriceSection"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/et_price"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/_2sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:digits="0123456789"
+                            android:ems="10"
+                            android:hint="Booking Amount"
+                            android:inputType="number"
+                            android:padding="@dimen/_10sdp"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="14sp" />
+
+                        <EditText
+                            android:id="@+id/et_commission"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_2sdp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:ems="10"
+                            android:hint="Commission"
+                            android:inputType="number"
+                            android:padding="@dimen/_10sdp"
+                            android:textColor="#000"
+                            android:textColorHint="@color/normal_gray"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Tax"
+                        android:textColor="@color/black" />
+
+                    <Spinner
+                        android:id="@+id/et_tax"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/spinner_bg"
+                        android:entries="@array/incl_tax"
+                        android:padding="@dimen/_2sdp"
+                        android:prompt="@string/tax_prompt"
+                        android:textColor="@color/black"
+                        android:textSize="@dimen/_10sdp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Toll Tax"
+                        android:textColor="@color/black" />
+
+                    <Spinner
+                        android:id="@+id/et_toll_Tax"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/spinner_bg"
+                        android:entries="@array/incl_toll_tax"
+                        android:padding="@dimen/_2sdp"
+                        android:prompt="@string/toll_tax_prompt"
+                        android:textColor="@color/black"
+                        android:textSize="@dimen/_10sdp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Parking"
+                        android:textColor="@color/black" />
+
+                    <Spinner
+                        android:id="@+id/driver_allowance"
+                        style="@style/spinnerItemStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="@drawable/spinner_bg"
+                        android:entries="@array/parking"
+                        android:gravity="center"
+                        android:padding="@dimen/_2sdp"
+                        android:textColor="@color/black"
+                        android:textSize="@dimen/_10sdp" />
+
+                    <EditText
+                        android:id="@+id/remark_et"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_2sdp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="10dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/spinner_bg"
+                        android:hint="Remark(optional)"
+                        android:inputType="text"
+                        android:padding="@dimen/_10sdp"
+                        android:textAllCaps="true"
+                        android:textColor="#000"
+                        android:textColorHint="@color/normal_gray"
+                        android:textSize="14sp" />
+
+
+                    <!--  <TextView
+                          android:id="@+id/distance_text_view"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="@dimen/_5sdp"
+                          android:gravity="left"
+                          android:textColor="@color/black"
+                          android:textSize="16sp"
+                          android:textStyle="bold" />-->
+                    <!-- <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/total_distance_charge_text_view"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/black"
+                        android:gravity="left"
+                        />-->
+                    <!--<View
+                        android:layout_width="match_parent"
+                        android:layout_height="20dp" />-->
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+        </androidx.core.widget.NestedScrollView>
+
+        <Button
+            android:id="@+id/submit_btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:background="@color/colorPrimary"
+            android:text="Submit"
+            android:textColor="@color/white" />
+
+    </RelativeLayout>
+
+
+</LinearLayout>

@@ -1,0 +1,500 @@
+package com.pingo.partner.util;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.drawable.ColorDrawable;
+import android.media.ExifInterface;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.text.Html;
+import android.text.Spanned;
+import android.util.Base64;
+import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.Button;
+import android.widget.TextView;
+
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.NoConnectionError;
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.TimeoutError;
+import com.android.volley.VolleyError;
+import com.android.volley.VolleyLog;
+import com.pingo.partner.R;
+import com.pingo.partner.helper.Constant;
+import com.pingo.partner.model.CompressFileData;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class BaseUrl {
+
+    public static final String BASE_URL = "https://pingotravels.in/pingovendor_api/";
+    public static final String IMAGE_URL = "https://pingotravels.in/";
+    public static final String ADMIN_URL = "https://pingotravels.in/admin/";
+
+    public static final String LOGIN_API = BASE_URL + "send_otp.php";
+    public static final String REGISTER_API = BASE_URL + "register.php";
+    public static final String MAKE_BID = BASE_URL + "bid.php";
+    public static final String STATE_CITY_DATA_API = BASE_URL + "state_city.php";
+    public static final String UPDATE_VENDOR_CITY = BASE_URL + "update_vendor_city.php";
+    public static final String GET_VENDOR_CITY = BASE_URL + "get_vendor_city.php";
+    public static final String INSERT_PROFILE = BASE_URL + "insert_profile.php";
+    public static final String ADD_WALLET_AMOUNT = BASE_URL + "wallet.php";
+    public static final String SETTINGS = BASE_URL + "settings.php";
+    public static final String CAB_LIST = BASE_URL + "cab_list.php";
+    public static final String DRIVER_LIST_API = BASE_URL + "add_driver.php";
+    public static final String BOOKING_API = BASE_URL + "booking.php";
+    public static final String AVAIL_API = BASE_URL + "avail.php";
+    public static final String DRIVER_JOBS = BASE_URL + "driver_job.php";
+    public static final String TRANSACTION_API = BASE_URL + "transaction.php";
+    public static final String ASSIGN_DRIVER = BASE_URL + "assign_driver.php";
+    public static final String PAYMENT_METHOD = BASE_URL + "payment_method.php";
+    public static final String GST = BASE_URL + "get_gst.php";
+    public static final String GET_NOTIFICATION = BASE_URL + "get_notification.php";
+    public static final String GET_REFER = BASE_URL + "get_referal.php";
+    public static final String POST_BOOKING = BASE_URL + "post_booking.php";
+    public static final String POST_BOOKING_EDIT = BASE_URL + "post_booking_edit.php";
+    public static final String MEMBERSHIP = BASE_URL + "get_membership.php";
+    public static final String SUPPORT_DETAILS =  BASE_URL + "vendor_support.php";
+    public static final String COMPLETE_RIDE = BASE_URL + "complete_ride.php";
+    public static final String LOGOUT_USER = BASE_URL + "logout.php";
+    public static final String VENDOR_SERVICE = BASE_URL + "get_vendor_service.php";
+    public static final String CREATE_JOB = BASE_URL + "driver_job.php";
+    public static final String NEED_A_JOB = BASE_URL + "available_driver.php";
+    public static final String TRIP_TYPE = BASE_URL + "trip_type_list.php";
+    public static final String DELETE_ACCOUNT = BASE_URL + "delete_profile.php";
+
+    public static final String GOOGLE_API_KEY = BASE_URL + "google_api_key.php";
+    public static final String oneSignalId = BASE_URL + "onesignal_id.php";
+    public static final String razorpayOrder = BASE_URL + "razorpay.php";
+    public static final String GET_CITY = BASE_URL + "get_vendor_city.php";
+    public static final String get_version = BASE_URL + "get_version.php";
+    public static final String AdsSettings = BASE_URL + "admob.php";
+    public static final String InvoiceData = BASE_URL + "invoice_data.php";
+    public static final String Leads = BASE_URL + "leads.php";
+    public static final String Vendor_app_version = BASE_URL + "vendor_app_version.php";
+    public static final String App_rating = BASE_URL + "app_rating.php";
+    public static final String Manage_city = BASE_URL + "manage_city.php";
+    public static final String Leads_contact_count = BASE_URL + "leads_contact_count.php";
+
+    public static final String VENDOR_CHAT = BASE_URL + "vendor_chat.php";
+    public static final String OTHER_API = BASE_URL + "other_api.php";
+    public static final String DONATION = BASE_URL + "donation.php";
+
+
+    public static void checkAppVersion(Activity activity) {
+        // Make the network call to get version info
+        String tag_json_obj = "json_get_version_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_version", "get_version");
+        //progressDialog.show();
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                get_version, params, new Response.Listener<JSONObject>() {
+
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onResponse(JSONObject response) {
+                try {
+                    JSONObject jsonObject = new JSONObject(String.valueOf(response));
+                    // Fetch the version number and app link from the response
+                    JSONObject msg = jsonObject.getJSONObject("msg");
+                    String versionNumber = msg.optString("version_number");
+                    String appLink = msg.optString("app_link");
+
+                    // Get the current version of the app
+                    String currentVersion = getAppVersion(activity);
+
+                    // Compare versions
+                    if (!versionNumber.equals(currentVersion)) {
+                        // If the versions don't match, redirect to the Play Store
+                        Log.e("TAG", "showSecurityDialog: dialog show");
+                        final Dialog dialog = new Dialog(activity);
+                        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                        dialog.setContentView(R.layout.block_dialog);
+                        Window window = dialog.getWindow();
+
+                        Objects.requireNonNull(window).setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+                        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                        dialog.setCancelable(false);
+
+                        Button button = dialog.findViewById(R.id.exit_btn);
+                        button.setVisibility(View.GONE);
+                        Button update = dialog.findViewById(R.id.membership_btn);
+                        update.setText("Update");
+                        TextView titleView = dialog.findViewById(R.id.title_text);
+                        TextView descView = dialog.findViewById(R.id.desc_text);
+                        titleView.setText("Need Update");
+                        descView.setText("New version is available on play Store");
+                        update.setOnClickListener(v -> {
+                            redirectToPlayStore(activity,appLink);
+                        });
+                        dialog.show();
+                    }
+
+                }catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            }
+        }, new Response.ErrorListener() {
+
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                error.printStackTrace();
+                VolleyLog.d("TAG", "Error: " + error.getMessage());
+                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                    Constant.showToast(activity, activity.getResources().getString(R.string.connection_time_out), 1);
+                }
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+
+    }
+
+    // Method to get the current version of the app
+    public static String getAppVersion(Activity activity) {
+        try {
+            PackageInfo packageInfo = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
+            return packageInfo.versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+            return "Unknown";
+        }
+    }
+
+    // Method to redirect the user to the Play Store or a custom app link
+    private static void redirectToPlayStore(Activity activity, String appLink) {
+        try {
+            // Redirect to the Play Store if the app is hosted there
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(appLink));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            // If Play Store is unavailable, redirect to a custom link (like a website)
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(appLink));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(intent);
+        }
+    }
+
+
+    public static CompressFileData compressImage(File originalFile, int targetSizeKB) {
+        CompressFileData data = new CompressFileData();
+        try {
+            // Decode image with scaling options to avoid OOM for large files
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(originalFile.getAbsolutePath(), options);
+
+            options.inSampleSize = calculateInSampleSize(options); // example target size
+            options.inJustDecodeBounds = false;
+            Bitmap bitmap = BitmapFactory.decodeFile(originalFile.getAbsolutePath(), options);
+
+            // Check and handle image orientation
+            ExifInterface exif = new ExifInterface(originalFile.getAbsolutePath());
+            int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            int rotationAngle = switch (orientation) {
+                case ExifInterface.ORIENTATION_ROTATE_90 -> 90;
+                case ExifInterface.ORIENTATION_ROTATE_180 -> 180;
+                case ExifInterface.ORIENTATION_ROTATE_270 -> 270;
+                default -> 0;
+            };
+
+            if (rotationAngle != 0) {
+                Matrix matrix = new Matrix();
+                matrix.postRotate(rotationAngle);
+                bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+            }
+
+            // Set initial quality and target size in bytes
+            int quality = 90;
+            int targetSizeBytes = targetSizeKB * 1024; // Convert KB to Bytes
+
+            // Compress in a loop, adjusting quality to reach target size
+            File compressedFile = new File(originalFile.getParent(), "compressed_" + originalFile.getName());
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            do {
+                byteArrayOutputStream.reset(); // Clear the stream for new compression attempt
+                bitmap.compress(Bitmap.CompressFormat.JPEG, quality, byteArrayOutputStream);
+                quality -= 5; // Decrease quality step-by-step if target size is not met
+            } while (byteArrayOutputStream.size() > targetSizeBytes && quality > 0);
+
+            // Save the compressed image to file
+            try (FileOutputStream fos = new FileOutputStream(compressedFile)) {
+                fos.write(byteArrayOutputStream.toByteArray());
+            }
+
+            // Convert compressed image to Base64
+            String base64String = Base64.encodeToString(byteArrayOutputStream.toByteArray(), Base64.DEFAULT);
+
+            // Set data in CompressFileData object
+            data.setBitmapFormat(bitmap);
+            data.setFileFormat(compressedFile);
+            data.setString64BaseFormat(base64String);
+
+            // Recycle bitmap if no longer needed
+            if (!bitmap.isRecycled()) {
+                bitmap.recycle();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            data.setBitmapFormat(null);
+            data.setFileFormat(null);
+            data.setString64BaseFormat(null);
+        }
+        return data;
+    }
+
+    private static int calculateInSampleSize(BitmapFactory.Options options) {
+        int height = options.outHeight;
+        int width = options.outWidth;
+        int inSampleSize = 1;
+
+        if (height > 1000 || width > 1000) {
+            final int halfHeight = height / 2;
+            final int halfWidth = width / 2;
+
+            while ((halfHeight / inSampleSize) >= 1000 && (halfWidth / inSampleSize) >= 1000) {
+                inSampleSize *= 2;
+            }
+        }
+        return inSampleSize;
+    }
+
+    public static String getAbsolutePath(Activity activity, Uri uri) {
+        String[] projection = {MediaStore.MediaColumns.DATA};
+        @SuppressWarnings("deprecation")
+        Cursor cursor = activity.managedQuery(uri, projection, null, null, null);
+        if (cursor != null) {
+            int column_index = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA);
+            cursor.moveToFirst();
+            return cursor.getString(column_index);
+        } else
+            return null;
+    }
+    public static Bitmap decodeFile(String path) {
+        try {
+            // Decode image size
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, o);
+            // The new size we want to scale to
+            final int REQUIRED_SIZE = 70;
+
+            // Find the correct scale value. It should be the power of 2.
+            int scale = 1;
+            while (o.outWidth / scale / 2 >= REQUIRED_SIZE && o.outHeight / scale / 2 >= REQUIRED_SIZE)
+                scale *= 2;
+
+            // Decode with inSampleSize
+            BitmapFactory.Options o2 = new BitmapFactory.Options();
+            o2.inSampleSize = scale;
+            return BitmapFactory.decodeFile(path, o2);
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+        return null;
+
+    }
+
+
+    /*// Method to get app version
+    public static String getAppVersion(Context context) {
+        String versionName = "";
+        int versionCode = -1;
+
+        try {
+            PackageInfo packageInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            versionName = packageInfo.versionName;
+            versionCode = packageInfo.versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
+
+//        return "Version Name: " + versionName + ", Version Code: " + versionCode;
+        return versionName;
+    }*/
+
+    // Method to get device name
+    public static String getDeviceName() {
+        String manufacturer = Build.MANUFACTURER;
+        String model = Build.MODEL;
+        if (model.toLowerCase().startsWith(manufacturer.toLowerCase())) {
+            return capitalize(model);
+        } else {
+            return capitalize(manufacturer) + " " + model;
+        }
+    }
+
+    // Utility method to capitalize first letter
+    private static String capitalize(String str) {
+        if (str == null || str.length() == 0) {
+            return "";
+        }
+        char first = str.charAt(0);
+        if (Character.isUpperCase(first)) {
+            return str;
+        } else {
+            return Character.toUpperCase(first) + str.substring(1);
+        }
+    }
+
+    // Method to extract city from any kind of address
+    public static String extractCity(String address) {
+        String[] KNOWN_STATES = {"Uttarakhand", "Haryana", "Odisha", "Uttar Pradesh", "Delhi", "Maharashtra", "Karnataka", "Tamil Nadu", "Punjab", "Gujarat", "Kerala"};
+        // Step 1: Attempt to split by comma and find the second last part as city
+        String[] parts = address.split(",");
+        if (parts.length >= 3) {
+            // Second last part could be the city (if format is consistent)
+            String potentialCity = parts[parts.length - 3].trim();
+            if (isValidCity(potentialCity)) {
+                return potentialCity;
+            }
+        }
+
+        // Step 2: Use regex to extract city before known state
+        for (String state : KNOWN_STATES) {
+            String regex = ",\\s*([^,]+),\\s*" + state;
+            Pattern pattern = Pattern.compile(regex);
+            Matcher matcher = pattern.matcher(address);
+            if (matcher.find()) {
+                String potentialCity = matcher.group(1).trim();
+                if (isValidCity(potentialCity)) {
+                    return potentialCity;
+                }
+            }
+        }
+
+        // Step 3: Try to find city before postal code (usually a 5-6 digit number)
+        String postalCodeRegex = "\\d{5,6}";
+        Pattern postalPattern = Pattern.compile(postalCodeRegex);
+        Matcher postalMatcher = postalPattern.matcher(address);
+        if (postalMatcher.find()) {
+            int postalIndex = postalMatcher.start();
+            String[] beforePostal = address.substring(0, postalIndex).split(",");
+            if (beforePostal.length >= 2) {
+                String potentialCity = beforePostal[beforePostal.length - 2].trim();
+                if (isValidCity(potentialCity)) {
+                    return potentialCity;
+                }
+            }
+        }
+
+        // Step 4: If all else fails, return the last valid segment before the country (fallback)
+        if (parts.length >= 3) {
+            String fallbackCity = parts[parts.length - 3].trim();
+            return fallbackCity;
+        }
+
+        // Default case: City not found
+        return "City not found";
+    }
+
+    // Helper method to check if the extracted part is likely a valid city name
+    private static boolean isValidCity(String city) {
+        // Basic check: city shouldn't be a number or null
+        return city != null && !city.matches("\\d+");
+
+    }
+
+    public static String convertDateFormat(String date, String inputFormat, String outputFormat) {
+        String changedDate = "";
+        try {
+            SimpleDateFormat dateFormatprev = new SimpleDateFormat(inputFormat);
+            Date d = dateFormatprev.parse(date);
+            SimpleDateFormat dateFormat = new SimpleDateFormat(outputFormat);
+            changedDate = dateFormat.format(d);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
+        return changedDate;
+    }
+
+    public static String getDayAndTimeOnly(String time) {
+        String inputPattern = "yyyy-MM-dd HH:mm:ss";
+        String outputPattern = "hh:mm aa";
+        SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
+        SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
+
+        Date date = null;
+        String str = time;
+
+        try {
+            date = inputFormat.parse(time);
+            str = outputFormat.format(date);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return str;
+    }
+
+    public static void hideKeyboard(Context context, View view) {
+        InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
+    }
+
+    public static String convert24FormatTo12Format(String time) {
+        try {
+            SimpleDateFormat inputFormat = new SimpleDateFormat("HH:mm");
+            SimpleDateFormat outputFormat = new SimpleDateFormat("hh:mm a");
+            Date date = inputFormat.parse(time);
+            return outputFormat.format(date);
+        } catch (ParseException e) {
+            e.printStackTrace();
+            // Handle the exception as needed
+            return null;
+        }
+    }
+
+    public static String convertHtmlToString(String htmlString) {
+        if (htmlString == null) {
+            return "";
+        }
+        Spanned spannedText;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            // Use fromHtml(String, int) for newer versions
+            spannedText = Html.fromHtml(htmlString, Html.FROM_HTML_MODE_LEGACY);
+        } else {
+            // Use fromHtml(String) for older versions
+            spannedText = Html.fromHtml(htmlString);
+        }
+        return spannedText.toString();
+    }
+
+}
