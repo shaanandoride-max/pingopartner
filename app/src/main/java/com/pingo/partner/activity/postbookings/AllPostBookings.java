@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -85,6 +86,13 @@ public class AllPostBookings extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_all_post_booking);
         activity = this;
+
+        progressDialog = new ProgressDialog(activity);
+        progressDialog.setTitle("Updating Data");
+        progressDialog.setMessage("Please Wait...");
+        progressDialog.setCancelable(false);
+        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+
         Toolbar toolbar = findViewById(R.id.toolbar);
         MaterialButton post_new_btn = findViewById(R.id.post_new_btn);
         post_new_btn.setOnClickListener(view -> goToNextActivty());
@@ -93,11 +101,7 @@ public class AllPostBookings extends BaseActivity {
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);
         recyclerView.setHasFixedSize(true);
-        progressDialog = new ProgressDialog(activity);
-        progressDialog.setTitle("Getting Data");
-        progressDialog.setMessage("Please Wait...");
-        progressDialog.setCancelable(false);
-        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+
         try {
             setSupportActionBar(toolbar);
             getSupportActionBar().setDisplayShowTitleEnabled(true);
@@ -135,7 +139,11 @@ public class AllPostBookings extends BaseActivity {
 
     private void hideProgressDialog() {
         if (progressDialog != null && progressDialog.isShowing()) {
-            progressDialog.dismiss();
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (progressDialog != null && progressDialog.isShowing()) {
+                    progressDialog.dismiss();
+                }
+            }, 1000); // 2-second delay
         }
     }
 
@@ -151,7 +159,7 @@ public class AllPostBookings extends BaseActivity {
 
         progressDialog.setTitle("Getting Data");
         if (isProgress) {
-            showProgressDialog();
+            BaseUrl.showProgressDialog(progressDialog);
         }
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -168,7 +176,7 @@ public class AllPostBookings extends BaseActivity {
             }
             Log.d(TAG, "get_all_post_booking response : " + response.toString());
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 bookingModels.clear();
                 if (status) {
@@ -245,7 +253,7 @@ public class AllPostBookings extends BaseActivity {
                     recyclerView.setVisibility(View.VISIBLE);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
                 throw new RuntimeException(e);
             }

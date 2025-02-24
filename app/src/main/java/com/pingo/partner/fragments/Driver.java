@@ -334,7 +334,7 @@ public class Driver extends Fragment {
         } else {
             progressDialog.setTitle("Adding Driver");
         }
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         MultipartBody.Builder multipartBody = new MultipartBody.Builder().setType(MultipartBody.FORM);
         if (dlFile != null) {
             RequestBody requestDlFile = RequestBody.create(dlFile, MediaType.parse(dlPhotoPath.substring(dlPhotoPath.lastIndexOf(".") + 1)));
@@ -413,7 +413,7 @@ public class Driver extends Fragment {
                 Log.d("TAG", response.toString());
 
                 try {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     boolean status = response.getBoolean("status");
                     if (status) {
                         if (isUpdate) {
@@ -431,7 +431,7 @@ public class Driver extends Fragment {
                         }
                     }
                 } catch (JSONException e) {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
@@ -441,7 +441,7 @@ public class Driver extends Fragment {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -471,7 +471,7 @@ public class Driver extends Fragment {
     private void getDriverData(String vendorID, boolean isShowing) {
         progressDialog.setTitle("Getting Data");
         if (isShowing) {
-            showProgressDialog();
+            BaseUrl.showProgressDialog(progressDialog);
         }
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -482,7 +482,7 @@ public class Driver extends Fragment {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     driverLists.clear();
@@ -516,7 +516,7 @@ public class Driver extends Fragment {
                     }
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, new Response.ErrorListener() {
@@ -525,7 +525,7 @@ public class Driver extends Fragment {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -705,7 +705,7 @@ public class Driver extends Fragment {
                                 activity.runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
-                                        hideProgressDialog();
+                                        BaseUrl.hideProgressDialog(progressDialog);
                                         try {
                                             Constant.showToast(getContext(), jsonObject.getString("message"), 0);
                                             getDriverData(Constant.getString(getContext(), Session.VENDOR_ID), false);
@@ -718,7 +718,7 @@ public class Driver extends Fragment {
                                 activity.runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
-                                        hideProgressDialog();
+                                        BaseUrl.hideProgressDialog(progressDialog);
                                         try {
                                             Constant.showToast(getContext(), jsonObject.getString("message"), 0);
                                         } catch (JSONException e) {
@@ -732,7 +732,7 @@ public class Driver extends Fragment {
                             activity.runOnUiThread(new Runnable() {
                                 @Override
                                 public void run() {
-                                    hideProgressDialog();
+                                    BaseUrl.hideProgressDialog(progressDialog);
                                 }
                             });
                         }
@@ -742,7 +742,7 @@ public class Driver extends Fragment {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            hideProgressDialog();
+                            BaseUrl.hideProgressDialog(progressDialog);
                         }
                     });
                 }

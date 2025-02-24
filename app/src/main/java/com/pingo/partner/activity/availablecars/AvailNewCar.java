@@ -260,7 +260,7 @@ public class AvailNewCar extends BaseActivity {
 
 
     private void getSpinnerItems() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cab_type_list.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
@@ -270,7 +270,7 @@ public class AvailNewCar extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -295,13 +295,13 @@ public class AvailNewCar extends BaseActivity {
                     Constant.showToast(activity, "Something Went Wrong...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }

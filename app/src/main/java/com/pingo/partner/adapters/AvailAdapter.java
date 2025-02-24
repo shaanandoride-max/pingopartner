@@ -442,7 +442,7 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 Log.d("TAG", response.toString());
 
                 try {
-                    // hideProgressDialog();
+                    // BaseUrl.hideProgressDialog(progressDialog);
                     boolean status = response.getBoolean("status");
                     if (status) {
                         cab_type_list.clear();

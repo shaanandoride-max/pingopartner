@@ -360,7 +360,7 @@ public class CabListActivity extends BaseActivity {
         } else {
             progressDialog.setTitle("Adding Cab");
         }
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         MultipartBody.Builder multipartBody = new MultipartBody.Builder().setType(MultipartBody.FORM);
         if (isUpdate) {
             if (file != null) {
@@ -401,7 +401,7 @@ public class CabListActivity extends BaseActivity {
     }
 
     private void getSpinnerItems() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cab_type_list.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -412,7 +412,7 @@ public class CabListActivity extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -434,13 +434,13 @@ public class CabListActivity extends BaseActivity {
                     Constant.showToast(activity, "Something Went Wrong...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -469,7 +469,7 @@ public class CabListActivity extends BaseActivity {
     private void getCabList(String vendorID, boolean isShowProgress) {
         progressDialog.setTitle("Getting Data");
         if (isShowProgress) {
-            showProgressDialog();
+            BaseUrl.showProgressDialog(progressDialog);
         }
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -480,7 +480,7 @@ public class CabListActivity extends BaseActivity {
             Log.d("TAGert", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     cabListModelsList.clear();
@@ -513,13 +513,13 @@ public class CabListActivity extends BaseActivity {
                     }
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -596,7 +596,7 @@ public class CabListActivity extends BaseActivity {
                                 runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
-                                        hideProgressDialog();
+                                        BaseUrl.hideProgressDialog(progressDialog);
                                         try {
                                             Constant.showToast(CabListActivity.this, jsonObject.getString("message"), 0);
                                             getCabList(Constant.getString(activity, Session.VENDOR_ID), false);
@@ -604,7 +604,7 @@ public class CabListActivity extends BaseActivity {
                                             runOnUiThread(new Runnable() {
                                                 @Override
                                                 public void run() {
-                                                    hideProgressDialog();
+                                                    BaseUrl.hideProgressDialog(progressDialog);
                                                 }
                                             });
                                         }
@@ -614,14 +614,14 @@ public class CabListActivity extends BaseActivity {
                                 runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
-                                        hideProgressDialog();
+                                        BaseUrl.hideProgressDialog(progressDialog);
                                         try {
                                             Constant.showToast(CabListActivity.this, jsonObject.getString("message"), 0);
                                         } catch (JSONException e) {
                                             runOnUiThread(new Runnable() {
                                                 @Override
                                                 public void run() {
-                                                    hideProgressDialog();
+                                                    BaseUrl.hideProgressDialog(progressDialog);
                                                 }
                                             });
                                         }
@@ -632,7 +632,7 @@ public class CabListActivity extends BaseActivity {
                             runOnUiThread(new Runnable() {
                                 @Override
                                 public void run() {
-                                    hideProgressDialog();
+                                    BaseUrl.hideProgressDialog(progressDialog);
                                 }
                             });
                         }
@@ -641,7 +641,7 @@ public class CabListActivity extends BaseActivity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            hideProgressDialog();
+                            BaseUrl.hideProgressDialog(progressDialog);
                         }
                     });
                 }

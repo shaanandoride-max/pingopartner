@@ -212,7 +212,7 @@ public class ProfileActivity extends BaseActivity {
         builder.setTitle("Alert!");
         builder.setMessage("Are you sure you want to delete your account?");
         builder.setPositiveButton("OK", (dialog, which) -> {
-            showProgressDialog();
+            BaseUrl.showProgressDialog(progressDialog);
 
             Volley.newRequestQueue(ProfileActivity.this).add(new StringRequest(Request.Method.GET,
                     BaseUrl.DELETE_ACCOUNT + "?delete_profile=1" + "&vendor_id=" + Session.VENDOR_ID, response -> {
@@ -221,7 +221,7 @@ public class ProfileActivity extends BaseActivity {
             }, error -> {
                 error.printStackTrace();
                 VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(ProfileActivity.this, getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -316,7 +316,7 @@ public class ProfileActivity extends BaseActivity {
 
 
     private void setUpSpinnerState() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         stateList.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -330,7 +330,7 @@ public class ProfileActivity extends BaseActivity {
                 Log.d("TAG", response.toString());
 
                 try {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     boolean status = response.getBoolean("status");
                     if (status) {
                         JSONArray jsonArray = response.getJSONArray("0");
@@ -349,7 +349,7 @@ public class ProfileActivity extends BaseActivity {
                         Constant.showToast(activity, "Something Went Wrong...", 1);
                     }
                 } catch (JSONException e) {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
@@ -359,7 +359,7 @@ public class ProfileActivity extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -375,7 +375,7 @@ public class ProfileActivity extends BaseActivity {
     }
 
     private void setUpSpinnerCity(String cityName) {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cityList.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -387,7 +387,7 @@ public class ProfileActivity extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -406,7 +406,7 @@ public class ProfileActivity extends BaseActivity {
                     Constant.showToast(activity, "Something Went Wrong...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, new Response.ErrorListener() {
@@ -415,7 +415,7 @@ public class ProfileActivity extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -607,7 +607,7 @@ public class ProfileActivity extends BaseActivity {
             , String upi
             , String state, String city, String vendorId, String gstNumber) {
         // Tag used to cancel the request
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("profile", "anything");
@@ -638,7 +638,7 @@ public class ProfileActivity extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
 //                    Log.e("response123",response.toString());
@@ -697,7 +697,7 @@ public class ProfileActivity extends BaseActivity {
                     Constant.showToast(activity, "Something Went Wrong...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, new Response.ErrorListener() {
@@ -706,7 +706,7 @@ public class ProfileActivity extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                 }

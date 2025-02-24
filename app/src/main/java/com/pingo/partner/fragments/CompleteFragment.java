@@ -1,7 +1,10 @@
 package com.pingo.partner.fragments;
 
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -52,6 +55,7 @@ public class CompleteFragment extends Fragment {
     private Context mcontext;
     // TODO: Rename and change types of parameters
     private RelativeLayout pendingText;
+    private ProgressDialog progressDialog;
 
     public CompleteFragment() {
         // Required empty public constructor
@@ -66,6 +70,9 @@ public class CompleteFragment extends Fragment {
         bookingAdapter = new BookingAdapter(bookingModels, mcontext, null,null, null, false, false);
         recyclerView = view.findViewById(R.id.recyclerviewhome);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
+
+        progressDialog = BaseUrl.createProgressDialog(getContext());
+
         LinearLayoutManager manager = new LinearLayoutManager(mcontext);
         recyclerView.setLayoutManager(manager);
         pendingText = view.findViewById(R.id.complete_text);
@@ -78,6 +85,7 @@ public class CompleteFragment extends Fragment {
     }
 
     private void getBookingList(String string) {
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         pendingText.setVisibility(View.GONE);
         recyclerView.setVisibility(View.GONE);
@@ -137,6 +145,7 @@ public class CompleteFragment extends Fragment {
                             }
                         }
                         bookingAdapter.notifyDataSetChanged();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         if (bookingModels.isEmpty()) {
                             pendingText.setVisibility(View.VISIBLE);
                             recyclerView.setVisibility(View.GONE);
@@ -150,6 +159,7 @@ public class CompleteFragment extends Fragment {
                         Constant.showToast(mcontext, response.getString("message"), 1);
                     }
                 } catch (JSONException e) {
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
@@ -158,6 +168,7 @@ public class CompleteFragment extends Fragment {
             @Override
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
+                BaseUrl.hideProgressDialog(progressDialog);
                 refreshLayout.setRefreshing(false);
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -171,6 +182,22 @@ public class CompleteFragment extends Fragment {
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void hideProgressDialog() {
+        if (progressDialog != null && progressDialog.isShowing()) {
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (progressDialog != null && progressDialog.isShowing()) {
+                    progressDialog.dismiss();
+                }
+            }, 1000); // 2-second delay
+        }
+    }
+
+    private void showProgressDialog() {
+        if (progressDialog != null && !progressDialog.isShowing()) {
+            progressDialog.show();
+        }
     }
 
 }

@@ -109,13 +109,13 @@ public class CityActivity extends BaseActivity {
                     Constant.showToast(activity, "No City Added yet!", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }*/
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "GET_VENDOR_CITY Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -147,13 +147,13 @@ public class CityActivity extends BaseActivity {
                     Constant.showToast(activity, "No City Added yet!", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "GET_VENDOR_CITY Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -168,7 +168,7 @@ public class CityActivity extends BaseActivity {
     }
 
     private void getOldCity() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cityList.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -179,7 +179,7 @@ public class CityActivity extends BaseActivity {
                 BaseUrl.GET_VENDOR_CITY, params, response -> {
             Log.e("TAG", " GET_VENDOR_CITY : " + response.toString());
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -193,13 +193,13 @@ public class CityActivity extends BaseActivity {
                     Constant.showToast(activity, "No City Added yet!", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "GET_VENDOR_CITY Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -250,7 +250,7 @@ public class CityActivity extends BaseActivity {
     }
 
     private void getCityList() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cityList.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -260,7 +260,7 @@ public class CityActivity extends BaseActivity {
                 BaseUrl.STATE_CITY_DATA_API, params, response -> {
             Log.d("TAG", " STATE_CITY_DATA_API : " + response.toString());
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -308,13 +308,13 @@ public class CityActivity extends BaseActivity {
                     Constant.showToast(activity, "Something Went Wrong...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }

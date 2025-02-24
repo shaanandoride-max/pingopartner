@@ -205,7 +205,7 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
 
     private void GetGst() {
         // Tag used to cancel the request
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put(getString(R.string.anything), getString(R.string.anything));
@@ -215,7 +215,7 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
                 BaseUrl.GST, params, response -> {
             Log.d("TAG", "response + GST : " + response.toString());
             try {
-                AccountActivity.this.hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     gst = response.getString("msg");
@@ -224,12 +224,12 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
                     Constant.showToast(activity, "Something went wrong... Please Try Again Later!", 1);
                 }
             } catch (JSONException e) {
-                AccountActivity.this.hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            AccountActivity.this.hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, AccountActivity.this.getResources().getString(R.string.connection_time_out), 1);
             }
@@ -246,7 +246,7 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
 
     /*private void getCommissionData() {
         // Tag used to cancel the request
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put(getString(R.string.anything), getString(R.string.anything));
@@ -257,7 +257,7 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
                 BaseUrl.COMMISSION, params, response -> {
             Log.e("COMMISSION", "response + COMMISSION : " + response.toString());
             try {
-                AccountActivity.this.hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     String credit = response.getString("credit");
@@ -268,12 +268,12 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
                     Constant.showToast(activity, "Something went wrong... Please Try Again Later!", 1);
                 }
             } catch (JSONException e) {
-                AccountActivity.this.hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             VolleyLog.d("COMMISSION", "Error: " + error.getMessage());
-            AccountActivity.this.hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, AccountActivity.this.getResources().getString(R.string.connection_time_out), 1);
             }
@@ -400,7 +400,7 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
 
     /*private void GetApiKey(final String Amount, final Boolean wallet) {
         // Tag used to cancel the request
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("anything", "anything");
@@ -412,7 +412,7 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
             public void onResponse(JSONObject response) {
                 Log.d("TAG", "response" + response.toString());
                 try {
-                    AccountActivity.this.hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     boolean status = response.getBoolean("status");
                     if (status) {
                         String rzr_pay_key = response.getString("msg");
@@ -431,13 +431,13 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
                         Constant.showToast(activity, "Something went wrong... Please Try Again Later!", 1);
                     }
                 } catch (JSONException e) {
-                    AccountActivity.this.hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            AccountActivity.this.hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, AccountActivity.this.getResources().getString(R.string.connection_time_out), 1);
             }

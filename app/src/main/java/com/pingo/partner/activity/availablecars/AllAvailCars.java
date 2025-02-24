@@ -3,6 +3,8 @@ package com.pingo.partner.activity.availablecars;
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -55,6 +57,9 @@ public class AllAvailCars extends BaseActivity {
         setContentView(R.layout.activity_all_avail_cars);
         activity = this;
         Toolbar toolbar = findViewById(R.id.toolbar);
+
+        progressDialog = BaseUrl.createProgressDialog(AllAvailCars.this);
+
         MaterialButton post_new_btn = findViewById(R.id.post_new_btn);
         post_new_btn.setOnClickListener(view -> goToNextActivty());
         recyclerView = findViewById(R.id.booking_recyclerview);
@@ -62,11 +67,7 @@ public class AllAvailCars extends BaseActivity {
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);
         recyclerView.setHasFixedSize(true);
-        progressDialog = new ProgressDialog(activity);
-        progressDialog.setTitle("Getting Data");
-        progressDialog.setMessage("Please Wait...");
-        progressDialog.setCancelable(false);
-        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+
         try {
             setSupportActionBar(toolbar);
             getSupportActionBar().setDisplayShowTitleEnabled(true);
@@ -100,22 +101,9 @@ public class AllAvailCars extends BaseActivity {
         }
     }
 
-    private void hideProgressDialog() {
-        if (progressDialog != null && progressDialog.isShowing()) {
-            progressDialog.dismiss();
-        }
-    }
-
-    private void showProgressDialog() {
-        if (progressDialog != null && !progressDialog.isShowing()) {
-            progressDialog.show();
-        }
-    }
-
     public void getCarList(String txt, String vendorID, boolean isProgress, boolean my_vehicle) {
-        progressDialog.setTitle("Getting Data");
         if (isProgress) {
-            showProgressDialog();
+            BaseUrl.showProgressDialog(progressDialog);
         }
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -127,7 +115,7 @@ public class AllAvailCars extends BaseActivity {
                 BaseUrl.AVAIL_API, params, response -> {
             Log.e("TAG", "getCarList1 response : " + response.toString());
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 bookingModels.clear();
                 boolean status = response.getBoolean("status");
                 if (status) {
@@ -187,14 +175,15 @@ public class AllAvailCars extends BaseActivity {
                     pendingText.setVisibility(View.GONE);
                     recyclerView.setVisibility(View.VISIBLE);
                 }
+                BaseUrl.hideProgressDialog(progressDialog);
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }

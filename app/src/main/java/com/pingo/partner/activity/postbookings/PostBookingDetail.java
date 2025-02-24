@@ -185,7 +185,7 @@ public class PostBookingDetail extends BaseActivity {
 
     public void getBookingList(String string) {
         createProgressDialog();
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_post_booking_by_id", "fetch");
@@ -258,15 +258,15 @@ public class PostBookingDetail extends BaseActivity {
                         }
                     }
                 } else {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     Constant.showToast(context, response.getString("message"), 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -474,52 +474,49 @@ public class PostBookingDetail extends BaseActivity {
         cancel_ride.setOnClickListener(v -> {
             androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(context);
             String strDate = bookingModel.getAccept_Time();
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd hh:mm:ss");
+            Log.e("TAG", "+Calendar minutes: " + "strDate: " + strDate);
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             Date date = null;
             try {
                 date = sdf.parse(strDate);
             } catch (ParseException e) {
                 e.printStackTrace();
             }
-            Calendar pickuptime = Calendar.getInstance();
-            pickuptime.setTime(date);
-
             Date date1 = new Date();
-            Calendar currenttime = Calendar.getInstance(); //currenttime
-            currenttime.setTime(date1);
-            long seconds = (pickuptime.getTimeInMillis() - currenttime.getTimeInMillis()) / 1000;
-            int minutes = (int) (seconds / 60);
+            Log.e("TAG", "Calendar date: " + date + " |'/'| date2: " + date1);
+            long diff = date1.getTime() - date.getTime();
+            long seconds = diff / 1000;
+            long minutes = seconds / 60;
+            Log.e("TAG", "w \n\n\n\n\n\n w" + minutes + " minutes" + " w \n\n\n\n\n\n w");
             String charge_text;
-            int perchantAmount;
-            if (minutes > 0 && minutes < 30) {
-                charge_text = "For cancellation After 0-30 Minutes, Penalty = ₹150";
-                perchantAmount = 150;
-            } else if (minutes > 30 && minutes < 60) {
-                charge_text = "For cancellation After 30-60 Minutes, Penalty = ₹200";
-                perchantAmount = 200;
-            } else if (minutes > 60) {
-                charge_text = "For cancellation After 60 Minutes, Penalty = ₹400";
+            int perchantAmount = 0;
+            if (minutes >= 0 && minutes < 30) {
+                charge_text = "For cancellation After 0-30 Minutes, Penalty = ₹300";
+                perchantAmount = 300;
+            } else if (minutes >= 30 && minutes < 60) {
+                charge_text = "For cancellation After 30-60 Minutes, Penalty = ₹400";
                 perchantAmount = 400;
-            } else if (minutes < 0) {
-                charge_text = "penalty = ₹400";
-                perchantAmount = 400;
+            } else if (minutes >= 60) {
+                charge_text = "For cancellation After 60 Minutes, Penalty = ₹800";
+                perchantAmount = 800;
             } else {
-                charge_text = " ";
-                perchantAmount = 0;
+                charge_text = "penalty = ₹0";
             }
-            Log.e("TAG", "onClick: perchantAmount" + perchantAmount);
+
+            Log.d(TAG, "onClick: perchantAmount :- " + perchantAmount);
             int UserAmount = Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT));
-            Log.e("TAG", "onClick: UserAmount" + UserAmount);
+            Log.d(TAG, "onClick: UserAmount" + UserAmount);
             int balanceLeft = UserAmount - perchantAmount;
-            Log.e("TAG", "onClick: balanceLeft" + balanceLeft);
+            Log.d(TAG, "onClick: balanceLeft" + balanceLeft);
 
             builder.setTitle("Cancel Booking?");
             builder.setMessage("Are you sure to Cancel this booking?\n" + charge_text);
             builder.setCancelable(true);
+            int finalPerchantAmount = perchantAmount;
             builder.setPositiveButton(
                     "Yes",
                     (dialog, id) -> {
-                        CancelAssignBooking(bookingModel.getId(), String.valueOf(balanceLeft), bookingModel.getAdmin_commission());
+                        CancelAssignBooking(bookingModel.getId(), String.valueOf(balanceLeft), bookingModel.getAdmin_commission(), String.valueOf(finalPerchantAmount));
                     }).setNegativeButton(
                     "No",
                     (dialog, which) -> dialog.dismiss()
@@ -551,23 +548,23 @@ public class PostBookingDetail extends BaseActivity {
             startActivity(intent);
         });
 
-        hideProgressDialog();
+        BaseUrl.hideProgressDialog(progressDialog);
     }
 
     public void PassBooking(final String id) {
         progressDialog.setTitle("Updating Data");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
 
         Volley.newRequestQueue(context).add(new StringRequest(Request.Method.GET,
                 BaseUrl.POST_BOOKING + "?booking_id=" + id + "&status=vendor_pass&booking_pass=op", response -> {
             Log.d("POST_BOOKING_PASS_TAG", response);
 
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             getBookingList(Constant.getString(PostBookingDetail.this, Session.VENDOR_ID));
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(PostBookingDetail.this, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -578,7 +575,7 @@ public class PostBookingDetail extends BaseActivity {
     }
 
     private void getCabData() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cab_type_list.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -589,7 +586,7 @@ public class PostBookingDetail extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                // hideProgressDialog();
+                // BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     cab_type_list.clear();
@@ -610,11 +607,11 @@ public class PostBookingDetail extends BaseActivity {
                     getDriverData();
                     //cabListAdapter.notifyDataSetChanged();
                 } else {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     Constant.showToast(context, "You Have No Cab Add At least 1 Cab", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, new Response.ErrorListener() {
@@ -623,7 +620,7 @@ public class PostBookingDetail extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -669,15 +666,15 @@ public class PostBookingDetail extends BaseActivity {
                             model.setVendor_id(jsonObject.getString("vendor_id"));
                             driverLists.add(model);
                         }
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         showAssignDialog();
                         // driverAdapter.notifyDataSetChanged();
                     } else {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         Constant.showToast(context, "You Have No Driver Add At least 1 Driver", 1);
                     }
                 } catch (JSONException e) {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
@@ -687,7 +684,7 @@ public class PostBookingDetail extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -772,7 +769,7 @@ public class PostBookingDetail extends BaseActivity {
 
     private void assignConfirm() {
         progressDialog.setTitle("Assigning");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("assign_driver", "anything");
@@ -785,7 +782,7 @@ public class PostBookingDetail extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     Constant.showToast(context, "Assign Successfully", 1);
@@ -793,7 +790,7 @@ public class PostBookingDetail extends BaseActivity {
                     Constant.showToast(context, "Something Went Wrong Try Again", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, new Response.ErrorListener() {
@@ -802,7 +799,7 @@ public class PostBookingDetail extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -870,9 +867,9 @@ public class PostBookingDetail extends BaseActivity {
         }
     }
 
-    public void CancelAssignBooking(final String id, final String leftAmount, final String adminCommision) {
+    public void CancelAssignBooking(final String id, final String leftAmount, final String adminCommision,final String perchantAmount) {
         progressDialog.setTitle("Updating Data");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("update_booking", "upd");
@@ -885,7 +882,7 @@ public class PostBookingDetail extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     Constant.showToast(context, "Cancelled Successfully...", 1);
@@ -902,33 +899,34 @@ public class PostBookingDetail extends BaseActivity {
                     }
 
                     Log.e("TAG", "onClick: balanceLeft" + total_amount);
-                    Constant.setString(context, Session.WALLET_AMOUNT, String.valueOf(total_amount));
+                    /*Constant.setString(context, Session.WALLET_AMOUNT, String.valueOf(total_amount));
                     Intent serviceIntent = new Intent(context, AddMoneyToWallet.class);
                     serviceIntent.putExtra("points", Constant.getString(context, Session.WALLET_AMOUNT));
                     serviceIntent.putExtra("action", "Refund Admin Commission Amount for booking ID: " + id);
                     serviceIntent.putExtra("txn_type", "credit");
                     serviceIntent.putExtra("txn_amount", adminCommision);
-                    context.startService(serviceIntent);
+                    context.startService(serviceIntent);*/
 
-                  /*  Intent serviceIntent1 = new Intent(context, AddMoneyToWallet.class);
+                    Log.d(TAG, "onClick: perchantAmount :- " + perchantAmount);
+                    Intent serviceIntent1 = new Intent(context, AddMoneyToWallet.class);
                     serviceIntent1.putExtra("points", Constant.getString(context, Session.WALLET_AMOUNT));
                     serviceIntent1.putExtra("action", "Cut Amount for cancelling booking id: " + id);
                     serviceIntent1.putExtra("txn_type", "debit");
                     serviceIntent1.putExtra("txn_amount", perchantAmount);
-                    context.startService(serviceIntent1);*/
+                    context.startService(serviceIntent1);
 
                     getBookingList(Constant.getString(context, Session.VENDOR_ID));
                 } else {
                     Constant.showToast(context, "Not Updated Try Again...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
             }

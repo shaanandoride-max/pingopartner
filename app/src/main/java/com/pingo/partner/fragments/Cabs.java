@@ -335,7 +335,7 @@ public class Cabs extends Fragment {
         } else {
             progressDialog.setTitle("Adding Cab");
         }
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         MultipartBody.Builder multipartBody = new MultipartBody.Builder().setType(MultipartBody.FORM);
         if (isUpdate) {
             if (file_back != null) {
@@ -379,7 +379,7 @@ public class Cabs extends Fragment {
     }
 
     private void getSpinnerItems() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cab_type_data_list.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -390,7 +390,7 @@ public class Cabs extends Fragment {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -414,13 +414,13 @@ public class Cabs extends Fragment {
                     Constant.showToast(getContext(), "Something Went Wrong...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
             }
@@ -449,7 +449,7 @@ public class Cabs extends Fragment {
     private void getCabList(String vendorID, boolean isShowProgress) {
         progressDialog.setTitle("Getting Data");
         if (isShowProgress) {
-            showProgressDialog();
+            BaseUrl.showProgressDialog(progressDialog);
         }
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -460,7 +460,7 @@ public class Cabs extends Fragment {
             Log.d("TAGert", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     cabListModelsList.clear();
@@ -493,13 +493,13 @@ public class Cabs extends Fragment {
                     }
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
             }
@@ -614,7 +614,7 @@ public class Cabs extends Fragment {
                                 activity.runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
-                                        hideProgressDialog();
+                                        BaseUrl.hideProgressDialog(progressDialog);
                                         try {
                                             Constant.showToast(getContext(), jsonObject.getString("message"), 0);
                                             getCabList(Constant.getString(getContext(), Session.VENDOR_ID), false);
@@ -622,7 +622,7 @@ public class Cabs extends Fragment {
                                             activity.runOnUiThread(new Runnable() {
                                                 @Override
                                                 public void run() {
-                                                    hideProgressDialog();
+                                                    BaseUrl.hideProgressDialog(progressDialog);
                                                 }
                                             });
                                         }
@@ -632,14 +632,14 @@ public class Cabs extends Fragment {
                                 activity.runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
-                                        hideProgressDialog();
+                                        BaseUrl.hideProgressDialog(progressDialog);
                                         try {
                                             Constant.showToast(getContext(), jsonObject.getString("message"), 0);
                                         } catch (JSONException e) {
                                             activity.runOnUiThread(new Runnable() {
                                                 @Override
                                                 public void run() {
-                                                    hideProgressDialog();
+                                                    BaseUrl.hideProgressDialog(progressDialog);
                                                 }
                                             });
                                         }
@@ -650,7 +650,7 @@ public class Cabs extends Fragment {
                             activity.runOnUiThread(new Runnable() {
                                 @Override
                                 public void run() {
-                                    hideProgressDialog();
+                                    BaseUrl.hideProgressDialog(progressDialog);
                                 }
                             });
                         }
@@ -659,7 +659,7 @@ public class Cabs extends Fragment {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            hideProgressDialog();
+                            BaseUrl.hideProgressDialog(progressDialog);
                         }
                     });
                 }

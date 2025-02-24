@@ -1483,9 +1483,7 @@ public class MainActivity extends AppCompatActivity {
                         JSONObject data = response.getJSONObject("msg");
 
                         if (status) {
-
                             if (data.optString("rating_status").equalsIgnoreCase("1")) {
-
                                 blockVendorsForRating = new ArrayList<>(Arrays.asList(data.getString("vendor_ids").split(",")));
                                 if (!blockVendorsForRating.isEmpty() && !blockVendorsForRating.contains(Constant.getString(MainActivity.this, Session.VENDOR_ID))) {
                                     Log.d(TAG, "vendor Not Blocked");

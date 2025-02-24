@@ -115,6 +115,7 @@ public class BookingModel implements Serializable {
     private String pet;
     private String pid;
     private String post_by_name;
+    private String chat_btn, call_btn;
 
 
     String bookingOwnerType;
@@ -123,6 +124,22 @@ public class BookingModel implements Serializable {
 
 
     public BookingModel() {
+    }
+
+    public String getCall_btn() {
+        return call_btn;
+    }
+
+    public void setCall_btn(String call_btn) {
+        this.call_btn = call_btn;
+    }
+
+    public String getChat_btn() {
+        return chat_btn;
+    }
+
+    public void setChat_btn(String chat_btn) {
+        this.chat_btn = chat_btn;
     }
 
     public String getPost_by_name() {

@@ -1,7 +1,10 @@
 package com.pingo.partner.fragments;
 
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -48,6 +51,8 @@ public class RejectFragment extends Fragment {
     private Context mcontext;
     private LinearLayout pendingText;
 
+    private ProgressDialog progressDialog;
+
     public RejectFragment() {
         // Required empty public constructor
     }
@@ -57,6 +62,8 @@ public class RejectFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_reject, container, false);
+
+        progressDialog = BaseUrl.createProgressDialog(getContext());
 
         bookingAdapter = new BookingAdapter(bookingModels, mcontext, null, null, null, false, false);
         recyclerView = view.findViewById(R.id.recyclerviewhome);
@@ -78,6 +85,7 @@ public class RejectFragment extends Fragment {
     }
 
     private void getBookingList(String string) {
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         pendingText.setVisibility(View.GONE);
         recyclerView.setVisibility(View.GONE);
@@ -86,7 +94,6 @@ public class RejectFragment extends Fragment {
         params.put("vendor_id", string);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, new Response.Listener<JSONObject>() {
-
             @Override
             public void onResponse(JSONObject response) {
                 Log.d("TAG", response.toString());
@@ -136,6 +143,7 @@ public class RejectFragment extends Fragment {
                             }
                         }
                         bookingAdapter.notifyDataSetChanged();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         if (bookingModels.isEmpty()) {
                             pendingText.setVisibility(View.VISIBLE);
                             recyclerView.setVisibility(View.GONE);
@@ -144,11 +152,13 @@ public class RejectFragment extends Fragment {
                             recyclerView.setVisibility(View.VISIBLE);
                         }
                     } else {
+                        BaseUrl.hideProgressDialog(progressDialog);
                         pendingText.setVisibility(View.VISIBLE);
                         recyclerView.setVisibility(View.GONE);
                         Constant.showToast(mcontext, response.getString("message"), 1);
                     }
                 } catch (JSONException e) {
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
@@ -157,6 +167,7 @@ public class RejectFragment extends Fragment {
             @Override
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
+                BaseUrl.hideProgressDialog(progressDialog);
                 refreshLayout.setRefreshing(false);
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -170,6 +181,22 @@ public class RejectFragment extends Fragment {
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void hideProgressDialog() {
+        if (progressDialog != null && progressDialog.isShowing()) {
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (progressDialog != null && progressDialog.isShowing()) {
+                    progressDialog.dismiss();
+                }
+            }, 1000); // 2-second delay
+        }
+    }
+
+    private void showProgressDialog() {
+        if (progressDialog != null && !progressDialog.isShowing()) {
+            progressDialog.show();
+        }
     }
 
 }

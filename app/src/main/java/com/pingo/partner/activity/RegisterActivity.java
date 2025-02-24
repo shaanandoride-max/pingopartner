@@ -142,7 +142,7 @@ public class RegisterActivity extends BaseActivity {
     }
 
     private void makeRegiterRuquest(String username,String referal_by, String email, String contact, String alternativeNumber, String comp_name) {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("register", "anything");
@@ -158,7 +158,7 @@ public class RegisterActivity extends BaseActivity {
                     Log.d("TAG", response.toString());
 
                     try {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         boolean status = response.getBoolean("status");
                         String message = response.getString("message");
                         if (status) {
@@ -221,14 +221,14 @@ public class RegisterActivity extends BaseActivity {
                             Constant.showToast(activity, "Error : " + message, 1);
                         }
                     } catch (JSONException e) {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         e.printStackTrace();
                     }
                 }, error -> {
                     error.printStackTrace();
                     VolleyLog.d("TAG", "Error: " + error.getMessage());
                     VolleyLog.d("TAG", "Error: " + error.getLocalizedMessage());
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                         Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                     }

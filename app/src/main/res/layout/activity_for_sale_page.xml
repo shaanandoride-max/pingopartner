@@ -18,14 +18,123 @@
 
         <include layout="@layout/toolbar" />
 
+        <RelativeLayout
+            android:id="@+id/forSaleTabLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/_10sdp"
+            android:paddingTop="@dimen/_5sdp"
+            android:paddingEnd="@dimen/_10sdp"
+            android:visibility="visible">
+
+            <RadioGroup
+                android:id="@+id/radio"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:background="@drawable/radiogroup_bg"
+                android:fadingEdge="vertical"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/allItems"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/rb_bg_path_selected"
+                    android:button="@android:color/transparent"
+                    android:checked="true"
+                    android:fontFamily="@font/roboto_slab_bold"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="All Jobs"
+                    android:textAllCaps="true"
+                    android:textColor="@color/radiobuttoncolor2"
+                    android:textSize="14sp" />
+
+                <RadioButton
+                    android:id="@+id/myItems"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:button="@android:color/transparent"
+                    android:buttonTint="@color/colorPrimaryDark"
+                    android:checked="false"
+                    android:fontFamily="@font/roboto_slab_bold"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="My Job"
+                    android:textAllCaps="true"
+                    android:textColor="@color/radiobuttoncolor2"
+                    android:textSize="14sp" />
+
+            </RadioGroup>
+
+        </RelativeLayout>
+
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/forSaleRecyclerView"
+            android:id="@+id/forSaleItemsRecyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@color/gray"
+            android:visibility="gone"
             android:padding="@dimen/_5sdp"
-            android:visibility="visible"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <LinearLayout
+            android:id="@+id/emptyLayout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="visible"
+            android:orientation="vertical">
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/animationView"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                app:lottie_autoPlay="true"
+                app:lottie_loop="true"
+                app:lottie_rawRes="@raw/waiting_animation"
+                app:lottie_speed="1" />
+
+            <TextView
+                android:layout_marginBottom="50sp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:text="@string/empty_sale_item"
+                android:textColor="@color/black"
+                android:textSize="@dimen/_24ssp"
+                android:textAppearance="@style/TextAppearance.AppCompat.Body2"/>
+
+        </LinearLayout>
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tab_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/green"
+            app:tabGravity="center"
+            app:tabMinWidth="40dp"
+            app:tabPaddingEnd="0dp"
+            app:tabPaddingStart="0dp"
+            app:tabSelectedTextColor="@color/white"
+            app:tabMode="fixed"
+            android:visibility="gone"
+            android:elevation="0dp"
+            app:tabIndicatorColor="@android:color/white"
+            app:tabIndicatorHeight="5dp"
+            android:minHeight="?attr/actionBarSize"
+            android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
+
+        <androidx.viewpager.widget.ViewPager
+            android:id="@+id/pager"
+            android:layout_width="match_parent"
+            android:layout_height="fill_parent"
+            android:visibility="gone"
+            />
 
     </LinearLayout>
 

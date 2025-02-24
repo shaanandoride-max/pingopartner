@@ -22,54 +22,64 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <LinearLayout
+            <!--<LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
                 <ImageView
+                    android:id="@+id/image1"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
-                    android:scaleType="centerCrop"
                     android:src="@drawable/app_logo" />
 
                 <ImageView
+                    android:id="@+id/image2"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
-                    android:scaleType="centerCrop"
+
                     android:src="@drawable/chat" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
                 android:orientation="horizontal">
 
                 <ImageView
+                    android:id="@+id/image3"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
-                    android:scaleType="centerCrop"
                     android:src="@drawable/chat" />
 
                 <ImageView
+                    android:id="@+id/image4"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
-                    android:scaleType="centerCrop"
                     android:src="@drawable/chat" />
-            </LinearLayout>
+            </LinearLayout>-->
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/selectedImagesRecyclerView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                />
 
             <TextView
+                android:id="@+id/productName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/chat"
                 android:drawablePadding="10dp"
                 android:gravity="center_vertical"
                 android:padding="10dp"
-                android:text="kjfbkjdnfkdnfedfdmfdnik"
+                android:text="Product Name"
                 android:textColor="@color/black"
                 android:textSize="16dp"
                 android:textStyle="bold" />
@@ -80,6 +90,7 @@
                 android:background="@color/colorPrimary" />
 
             <TextView
+                android:id="@+id/createAt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:drawableStart="@drawable/chat"
@@ -97,12 +108,13 @@
                 android:background="@color/colorPrimary" />
 
             <TextView
+                android:id="@+id/productDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:drawablePadding="10dp"
                 android:gravity="center_vertical"
                 android:padding="10dp"
-                android:text="kjfbkjdnfkdnfedfdmfdnik"
+                android:text="Product Description"
                 android:textColor="@color/quantum_grey400"
                 android:textSize="16sp"
                 app:drawableStartCompat="@drawable/chat"
@@ -126,12 +138,20 @@
                 android:textStyle="bold" />
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                android:id="@+id/contactLayout"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
                 android:orientation="horizontal">
 
                 <ImageView
+                    android:id="@+id/call"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:layout_marginHorizontal="5dp"
@@ -140,6 +160,7 @@
                     android:src="@drawable/call_icon" />
 
                 <ImageView
+                    android:id="@+id/whatsApp"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:layout_marginHorizontal="5dp"
@@ -148,7 +169,10 @@
                     android:src="@drawable/whatsapp"
                     app:tint="@color/white" />
 
+            </LinearLayout>
+
                 <ImageView
+                    android:id="@+id/share_btn"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:layout_marginHorizontal="5dp"
@@ -157,7 +181,37 @@
                     android:src="@drawable/share_new"
                     app:tint="@color/white" />
 
+                <LinearLayout
+                    android:id="@+id/editLayout"
+                    android:visibility="gone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/delete"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginHorizontal="5dp"
+                        android:background="@drawable/bg_rounded_btn"
+                        android:padding="10dp"
+                        android:src="@drawable/bin_icon"
+                        app:tint="@color/white" />
+
+                    <ImageView
+                        android:id="@+id/edit"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginHorizontal="5dp"
+                        android:background="@drawable/bg_rounded_btn"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_edit"
+                        app:tint="@color/white" />
+
+                </LinearLayout>
             </LinearLayout>
+
 
         </LinearLayout>
 

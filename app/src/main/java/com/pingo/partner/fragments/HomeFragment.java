@@ -6,10 +6,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -27,6 +29,7 @@ import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.StringRequest;
+import com.bumptech.glide.Glide;
 import com.google.gson.Gson;
 import com.pingo.partner.App;
 import com.pingo.partner.R;
@@ -58,6 +61,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -82,11 +86,16 @@ public class HomeFragment extends Fragment {
     private int currentPage = 0;
     private Timer swipeTimer;
 
+    LinearLayout listLayout;
+
     String notificationBookingId = "";
 
     int listCount = 0;
 
     String TAG = "HomeFragmentData";
+
+    ImageView postBookingButtonImage, freeVehicleButtonImage, memberShipButtonImage, temp,
+            driverJobButtonImage, cabDriverButtonImage, InvoiceButtonImage, forSaleButtonImage;
 
     public HomeFragment() {
         // Required empty public constructor
@@ -110,12 +119,33 @@ public class HomeFragment extends Fragment {
             Log.d("LeadsNewBookingId", "Received data: " + notificationBookingId);
         }
 
+        if (activity != null) {
+            progressDialog = new ProgressDialog(getContext());
+            progressDialog.setTitle("Updating Data");
+            progressDialog.setMessage("Please Wait...");
+            progressDialog.setCancelable(false);
+            progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+        }
+
+        postBookingButtonImage = view.findViewById(R.id.postBookingButtonImage);
+        freeVehicleButtonImage = view.findViewById(R.id.freeVehicleButtonImage);
+        memberShipButtonImage = view.findViewById(R.id.memberShipButtonImage);
+        temp = view.findViewById(R.id.temp);
+        driverJobButtonImage = view.findViewById(R.id.driverJobButtonImage);
+        cabDriverButtonImage = view.findViewById(R.id.cabDriverButtonImage);
+        InvoiceButtonImage = view.findViewById(R.id.InvoiceButtonImage);
+        forSaleButtonImage = view.findViewById(R.id.forSaleButtonImage);
+
 
         fragment = this;
-        bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false);
+        bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false, true);
         recyclerView = view.findViewById(R.id.recyclerviewhome);
         pendingText = view.findViewById(R.id.pending_text);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
+        listLayout = view.findViewById(R.id.listLayout);
+
+
+
         LinearLayout lvl_itemclick = view.findViewById(R.id.lvl_itemclick);
         lvl_itemclick.setOnClickListener(view1 -> {
             getActivity().overridePendingTransition(R.anim.enter, R.anim.exit);
@@ -163,10 +193,10 @@ public class HomeFragment extends Fragment {
         recyclerView.setAdapter(bookingAdapter);
         refreshLayout.setRefreshing(true);
         refreshLayout.setOnRefreshListener(() -> {
-            getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+            setHomeIcons();
             HomeFragment.this.GetSlider(view);
         });
-        getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+        setHomeIcons();
         GetSlider(view);
         return view;
     }
@@ -237,6 +267,7 @@ public class HomeFragment extends Fragment {
     private void getBookingList(String string) {
         bookingModels.clear();
         listCount = 0;
+        BaseUrl.showProgressDialog(progressDialog);
         getOtherAppsUrlLiat();
         getLeadsBookingList(notificationBookingId);
         String tag_json_obj = "json_login_req";
@@ -357,7 +388,11 @@ public class HomeFragment extends Fragment {
 
     private void hideProgressDialog() {
         if (progressDialog != null && progressDialog.isShowing()) {
-            progressDialog.dismiss();
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (progressDialog != null && progressDialog.isShowing()) {
+                    progressDialog.dismiss();
+                }
+            }, 2000); // 2-second delay
         }
     }
 
@@ -368,15 +403,7 @@ public class HomeFragment extends Fragment {
     }
 
     public void AcceptRejectBooking(final String id, final boolean isAccept, final String adminCommision) {
-        if (activity != null) {
-            progressDialog = new ProgressDialog(activity);
-            progressDialog.setTitle("Updating Data");
-            progressDialog.setMessage("Please Wait...");
-            progressDialog.setCancelable(false);
-            progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
-        }
-
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("update_booking", "upd");
@@ -394,7 +421,7 @@ public class HomeFragment extends Fragment {
             public void onResponse(JSONObject response) {
                 Log.d("TAG", response.toString());
                 try {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     boolean status = response.getBoolean("status");
                     if (status) {
                         if (isAccept) {
@@ -424,7 +451,7 @@ public class HomeFragment extends Fragment {
                         Constant.showToast(activity, "Not Updated Try Again...", 1);
                     }
                 } catch (JSONException e) {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
@@ -434,7 +461,7 @@ public class HomeFragment extends Fragment {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                 }*/
@@ -628,16 +655,103 @@ public class HomeFragment extends Fragment {
 
     public void setListAdapter(){
         listCount = bookingModels.size();
-        bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false);
+        bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false, true);
         recyclerView.setAdapter(bookingAdapter);
 
         if (bookingModels.isEmpty()) {
             pendingText.setVisibility(View.VISIBLE);
-            recyclerView.setVisibility(View.GONE);
+            listLayout.setVisibility(View.GONE);
         } else {
             pendingText.setVisibility(View.GONE);
-            recyclerView.setVisibility(View.VISIBLE);
+            listLayout.setVisibility(View.VISIBLE);
         }
+        BaseUrl.hideProgressDialog(progressDialog);
+    }
+
+    public void setHomeIcons() {
+        BaseUrl.showProgressDialog(progressDialog);
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("getIcons", "anything");
+        Log.e("TAG", "setHomeIcons: " + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.HOME_ICONS, params, new Response.Listener<JSONObject>() {
+            @Override
+            public void onResponse(JSONObject response) {
+                getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+                Log.d("TAG", "setHomeIcons :- " +response.toString());
+                try {
+                    boolean status = response.getBoolean("status");
+                    if (status) {
+                        JSONArray iconsObjectList = response.getJSONArray("msg");
+
+                        for (int i = 0; i < iconsObjectList.length(); i++) {
+                            JSONObject iconObject = iconsObjectList.getJSONObject(i);
+                            if (iconObject.getString("title").equalsIgnoreCase("0")){
+                                Glide.with(requireContext())
+                                        .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
+                                        .placeholder(R.drawable.arm_up) // Placeholder image
+                                        .into(postBookingButtonImage);
+                            }else if (iconObject.getString("title").equalsIgnoreCase("1")){
+                                Glide.with(requireContext())
+                                        .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
+                                        .placeholder(R.drawable.car) // Placeholder image
+                                        .into(freeVehicleButtonImage);
+                            }else if (iconObject.getString("title").equalsIgnoreCase("2")){
+                                Glide.with(requireContext())
+                                        .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
+                                        .placeholder(R.drawable.membership_icon) // Placeholder image
+                                        .into(memberShipButtonImage);
+                            }else if (iconObject.getString("title").equalsIgnoreCase("3")){
+                                Glide.with(requireContext())
+                                        .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
+                                        .placeholder(R.drawable.membership_icon) // Placeholder image
+                                        .into(temp);
+                            }else if (iconObject.getString("title").equalsIgnoreCase("4")){
+                                Glide.with(requireContext())
+                                        .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
+                                        .placeholder(R.drawable.driver) // Placeholder image
+                                        .into(driverJobButtonImage);
+                            }else if (iconObject.getString("title").equalsIgnoreCase("5")){
+                                Glide.with(requireContext())
+                                        .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
+                                        .placeholder(R.drawable.group) // Placeholder image
+                                        .into(cabDriverButtonImage);
+                            }else if (iconObject.getString("title").equalsIgnoreCase("6")){
+                                Glide.with(requireContext())
+                                        .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
+                                        .placeholder(R.drawable.invoice_icon) // Placeholder image
+                                        .into(InvoiceButtonImage);
+                            }else if (iconObject.getString("title").equalsIgnoreCase("7")){
+                                Glide.with(requireContext())
+                                        .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
+                                        .placeholder(R.drawable.car) // Placeholder image
+                                        .into(forSaleButtonImage);
+                            }
+                        }
+                    }
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            }
+        }, new Response.ErrorListener() {
+
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+                error.printStackTrace();
+                VolleyLog.d("TAG", "Error: " + error.getMessage());
+               /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                    Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
+                }*/
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
 }

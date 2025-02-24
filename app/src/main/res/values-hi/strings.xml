@@ -49,6 +49,7 @@
     <string name="empty_reject">कोई अस्वीकृत बुकिंग नहीं</string>
     <string name="empty_accept">कोई स्वीकृत बुकिंग नहीं</string>
     <string name="empty_pending">कोई नई बुकिंग नहीं</string>
+    <string name="empty_sale_item">कोई बिक्री वस्तु नहीं</string>
 
     <string name="refer_earn">रेफर करें और कमाएं</string>
     <string name="your_refer_code">" आपका रेफ़रल कोड"</string>

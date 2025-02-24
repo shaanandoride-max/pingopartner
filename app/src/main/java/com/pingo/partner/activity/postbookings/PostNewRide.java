@@ -22,6 +22,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -138,6 +139,9 @@ public class PostNewRide extends BaseActivity {
     private ArrayList<String> cityArrayList = new ArrayList();
     private final ArrayList<String> packgeArrayList = new ArrayList();
 
+    LinearLayout contactButtonCheck;
+    CheckBox callCheckBox, chatCheckBox;
+
     @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -165,6 +169,9 @@ public class PostNewRide extends BaseActivity {
         // google api initialize
         getGoogleApiKey();
 
+        contactButtonCheck = findViewById(R.id.contactButtonCheck);
+        callCheckBox = findViewById(R.id.callCheckBox);
+        chatCheckBox = findViewById(R.id.chatCheckBox);
         llCityLayout = findViewById(R.id.llCityLayout);
         llPackage = findViewById(R.id.llPackage);
         this.CitySpinner = findViewById(R.id.citySpinner);
@@ -308,6 +315,12 @@ public class PostNewRide extends BaseActivity {
                 if (TextUtils.isEmpty(et_commission.getText().toString())) {
                     et_commission.setError("Commision Required!");
                     Constant.showToast(activity, "Missing Field Required!!Required", 0);
+                    return;
+                }
+            }
+            else {
+                if (!callCheckBox.isChecked() && !chatCheckBox.isChecked()){
+                    Toast.makeText(activity, "Please check at least one option from chat or call.", Toast.LENGTH_SHORT).show();
                     return;
                 }
             }
@@ -494,6 +507,7 @@ public class PostNewRide extends BaseActivity {
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 if (isChecked) {
                     llPriceSection.setVisibility(View.GONE);
+                    contactButtonCheck.setVisibility(View.VISIBLE);
                 }
             }
         });
@@ -503,6 +517,7 @@ public class PostNewRide extends BaseActivity {
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 if (isChecked) {
                     llPriceSection.setVisibility(View.VISIBLE);
+                    contactButtonCheck.setVisibility(View.GONE);
                 }
             }
         });
@@ -813,6 +828,16 @@ public class PostNewRide extends BaseActivity {
                 params.put("package_id", selctedpackageId);
                 params.put("used_wallet", "0");
                 params.put("wallet_amount", "0");
+                String call_button = "";
+                String chat_button = "";
+                if (callCheckBox.isChecked()){
+                    call_button = "true";
+                }
+                if (chatCheckBox.isChecked()){
+                    chat_button = "true";
+                }
+                params.put("chat_btn", chat_button);
+                params.put("call_btn", call_button);
                 if (!multipleReceivingAddressEditText.isEmpty()) {
                     String bookingStops = "";
                     for (EditText editText : multipleReceivingAddressEditText) {
@@ -903,6 +928,16 @@ public class PostNewRide extends BaseActivity {
                 params.put("package_id", selctedpackageId);
                 params.put("used_wallet", "0");
                 params.put("wallet_amount", "0");
+                String call_button = "";
+                String chat_button = "";
+                if (callCheckBox.isChecked()){
+                    call_button = "true";
+                }
+                if (chatCheckBox.isChecked()){
+                    chat_button = "true";
+                }
+                params.put("chat_btn", chat_button);
+                params.put("call_btn", call_button);
                 if (!multipleReceivingAddressEditText.isEmpty()) {
                     String bookingStops = "";
                     for (EditText editText : multipleReceivingAddressEditText) {
@@ -1035,7 +1070,7 @@ public class PostNewRide extends BaseActivity {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(PostNewRide.this, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -1045,7 +1080,7 @@ public class PostNewRide extends BaseActivity {
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
     }
     private void getSpinnerItems() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cab_type_list.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
@@ -1055,7 +1090,7 @@ public class PostNewRide extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -1081,13 +1116,13 @@ public class PostNewRide extends BaseActivity {
                     Constant.showToast(activity, "Something Went Wrong...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -1120,6 +1155,7 @@ public class PostNewRide extends BaseActivity {
             try {
                 JSONObject jsonObject = new JSONObject(response);
                 GoogleAPIKEY = jsonObject.optString("msg");
+                Log.d(TAG, "Google API Key:- "+GoogleAPIKEY);
                 //intialize places
                 Places.initialize(getApplicationContext(), GoogleAPIKEY);
 
@@ -1152,7 +1188,7 @@ public class PostNewRide extends BaseActivity {
                 BaseUrl.GET_CITY, response -> {
             Log.d("CITY", response);
 
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             try {
                 // Initialize the city ArrayList
                 cityArrayList = new ArrayList<>();
@@ -1209,7 +1245,7 @@ public class PostNewRide extends BaseActivity {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(this, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -1220,7 +1256,7 @@ public class PostNewRide extends BaseActivity {
     }
 
     private void getPackage(String packageId) {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         packgeArrayList.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -1234,7 +1270,7 @@ public class PostNewRide extends BaseActivity {
                 Log.d("TAG", response.toString());
                 ArrayList<String> packageId = new ArrayList<>();
                 try {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     JSONObject msg = response.optJSONObject("msg");
                     for (int i = 0; i < (msg.length() - 1); i++) {
                         JSONObject jsonObject = msg.getJSONObject(String.valueOf(i));
@@ -1257,7 +1293,7 @@ public class PostNewRide extends BaseActivity {
                     });
 
                 } catch (JSONException e) {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
@@ -1267,7 +1303,7 @@ public class PostNewRide extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                 }

@@ -5,6 +5,7 @@ import android.app.ProgressDialog;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -84,6 +85,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
     private Runnable Update;
     private int currentPage = 0;
     private Timer swipeTimer;
+    private ProgressDialog progressDialog;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -102,6 +104,9 @@ public class Membership extends BaseActivity implements PaymentResultListener {
         start = findViewById(R.id.start);
         days_left_tv = findViewById(R.id.days_left_tv);
         end = findViewById(R.id.end);
+
+        progressDialog = BaseUrl.createProgressDialog(Membership.this);
+
         list = new ArrayList<>();
         layoutManager = new LinearLayoutManager(this);
         layoutManager.setOrientation(LinearLayoutManager.VERTICAL);
@@ -192,9 +197,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
     }
 
     private void getData() {
-        final ProgressDialog progressDialog = new ProgressDialog(this);
-        progressDialog.setMessage("Loading...");
-        progressDialog.show();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_memberships", "anything");
@@ -227,10 +230,10 @@ public class Membership extends BaseActivity implements PaymentResultListener {
                         e.printStackTrace();
                     }
                     membershipAdapter.notifyDataSetChanged();
-                    progressDialog.dismiss();
+                    BaseUrl.hideProgressDialog(progressDialog);
                 }, error -> {
             Log.e("Volley", "" + error);
-            progressDialog.dismiss();
+            BaseUrl.hideProgressDialog(progressDialog);
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
@@ -467,4 +470,6 @@ public class Membership extends BaseActivity implements PaymentResultListener {
     public void onPaymentError(int i, String s) {
         Constant.showToast(Membership.this, "Error in payment: " + s, 1);
     }
+
+
 }

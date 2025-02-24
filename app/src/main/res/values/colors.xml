@@ -15,6 +15,7 @@
     <color name="opaque">#36222222</color>
     <color name="white">#fff</color>
     <color name="gray_light">#EAEAEA</color>
+    <color name="gray_light3">#D4D4D4</color>
     <color name="gray_light2">#F4F3F3</color>
     <color name="gray_light1">#F3F3F3</color>
     <color name="gray_purple">#858585</color>

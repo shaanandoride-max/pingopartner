@@ -283,7 +283,7 @@ public class BookingDetail extends BaseActivity {
 
     public void getBookingList() {
         createProgressDialog();
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_booking", "fetch");
@@ -357,17 +357,17 @@ public class BookingDetail extends BaseActivity {
                         }
                     }
                 } else {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     Constant.showToast(context, response.getString("message"), 1);
                 }
             } catch (JSONException e) {
                 Toast.makeText(context, e.getLocalizedMessage() + "*", Toast.LENGTH_SHORT).show();
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
                 throw new RuntimeException(e);
             }
         }, error -> {
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -384,7 +384,7 @@ public class BookingDetail extends BaseActivity {
 
     public void getMybid(String string) {
         createProgressDialog();
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_bid", "get_bid");
@@ -394,7 +394,7 @@ public class BookingDetail extends BaseActivity {
 //            Toast.makeText(context, response + "", Toast.LENGTH_SHORT).show();
 //            Log.d("TAGresponse123x", response.toString());
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -406,15 +406,15 @@ public class BookingDetail extends BaseActivity {
                 } else {
                     bid_btn.setText("BID NOW");
                     bidamt.setText("");
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     Constant.showToast(context, response.getString("message"), 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
 //            error.printStackTrace();
 //            VolleyLog.d("TAG", "Error: " + error.getMessage());
 //            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -711,7 +711,8 @@ public class BookingDetail extends BaseActivity {
 
             int UserAmount = Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT));
             int balanceLeft = UserAmount - perchantAmount;
-            Log.e("TAG", "onClick: balanceLeft" + balanceLeft);
+            Log.d(TAG, "onClick: balance:- " + " UserAmount:- "+UserAmount+ " perchantAmount:- "+perchantAmount);
+            Log.d(TAG, "onClick: balanceLeft" + balanceLeft);
 
             builder.setTitle("Cancel Booking?");
             builder.setMessage("Are you sure to Cancel this Booking?\n" + charge_text);
@@ -779,7 +780,7 @@ public class BookingDetail extends BaseActivity {
                     Log.d("TAG001", response.toString());
 
                     try {
-                        //                            hideProgressDialog();
+                        //                            BaseUrl.hideProgressDialog(progressDialog);
                         boolean status = response.getBoolean("status");
                         if (status) {
                             Constant.showToast(context, "Completed Successfully!", 1);
@@ -789,7 +790,7 @@ public class BookingDetail extends BaseActivity {
                         } else {
                             Constant.showToast(context, "Something Went Wrong Try Again", 1);
                         }
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                     } catch (JSONException e) {
                         //
                         e.printStackTrace();
@@ -797,7 +798,7 @@ public class BookingDetail extends BaseActivity {
                 }, error -> {
                     error.printStackTrace();
                     VolleyLog.d("TAG002", "Error: " + error.getMessage());
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                         Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
                     }
@@ -874,7 +875,7 @@ public class BookingDetail extends BaseActivity {
                 startActivity(intent);
             }
         });
-        hideProgressDialog();
+        BaseUrl.hideProgressDialog(progressDialog);
     }
 
     private void showBidDialog(final String adminCommision) {
@@ -949,7 +950,7 @@ public class BookingDetail extends BaseActivity {
     private void makeBiddingRequest(String price) {
         createProgressDialog();
         progressDialog.setTitle("Please Wait...");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         if (bidprice.trim().isEmpty() || bidprice.trim().equalsIgnoreCase("0")) {
@@ -974,7 +975,7 @@ public class BookingDetail extends BaseActivity {
                 Toast.makeText(context, response.toString(), Toast.LENGTH_SHORT).show();
 //                Log.d("TAG1234rt", response.toString());
                 try {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     boolean status = response.getBoolean("status");
                     if (status) {
                         getMybid(Constant.getString(context, Session.VENDOR_ID));
@@ -992,7 +993,7 @@ public class BookingDetail extends BaseActivity {
                         Constant.showToast(context, response.getString("message"), 1);
                     }
                 } catch (JSONException e) {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
@@ -1002,7 +1003,7 @@ public class BookingDetail extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -1018,7 +1019,7 @@ public class BookingDetail extends BaseActivity {
     }
 
     private void getCabData(boolean isAccept, BookingModel bookingModel) {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cab_type_list.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -1047,17 +1048,17 @@ public class BookingDetail extends BaseActivity {
                     getDriverData(isAccept, bookingModel);
                     //cabListAdapter.notifyDataSetChanged();
                 } else {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     Constant.showToast(context, "You Have No Cab Add At least 1 Cab", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
             }
@@ -1097,7 +1098,7 @@ public class BookingDetail extends BaseActivity {
                         model.setVendor_id(jsonObject.getString("vendor_id"));
                         driverLists.add(model);
                     }
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     if (isAccept) {
                         if (checkSecurity()) {
                             if (Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT)) >= Integer.parseInt(bookingModel.getAdmin_commission())) {
@@ -1138,11 +1139,11 @@ public class BookingDetail extends BaseActivity {
                     }
                     // driverAdapter.notifyDataSetChanged();
                 } else {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     Constant.showToast(context, "You Have No Driver Add At least 1 Driver", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, new Response.ErrorListener() {
@@ -1151,7 +1152,7 @@ public class BookingDetail extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -1279,7 +1280,7 @@ public class BookingDetail extends BaseActivity {
 
     private void assignConfirm() {
         progressDialog.setTitle("Assigning");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("assign_driver", "anything");
@@ -1292,7 +1293,7 @@ public class BookingDetail extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     showGifDialog(BookingDetail.this, R.drawable.success_gif);
@@ -1313,13 +1314,13 @@ public class BookingDetail extends BaseActivity {
                     Constant.showToast(context, "Something Went Wrong Try Again", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
             }
@@ -1399,7 +1400,7 @@ public class BookingDetail extends BaseActivity {
 
     public void CancelBooking(final String id, final String leftAmount, final String adminCommision, final String perchantAmount) {
         progressDialog.setTitle("Updating Data");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("update_booking", "upd");
@@ -1412,7 +1413,7 @@ public class BookingDetail extends BaseActivity {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     Constant.showToast(context, "Cancelled Successfully...", 1);
@@ -1438,13 +1439,13 @@ public class BookingDetail extends BaseActivity {
                     Constant.showToast(context, "Not Updated Try Again...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -1459,7 +1460,7 @@ public class BookingDetail extends BaseActivity {
 
     public void AcceptRejectBooking(final String id, final boolean isAccept, final String adminCommision) {
         progressDialog.setTitle("Updating Data");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("update_booking", "upd");
@@ -1476,7 +1477,7 @@ public class BookingDetail extends BaseActivity {
                 BaseUrl.BOOKING_API, params, response -> {
             Log.d("TAG", response.toString());
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     if (isAccept) {
@@ -1514,13 +1515,13 @@ public class BookingDetail extends BaseActivity {
                     Constant.showToast(BookingDetail.this, "Not Updated Try Again...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(BookingDetail.this, getResources().getString(R.string.connection_time_out), 1);
             }

@@ -4,10 +4,13 @@ import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 
 import androidx.fragment.app.Fragment;
@@ -51,6 +54,7 @@ public class NewFragment extends Fragment {
     private ProgressDialog progressDialog;
     private NewFragment fragment;
     private RelativeLayout pendingText;
+    LinearLayout listLayout;
 
     String TAG = "NewFragmentData";
 
@@ -68,11 +72,20 @@ public class NewFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_new, container, false);
         activity = getActivity();
 
+        if (activity != null) {
+            progressDialog = new ProgressDialog(getContext());
+            progressDialog.setTitle("Updating Data");
+            progressDialog.setMessage("Please Wait...");
+            progressDialog.setCancelable(false);
+            progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+        }
+
         fragment = this;
-        bookingAdapter = new BookingAdapter(bookingModels, activity, null, fragment, null, false, false);
+        bookingAdapter = new BookingAdapter(bookingModels, activity, null, fragment, null, false, false, true);
         recyclerView = view.findViewById(R.id.recyclerviewhome);
         pendingText = view.findViewById(R.id.pending_text);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
+        listLayout = view.findViewById(R.id.listLayout);
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);
         recyclerView.setAdapter(bookingAdapter);
@@ -85,6 +98,7 @@ public class NewFragment extends Fragment {
     }
 
     private void getBookingList(String string) {
+        BaseUrl.showProgressDialog(progressDialog);
         bookingModels.clear();
         listCount = 0;
         getCabZ4youBookingLiat();
@@ -371,7 +385,11 @@ public class NewFragment extends Fragment {
 
     private void hideProgressDialog() {
         if (progressDialog != null && progressDialog.isShowing()) {
-            progressDialog.dismiss();
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (progressDialog != null && progressDialog.isShowing()) {
+                    progressDialog.dismiss();
+                }
+            }, 1000); // 2-second delay
         }
     }
 
@@ -384,18 +402,19 @@ public class NewFragment extends Fragment {
     public void setListAdapter() {
         Log.d(TAG, "Working");
         listCount = bookingModels.size();
-        bookingAdapter = new BookingAdapter(bookingModels, activity, null, fragment, null, false, false);
+        bookingAdapter = new BookingAdapter(bookingModels, activity, null, fragment, null, false, false, true);
         recyclerView.setAdapter(bookingAdapter);
 
         if (bookingModels.isEmpty()) {
             Log.d(TAG, "Working1");
             pendingText.setVisibility(View.VISIBLE);
-            recyclerView.setVisibility(View.GONE);
+            listLayout.setVisibility(View.GONE);
         } else {
             Log.d(TAG, "Working2");
             pendingText.setVisibility(View.GONE);
-            recyclerView.setVisibility(View.VISIBLE);
+            listLayout.setVisibility(View.VISIBLE);
         }
+        BaseUrl.hideProgressDialog(progressDialog);
     }
 
 }

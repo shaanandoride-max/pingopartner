@@ -72,6 +72,7 @@ import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.InternetConnection;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.ReportDialog;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -108,6 +109,8 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     boolean isCallClicked = true;
 
+    boolean setReportButton = false;
+
 
     public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment, boolean post_booking, boolean show_status) {
         this.bookingModels = bookingModels;
@@ -116,6 +119,18 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         this.acceptedFragment = acceptedFragment;
         this.post_booking = post_booking;
         this.show_status = show_status;
+
+        Log.d("NewFragmentData", " ListSize:- " + String.valueOf(bookingModels.size()));
+    }
+
+    public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment, boolean post_booking, boolean show_status, boolean setReportButton) {
+        this.bookingModels = bookingModels;
+        this.context = context;
+        this.fragment = fragment;
+        this.acceptedFragment = acceptedFragment;
+        this.post_booking = post_booking;
+        this.show_status = show_status;
+        this.setReportButton = setReportButton;
 
         Log.d("NewFragmentData", " ListSize:- " + String.valueOf(bookingModels.size()));
     }
@@ -658,6 +673,9 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 } else if (bookingModel.getStatus().equalsIgnoreCase("booked")) {
                     holder1.booking_track_status.setText("Pending");
                     holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_yellow));
+                }
+                if (bookingModel.getCab_type() != null) {
+                    holder1.booking_cab_type.setText(bookingModel.getCab_type());
                 } else if (bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
 
                     holder1.img_status.setVisibility(View.VISIBLE);
@@ -678,6 +696,12 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     holder1.booking_track_status.setText("Reject");
                     holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
                 }
+            }
+
+            if (bookingModel.getCall_btn() != null && bookingModel.getCall_btn().equalsIgnoreCase("true")) {
+                holder1.call.setVisibility(View.VISIBLE);
+            } else {
+                holder1.call.setVisibility(View.GONE);
             }
 
             holder1.call.setOnClickListener(view -> {
@@ -709,6 +733,15 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 }
             });
 
+            if (setReportButton) {
+                checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId());
+            }
+            if (bookingModel.getChat_btn() != null && bookingModel.getChat_btn().equalsIgnoreCase("true")) {
+                holder1.whatsapp_us.setVisibility(View.VISIBLE);
+            } else {
+                holder1.whatsapp_us.setVisibility(View.GONE);
+            }
+
             holder1.whatsapp_us.setOnClickListener(view -> {
                 Intent intent = new Intent(context, ChatDetailsPage.class);
                 intent.putExtra("receiverId", bookingModel.getPost_by_id());
@@ -721,8 +754,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
                     Glide.with(context).load("https://www.pingotravels.in/admin/" + bookingModel.getCab_image())
                             .into(holder1.car_img);
-                }
-                else {
+                } else {
                     Glide.with(context).load("https://Cabz4you.com/admin/" + bookingModel.getCab_image())
                             .into(holder1.car_img);
                 }
@@ -936,6 +968,103 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
     }
 
+    private void checkReportOnBooking(TextView reportButton, String vendorId, String id) {
+        String tag_json_obj = "json_checkReportButton_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("check_report_status", "check_report_status");
+        params.put("vendor_id", vendorId);
+        params.put("booking_id", id);
+        Log.e(TAG, "checkReportButton: " + params);
+        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.BOOKING_REPORT, params, response -> {
+            Log.d(TAG, " checkReportButton:- " + response.toString());
+            try {
+
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    reportButton.setVisibility(View.GONE);
+                } else {
+                    reportButton.setVisibility(View.VISIBLE);
+                    reportButton.setOnClickListener(view1 -> {
+                        ReportDialog dialog = new ReportDialog(context,
+                                "Please enter your report!",
+                                "what's a problem?",
+                                -1, new ReportDialog.OnDialogClickListener() {
+                            @Override
+                            public void onOkClicked(String message) {
+                                reportOnBooking(reportButton, vendorId, id, message);
+                            }
+
+                            @Override
+                            public void onCancelClicked() {
+
+                            }
+                        });
+                        dialog.show();
+                    });
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, new Response.ErrorListener() {
+
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                error.printStackTrace();
+                VolleyLog.d("TAG", "Error: " + error.getMessage());
+                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
+                }
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void reportOnBooking(TextView reportButton, String VendorId, String id, String message) {
+        String tag_json_obj = "json_checkReportButton_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("add_report", "add_report");
+        params.put("vendor_id", VendorId);
+        params.put("booking_id", id);
+        params.put("message", message);
+        Log.e(TAG, "checkReportButton: " + params);
+        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.BOOKING_REPORT, params, response -> {
+            Log.d(TAG, " checkReportButton:- " + response.toString());
+            try {
+
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    reportButton.setVisibility(View.GONE);
+                    Toast.makeText(context, "Your Report has been submitted successfully", Toast.LENGTH_SHORT).show();
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, new Response.ErrorListener() {
+
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                error.printStackTrace();
+                VolleyLog.d("TAG", "Error: " + error.getMessage());
+                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
+                }
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
     private void assingToDriverDialog() {
         createProgressDialog();
         if (driverLists.isEmpty() || cab_type_list.isEmpty()) {
@@ -969,7 +1098,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private final TextView booking_price;
         private final TextView booking_trip_type;
         private final TextView booking_admin_commision, booking_remark, booking_driver_id, booking_cab_id, booking_tax, booking_toll_tax, booking_view_more, booking_to, bookingId, pick_up_address_text;
-        private final TextView customer_number, tv_booking_type, tv_booking_day;
+        private TextView customer_number, tv_booking_type, tv_booking_day, booking_cab_type;
         //////////////////////
 
         //////////////////////
@@ -983,6 +1112,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private final LinearLayout remark_lyt;
         private final LinearLayout main_lyt;
 
+        TextView reportButton;
 
         // Leads Booking widgets
         TextView carType, createdAt, from, to, message;
@@ -1001,6 +1131,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             this.booking_to = itemView.findViewById(R.id.booking_to);
             this.tv_booking_type = itemView.findViewById(R.id.tv_booking_type);
             this.tv_booking_day = itemView.findViewById(R.id.tv_booking_day);
+            this.booking_cab_type = itemView.findViewById(R.id.booking_cab_type);
 
             this.booking_remark = itemView.findViewById(R.id.booking_remark);
             this.remark_lyt = itemView.findViewById(R.id.remark_lyt);
@@ -1009,6 +1140,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
             this.booking_cab_id = itemView.findViewById(R.id.booking_cab_id);
             this.img_status = itemView.findViewById(R.id.img_status);
+            this.reportButton = itemView.findViewById(R.id.reportButton);
 
             this.cancel_ride = itemView.findViewById(R.id.cancel_ride_btn);
             this.assign_ride = itemView.findViewById(R.id.assign_drive_btn);
@@ -1059,7 +1191,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     }
 
     private void getCabData() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cab_type_list.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -1073,7 +1205,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 Log.d("TAG", response.toString());
 
                 try {
-                    // hideProgressDialog();
+                    // BaseUrl.hideProgressDialog(progressDialog);
                     boolean status = response.getBoolean("status");
                     if (status) {
                         cab_type_list.clear();
@@ -1094,18 +1226,18 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         getDriverData();
                         //cabListAdapter.notifyDataSetChanged();
                     } else {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         Constant.showToast(context, "You Have No Cab Add At least 1 Cab", 1);
                     }
                 } catch (JSONException e) {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
                 }
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
             }
@@ -1147,21 +1279,21 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         model.setVendor_id(jsonObject.getString("vendor_id"));
                         driverLists.add(model);
                     }
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     showAssignDialog();
                     // driverAdapter.notifyDataSetChanged();
                 } else {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     Constant.showToast(context, "You Have No Driver Add At least 1 Driver", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
             }
@@ -1244,7 +1376,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     private void assignConfirm() {
         progressDialog.setTitle("Assigning");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("assign_driver", "anything");
@@ -1257,7 +1389,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     Constant.showToast(context, "Assign Successfully", 1);
@@ -1272,7 +1404,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     Constant.showToast(context, "Something Went Wrong Try Again", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, new Response.ErrorListener() {
@@ -1281,7 +1413,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
                 }

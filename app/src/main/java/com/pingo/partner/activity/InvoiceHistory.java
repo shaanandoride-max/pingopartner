@@ -48,7 +48,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public class InvoiceHistory extends AppCompatActivity {
-
+    String TAG = "InvoiceHistoryData";
     ActivityInvoiceHistoryBinding binding;
     ArrayList<InvoiceHistoryModel> list;
     Session session;
@@ -81,18 +81,18 @@ public class InvoiceHistory extends AppCompatActivity {
     }
 
 
-    public void getHistoryData(){
+    public void getHistoryData() {
         String tag_json_obj = "json_InvoiceData_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_invoice", "anything");
         params.put("vendor_id", session.getUserDetails().get(Session.VENDOR_ID));
 
-        Log.e("TAG", "fetchSupportData: " + params);
+        Log.d(TAG, "fetchSupportData: " + params);
 
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.InvoiceData, params, response -> {
-            Log.d("json_InvoiceData_req", response.toString());
+            Log.d(TAG, "json_InvoiceData_req:- "+ response.toString());
 
             try {
                 boolean status = response.getBoolean("status");
@@ -148,17 +148,17 @@ public class InvoiceHistory extends AppCompatActivity {
                     }
 
                     // Use the list as needed, e.g., pass it to an adapter or save it in a field
-                    Log.d("Invoice List", "Parsed " + list.size() + " invoices.");
+                    Log.d(TAG, "Invoice List Parsed " + list.size() + " invoices.");
 
                 } else {
-                    Log.e("TAG", "Status is false");
+                    Log.d(TAG, "Status is false");
                 }
             } catch (JSONException e) {
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            Log.d(TAG, "Error: " + error.getMessage());
             VolleyLog.d("TAG", "Error: " + error.getLocalizedMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(InvoiceHistory.this, getResources().getString(R.string.connection_time_out), 1);
@@ -169,7 +169,7 @@ public class InvoiceHistory extends AppCompatActivity {
             if (error instanceof ParseError) {
                 VolleyLog.d("TAG", "Error: ParseError Error");
             }
-            throw new RuntimeException(error.getMessage());
+//            throw new RuntimeException(error.getMessage());
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -180,7 +180,7 @@ public class InvoiceHistory extends AppCompatActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    public void back(){
+    public void back() {
         Intent back = new Intent(InvoiceHistory.this, InvoiceActivity.class);
         finish();
         startActivity(back);

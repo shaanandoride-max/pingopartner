@@ -4,6 +4,8 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -77,7 +79,11 @@ public class AcceptedFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_accepted, container, false);
+        mcontext = getContext();
         bookingAdapter = new BookingAdapter(bookingModels, mcontext, null, null, this, false, false);
+
+        progressDialog = BaseUrl.createProgressDialog(getContext());
+
         recyclerView = view.findViewById(R.id.recyclerviewhome);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
         pendingText = view.findViewById(R.id.accept_text);
@@ -86,29 +92,13 @@ public class AcceptedFragment extends Fragment {
         recyclerView.setHasFixedSize(true);
         recyclerView.setAdapter(bookingAdapter);
         refreshLayout.setRefreshing(true);
-        progressDialog = new ProgressDialog(mcontext);
-        progressDialog.setTitle("Getting Data");
-        progressDialog.setMessage("Please Wait...");
-        progressDialog.setCancelable(false);
-        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
         refreshLayout.setOnRefreshListener(() -> getBookingList(Constant.getString(mcontext, Session.VENDOR_ID), true));
         getBookingList(Constant.getString(mcontext, Session.VENDOR_ID), true);
         return view;
     }
 
-    private void hideProgressDialog() {
-        if (progressDialog != null && progressDialog.isShowing()) {
-            progressDialog.dismiss();
-        }
-    }
-
-    private void showProgressDialog() {
-        if (progressDialog != null && !progressDialog.isShowing()) {
-            progressDialog.show();
-        }
-    }
-
     public void getBookingList(String string, boolean b) {
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         getCabZ4youBookingLiat();
         pendingText.setVisibility(View.GONE);
@@ -147,10 +137,12 @@ public class AcceptedFragment extends Fragment {
                     }
                 }
             } catch (JSONException e) {
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
+            BaseUrl.hideProgressDialog(progressDialog);
             refreshLayout.setRefreshing(false);
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -279,11 +271,12 @@ public class AcceptedFragment extends Fragment {
             pendingText.setVisibility(View.GONE);
             recyclerView.setVisibility(View.VISIBLE);
         }
+        BaseUrl.hideProgressDialog(progressDialog);
     }
 
     public void CancelAssignBooking(final String id, final String leftAmount, final String adminCommision, final String perchantAmount) {
         progressDialog.setTitle("Updating Data");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("update_booking", "upd");
@@ -295,7 +288,7 @@ public class AcceptedFragment extends Fragment {
             Log.d("TAG", response.toString());
 
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     Constant.showToast(mcontext, "Cancelled Successfully...", 1);
@@ -325,7 +318,7 @@ public class AcceptedFragment extends Fragment {
                     Constant.showToast(mcontext, "Not Updated Try Again...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, new Response.ErrorListener() {
@@ -334,7 +327,7 @@ public class AcceptedFragment extends Fragment {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(mcontext, getResources().getString(R.string.connection_time_out), 1);
                 }

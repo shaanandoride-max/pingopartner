@@ -66,6 +66,7 @@
     <string name="empty_reject">No Rejected Booking</string>
     <string name="empty_accept">No Accepted Booking</string>
     <string name="empty_pending">No New Bookings</string>
+    <string name="empty_sale_item">No Sale Item</string>
 
     <string name="anything" translatable="false">anything</string>
     <string name="refer_earn">Refer And Earn</string>

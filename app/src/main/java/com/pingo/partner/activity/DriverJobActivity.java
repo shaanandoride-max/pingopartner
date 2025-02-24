@@ -63,6 +63,8 @@ public class DriverJobActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
+        progressDialog = BaseUrl.createProgressDialog(DriverJobActivity.this);
+
         RecyclerView rvJobs = findViewById(R.id.rvJobs);
         rbAllJobs = findViewById(R.id.all_job);
         btCreateJob = findViewById(R.id.buttonCreateJob);
@@ -73,11 +75,6 @@ public class DriverJobActivity extends AppCompatActivity {
         arrayList = new ArrayList<>();
         adapter = new JobsAdapter(this, arrayList);
         rvJobs.setAdapter(adapter);
-        progressDialog = new ProgressDialog(this);
-        progressDialog.setTitle("Getting Data");
-        progressDialog.setMessage("Please Wait...");
-        progressDialog.setCancelable(false);
-        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
         setPathRadio();
         getAllJobs("");
         btCreateJob.setOnClickListener(new View.OnClickListener() {
@@ -114,7 +111,7 @@ public class DriverJobActivity extends AppCompatActivity {
     }
 
     private void getAllJobs(String vendorId) {
-        progressDialog.show();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get", "get");
@@ -123,7 +120,7 @@ public class DriverJobActivity extends AppCompatActivity {
         }
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 apiUrl, params, response -> {
-            progressDialog.dismiss();
+            BaseUrl.hideProgressDialog(progressDialog);
             try {
                 arrayList.clear();
                 adapter.notifyDataSetChanged();
@@ -148,7 +145,7 @@ public class DriverJobActivity extends AppCompatActivity {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            progressDialog.dismiss();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(DriverJobActivity.this, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -174,7 +171,7 @@ public class DriverJobActivity extends AppCompatActivity {
                 e.printStackTrace();
             }
         }, error -> {
-            progressDialog.dismiss();
+            BaseUrl.hideProgressDialog(progressDialog);
             error.printStackTrace();
             VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -198,7 +195,7 @@ public class DriverJobActivity extends AppCompatActivity {
                 BaseUrl.GOOGLE_API_KEY + "?get_google_api_key", response -> {
             Log.d("POST_BOOKING_PASS_TAG", response.toString());
 
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             try {
                 JSONObject jsonObject = new JSONObject(response);
                 GoogleAPIKEY = jsonObject.optString("msg");
@@ -211,7 +208,7 @@ public class DriverJobActivity extends AppCompatActivity {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(DriverJobActivity.this, getResources().getString(R.string.connection_time_out), 1);
             }

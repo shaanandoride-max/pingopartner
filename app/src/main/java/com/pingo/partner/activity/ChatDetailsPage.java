@@ -190,7 +190,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             }
         });
 
-        // Initialize the runnable task
+       /* // Initialize the runnable task
         runnable = new Runnable() {
             @Override
             public void run() {
@@ -201,7 +201,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                     e.printStackTrace();
                 }
             }
-        };
+        };*/
 
     }
 
@@ -648,7 +648,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
     }
 
     private void getCabData() {
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         cab_type_list.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -662,7 +662,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                 Log.d(TAG, response.toString());
 
                 try {
-                    // hideProgressDialog();
+                    // BaseUrl.hideProgressDialog(progressDialog);
                     boolean status = response.getBoolean("status");
                     if (status) {
                         cab_type_list.clear();
@@ -687,11 +687,11 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                         getDriverData();
                         //cabListAdapter.notifyDataSetChanged();
                     } else {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         Constant.showToast(ChatDetailsPage.this, "You Have No Cab Add At least 1 Cab", 1);
                     }
                 } catch (JSONException e) {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
 //                    throw new RuntimeException(e);
                 }
@@ -702,7 +702,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -752,15 +752,15 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                             model.setSelfie(jsonObject.getString("picture"));
                             driverLists.add(model);
                         }
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         showAssignDialog();
                         // driverAdapter.notifyDataSetChanged();
                     } else {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         Constant.showToast(ChatDetailsPage.this, "You Have No Driver Add At least 1 Driver", 1);
                     }
                 } catch (JSONException e) {
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     e.printStackTrace();
 //                    throw new RuntimeException(e);
                 }
@@ -771,7 +771,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -872,11 +872,12 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         Map<String, String> params = new HashMap<String, String>();
         params.put("anything", "1");
         params.put("amount", chatItem.getAssign_price());
+        Log.d(TAG, "PayButton Params" + params);
 
         /////////GETTING RAZORPAY KEY/////////////
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.razorpayOrder, params, response -> {
-            Log.d("TAG", "response" + response.toString());
+            Log.d(TAG, "response" + response.toString());
             try {
                 // Parse the response string into a JSONObject
                 JSONObject responseObject = new JSONObject(String.valueOf(response));
@@ -1004,7 +1005,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
     public void AcceptBooking(final String id, final String adminCommission) {
         createProgressDialog();
         progressDialog.setTitle("Updating Data");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
 
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -1017,7 +1018,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                 BaseUrl.BOOKING_API, params, response -> {
             Log.d(TAG, response.toString());
             try {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     Constant.showToast(ChatDetailsPage.this, "Accept Successfully...", 1);
@@ -1047,13 +1048,13 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                     Constant.showToast(ChatDetailsPage.this, "Not Updated Try Again...", 1);
                 }
             } catch (JSONException e) {
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            hideProgressDialog();
+            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
             }

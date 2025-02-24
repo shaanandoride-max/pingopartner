@@ -3,6 +3,7 @@ package com.pingo.partner.util;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.ProgressDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -17,6 +18,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.text.Html;
 import android.text.Spanned;
@@ -28,6 +31,7 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
@@ -37,6 +41,7 @@ import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.pingo.partner.R;
+import com.pingo.partner.activity.Membership;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.model.CompressFileData;
 
@@ -73,6 +78,8 @@ public class BaseUrl {
     public static final String CAB_LIST = BASE_URL + "cab_list.php";
     public static final String DRIVER_LIST_API = BASE_URL + "add_driver.php";
     public static final String BOOKING_API = BASE_URL + "booking.php";
+    public static final String HOME_ICONS = BASE_URL + "home_icon.php";
+    public static final String BOOKING_REPORT = BASE_URL + "booking_report.php";
     public static final String AVAIL_API = BASE_URL + "avail.php";
     public static final String DRIVER_JOBS = BASE_URL + "driver_job.php";
     public static final String TRANSACTION_API = BASE_URL + "transaction.php";
@@ -109,6 +116,7 @@ public class BaseUrl {
     public static final String VENDOR_CHAT = BASE_URL + "vendor_chat.php";
     public static final String OTHER_API = BASE_URL + "other_api.php";
     public static final String DONATION = BASE_URL + "donation.php";
+    public static final String FOR_SALE = BASE_URL + "for_sale.php";
 
 
     public static void checkAppVersion(Activity activity) {
@@ -495,6 +503,54 @@ public class BaseUrl {
             spannedText = Html.fromHtml(htmlString);
         }
         return spannedText.toString();
+    }
+
+    public static void openDialPad(Context context, String phoneNumber) {
+        Intent intent = new Intent(Intent.ACTION_DIAL);
+        intent.setData(Uri.parse("tel:" + phoneNumber));
+        context.startActivity(intent);
+    }
+
+    public static void openWhatsAppChat(Context context, String phoneNumber) {
+        try {
+            // Check if the phone number starts with a country code (assumes a "+" or country prefix)
+            if (!phoneNumber.startsWith("+") && !phoneNumber.matches("^\\d{11,}$")) {
+                // Assume it's an Indian number and add +91 prefix
+                phoneNumber = "91" + phoneNumber;
+            }
+
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setData(Uri.parse("https://wa.me/" + phoneNumber));
+            context.startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(context, "WhatsApp is not installed!", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public static ProgressDialog createProgressDialog(Context context){
+        ProgressDialog progressDialog = new ProgressDialog(context);
+        progressDialog.setTitle("Updating Data");
+        progressDialog.setMessage("Please Wait...");
+        progressDialog.setCancelable(false);
+        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+
+        return progressDialog;
+    }
+
+    public static void hideProgressDialog(ProgressDialog progressDialog) {
+        if (progressDialog != null && progressDialog.isShowing()) {
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (progressDialog != null && progressDialog.isShowing()) {
+                    progressDialog.dismiss();
+                }
+            }, 1000); // 2-second delay
+        }
+    }
+
+    public static void showProgressDialog(ProgressDialog progressDialog) {
+        if (progressDialog != null && !progressDialog.isShowing()) {
+            progressDialog.show();
+        }
     }
 
 }

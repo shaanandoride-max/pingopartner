@@ -118,7 +118,7 @@ public class TransHistoryActivity extends BaseActivity {
 
     private void getHistory(String vendorId) {
         progressDialog.setTitle("Getting Data");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_transaction", "fetch");
@@ -127,7 +127,7 @@ public class TransHistoryActivity extends BaseActivity {
                 BaseUrl.TRANSACTION_API, params, response -> {
                     Log.d("TAG", response.toString());
                     try {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         boolean status = response.getBoolean("status");
                         if (status) {
                             recyclerView.setVisibility(View.VISIBLE);
@@ -150,7 +150,7 @@ public class TransHistoryActivity extends BaseActivity {
                             Constant.showToast(activity, "No Recode Found", 1);
                         }
                     } catch (JSONException e) {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         e.printStackTrace();
                     }
                 }, new Response.ErrorListener() {
@@ -159,7 +159,7 @@ public class TransHistoryActivity extends BaseActivity {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                hideProgressDialog();
+                BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -174,7 +174,7 @@ public class TransHistoryActivity extends BaseActivity {
     }
     private void getCommissionHistory(String vendorId) {
         progressDialog.setTitle("Getting Data");
-        showProgressDialog();
+        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_commission", "fetch");
@@ -183,7 +183,7 @@ public class TransHistoryActivity extends BaseActivity {
                 BaseUrl.TRANSACTION_API, params, response -> {
                     Log.d("TAG", response.toString());
                     try {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         boolean status = response.getBoolean("status");
                         if (status) {
                             recyclerView.setVisibility(View.VISIBLE);
@@ -206,13 +206,13 @@ public class TransHistoryActivity extends BaseActivity {
                             Constant.showToast(activity, "No Recode Found", 1);
                         }
                     } catch (JSONException e) {
-                        hideProgressDialog();
+                        BaseUrl.hideProgressDialog(progressDialog);
                         e.printStackTrace();
                     }
                 }, error -> {
                     error.printStackTrace();
                     VolleyLog.d("TAG", "Error: " + error.getMessage());
-                    hideProgressDialog();
+                    BaseUrl.hideProgressDialog(progressDialog);
                     if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                         Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                     }

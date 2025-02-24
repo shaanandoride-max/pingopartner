@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class AddMoneyToWallet extends Service {
+    String TAG = "PostBookingDetailData";
     Thread thread;
 
     @Nullable
@@ -57,7 +58,7 @@ public class AddMoneyToWallet extends Service {
         thread = new Thread() {
             @Override
             public void run() {
-                Log.e("TAG", "onCreate: thread start");
+                Log.d(TAG, "onCreate: thread start");
                 Constant.setString(MultiLanguageApp.getInstance(), Constant.LAST_TIME_ADD_TO_SERVER, "true");
                 String tag_json_obj = "json_login_req";
                 Map<String, String> params = new HashMap<String, String>();
@@ -71,10 +72,10 @@ public class AddMoneyToWallet extends Service {
                     params.put("txn_type", "Debit");
                 }
                 params.put("action", action);
-                Log.e("TAG", "run: " + params);
+                Log.d(TAG, "run: " + params);
                 CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                         BaseUrl.ADD_WALLET_AMOUNT, params, response -> {
-                            Log.e("TAG", response.toString());
+                            Log.d(TAG, response.toString());
 
                             try {
                                 boolean status = response.getBoolean("status");
