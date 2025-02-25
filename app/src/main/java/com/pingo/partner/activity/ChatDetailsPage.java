@@ -86,6 +86,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
     ChatListAdapter chatListAdapter;
 
     boolean isPosted;
+    ChatItemModel chatItemForPayment;
 
 
     @Override
@@ -867,6 +868,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
 
     @Override
     public void onPayButtonClick(ChatItemModel chatItem) {
+        chatItemForPayment = chatItem;
         admissionCommintion = chatItem.getAssign_price();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -881,6 +883,13 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             try {
                 // Parse the response string into a JSONObject
                 JSONObject responseObject = new JSONObject(String.valueOf(response));
+                if (responseObject.getJSONObject("orders").has("error")){
+                    Log.d(TAG, "attemptWallet response error");
+                    Constant.showToast(ChatDetailsPage.this, "Server not responding, please try after some time", 1);
+                    BaseUrl.transactionFailed(TAG, ChatDetailsPage.this, chatItem.getAssign_price(), "Donation",  "razorpay key not working");
+                    return;
+                }
+
                 boolean status = response.getBoolean("status");
                 if (status) {
 
@@ -999,7 +1008,10 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
 
     @Override
     public void onPaymentError(int i, String s) {
-
+        Constant.showToast(ChatDetailsPage.this, "Payment has been cancelled or failed ", 1);
+        if (chatItemForPayment != null && chatItemForPayment.getAssign_price() != null && !chatItemForPayment.getAssign_price().isEmpty()) {
+            BaseUrl.transactionFailed(TAG, ChatDetailsPage.this, chatItemForPayment.getAssign_price(), "Cab Payment", s);
+        }
     }
 
     public void AcceptBooking(final String id, final String adminCommission) {

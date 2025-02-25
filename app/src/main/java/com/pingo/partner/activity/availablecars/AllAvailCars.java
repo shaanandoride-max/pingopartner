@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Map;
 
 public class AllAvailCars extends BaseActivity {
-
+    String  TAG = "AllAvailCarsData";
     private final List<AvailModel> bookingModels = new ArrayList<>();
     private AllAvailCars activity;
     private AvailAdapter avalAdapter;
@@ -109,11 +109,11 @@ public class AllAvailCars extends BaseActivity {
         Map<String, String> params = new HashMap<String, String>();
         params.put(txt, "fetch");
         params.put("vendor_id", vendorID);
-        Log.d("TAG", "getCarList getParams : " + params);
+        Log.d(TAG, "getCarList getParams : " + params);
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.AVAIL_API, params, response -> {
-            Log.e("TAG", "getCarList1 response : " + response.toString());
+            Log.e(TAG, "getCarList1 response : " + response.toString());
             try {
                 BaseUrl.hideProgressDialog(progressDialog);
                 bookingModels.clear();

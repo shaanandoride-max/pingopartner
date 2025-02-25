@@ -55,6 +55,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import in.aabhasjindal.otptextview.OTPListener;
+import in.aabhasjindal.otptextview.OtpTextView;
+
 public class LoginActivity extends BaseActivity implements GoogleApiClient.ConnectionCallbacks, MySMSBroadcastReceiver.OtpReceivedInterface, GoogleApiClient.OnConnectionFailedListener {
 
     MySMSBroadcastReceiver smsBroadcastReceiver;
@@ -63,14 +66,15 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
     private LottieAnimationView animationView;
     private LinearLayout otpLyt;
     private RelativeLayout rlMain;
-    private AppCompatEditText numberEditText, otp1, otp2, otp3, otp4, otp5, otp6;
+    private AppCompatEditText numberEditText;
+
+    OtpTextView otpEditText;
     private AppCompatButton getOtp;
     private TextView resend_otp;
     private String otpText;
     private boolean isLogin = false;
 
     String membership = "0";
-    private String otpstring;
 
     String TAG = "LoginActivityData";
 
@@ -85,12 +89,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
         animationView = findViewById(R.id.animationView);
         animationView2 = findViewById(R.id.animationView2);
         animationView2.pauseAnimation();
-        otp1 = findViewById(R.id.otp1);
-        otp2 = findViewById(R.id.otp2);
-        otp3 = findViewById(R.id.otp3);
-        otp4 = findViewById(R.id.otp4);
-        otp5 = findViewById(R.id.otp5);
-        otp6 = findViewById(R.id.otp6);
+        otpEditText = findViewById(R.id.otpEditText);
         getOtp = findViewById(R.id.getOtpBtn);
         resend_otp = findViewById(R.id.resend_text);
         TextView call_textView = findViewById(R.id.new_to_driver_text);
@@ -114,11 +113,63 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
             registerReceiver(smsBroadcastReceiver, intentFilter);
         }
 
-        onClick();
+//        onClick();
+
+        getOtp.setOnClickListener(v -> atteptOtp());
+
+        otpEditText.setOtpListener(new OTPListener() {
+            @Override
+            public void onInteractionListener() {
+                // fired when user types something in the Otpbox
+
+            }
+
+            @Override
+            public void onOTPComplete(String otp) {
+                // fired when user has entered the OTP fully.
+                if (!TextUtils.isEmpty(otp) && !otp.isEmpty()) {
+                    if (isLogin) {
+                        if (numberEditText.getText().toString().equalsIgnoreCase("1111100000")) {
+                            if (otp.equalsIgnoreCase("111000")) {
+                                Constant.setLogin(activity, Constant.IS_LOGIN, true);
+                                Intent main = new Intent(LoginActivity.this, MainActivity.class);
+                                Constant.setBoolean(LoginActivity.this, Session.APP_RATING, false);
+                                main.putExtra("appOpen", true);
+                                finish();
+                                startActivity(main);
+                                Constant.showToast(activity, "(Test User login)", 2);
+                            }
+                        }
+                    }
+                    if (otp.equalsIgnoreCase(otpText)) {
+                        if (isLogin) {
+                            Constant.setLogin(activity, Constant.IS_LOGIN, true);
+                            Intent main = new Intent(LoginActivity.this, MainActivity.class);
+                            Constant.setBoolean(LoginActivity.this, Session.APP_RATING, false);
+                            main.putExtra("appOpen", true);
+                            finish();
+                            startActivity(main);
+                        } else {
+                            overridePendingTransition(R.anim.enter, R.anim.exit);
+                            Constant.goToNextActivity(activity, RegisterActivity.class);
+                        }
+                        finish();
+                        if (smsBroadcastReceiver != null) {
+                            smsBroadcastReceiver = null;
+                        }
+                    } else {
+                        Constant.showToast(activity, "Enter Correct OTP...", 1);
+                    }
+                } else {
+                    Toast.makeText(LoginActivity.this, "Enter Otp...", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        resend_otp.setOnClickListener(v -> atteptOtp());
     }
 
-    private void onClick() {
-        getOtp.setOnClickListener(v -> atteptOtp());
+   /* private void onClick() {
 
         otp1.addTextChangedListener(new TextWatcher() {
             @Override
@@ -159,6 +210,10 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                         otp3.requestFocus();
                     }
                 }
+
+                if (Objects.requireNonNull(otp2.getText()).toString().isEmpty()){
+                    otp1.requestFocus();
+                }
             }
         });
         otp3.addTextChangedListener(new TextWatcher() {
@@ -178,6 +233,10 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                     if (editable.length() == 1) {
                         otp4.requestFocus();
                     }
+                }
+
+                if (Objects.requireNonNull(otp3.getText()).toString().isEmpty()){
+                    otp2.requestFocus();
                 }
             }
         });
@@ -199,17 +258,21 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                         otp5.requestFocus();
                     }
                 }
+
+                if (Objects.requireNonNull(otp4.getText()).toString().isEmpty()){
+                    otp3.requestFocus();
+                }
             }
         });
         otp5.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
+                Log.d(TAG, "beforeTextChanged");
             }
 
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
+                Log.d(TAG, "onTextChanged");
             }
 
             @Override
@@ -219,8 +282,13 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                         otp6.requestFocus();
                     }
                 }
+
+                if (Objects.requireNonNull(otp5.getText()).toString().isEmpty()){
+                    otp4.requestFocus();
+                }
             }
         });
+
         otp6.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
@@ -246,14 +314,15 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                                 otp6.getText().toString().trim();
                         if (isLogin) {
                             if (numberEditText.getText().toString().equalsIgnoreCase("1111100000")) {
-                                if (otpstring.equalsIgnoreCase("111000"))
+                                if (otpstring.equalsIgnoreCase("111000")) {
                                     Constant.setLogin(activity, Constant.IS_LOGIN, true);
-                                Intent main = new Intent(LoginActivity.this, MainActivity.class);
-                                Constant.setBoolean(LoginActivity.this, Session.APP_RATING, false);
-                                main.putExtra("appOpen", true);
-                                finish();
-                                startActivity(main);
-                                Constant.showToast(activity, "(Test User login)", 2);
+                                    Intent main = new Intent(LoginActivity.this, MainActivity.class);
+                                    Constant.setBoolean(LoginActivity.this, Session.APP_RATING, false);
+                                    main.putExtra("appOpen", true);
+                                    finish();
+                                    startActivity(main);
+                                    Constant.showToast(activity, "(Test User login)", 2);
+                                }
                             }
                         }
                         if (otpstring.equalsIgnoreCase(otpText)) {
@@ -279,13 +348,14 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
 
                     }
                 }
+
+                if (Objects.requireNonNull(otp6.getText()).toString().isEmpty()){
+                    otp5.requestFocus();
+                }
             }
         });
 
-
-        resend_otp.setOnClickListener(v -> atteptOtp());
-
-    }
+    }*/
 
     private void atteptOtp() {
         String number = numberEditText.getText().toString().trim();
@@ -480,14 +550,9 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
 
     @Override
     public void onOtpReceived(String otp) {
-        char[] aa = otp.toCharArray();
-        otp1.setText(aa[0] + "");
-        otp2.setText(aa[1] + "");
-        otp3.setText(aa[2] + "");
-        otp4.setText(aa[3] + "");
-        otp5.setText(aa[4] + "");
-        otp6.setText(aa[5] + "");
-
+        if (otpEditText != null) {
+            otpEditText.setOTP(otp);
+        }
     }
 
     @Override

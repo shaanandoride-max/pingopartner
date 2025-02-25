@@ -20,6 +20,7 @@ import com.android.volley.Request;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyLog;
 import com.pingo.partner.R;
+import com.pingo.partner.activity.DonationPage;
 import com.pingo.partner.activity.LoginActivity;
 import com.pingo.partner.activity.Membership;
 import com.pingo.partner.helper.Constant;
@@ -37,7 +38,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MYViewHolder> {
-
+    String TAG = "MembershipAdapterData";
     private Session session;
     ArrayList<MembershipModel> mList;
     Context context;
@@ -100,10 +101,17 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
                 /////////GETTING RAZORPAY KEY/////////////
                 CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                         BaseUrl.razorpayOrder, params, response -> {
-                    Log.d("TAG", "response" + response.toString());
+                    Log.d(TAG, "response" + response.toString());
                     try {
                         // Parse the response string into a JSONObject
                         JSONObject responseObject = new JSONObject(String.valueOf(response));
+                        if (responseObject.getJSONObject("orders").has("error")){
+                            Log.d(TAG, "attemptWallet response error");
+                            Constant.showToast(context, "Server not responding, please try after some time", 1);
+                            BaseUrl.transactionFailed(TAG, context, String.valueOf(ActualPrice), "Membership",  "razorpay key not working");
+                            return;
+                        }
+
                         boolean status = response.getBoolean("status");
                         if (status) {
 

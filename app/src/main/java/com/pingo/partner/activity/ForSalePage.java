@@ -150,6 +150,12 @@ public class ForSalePage extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        forSaleItemAdapter.cleanup();
+    }
+
     @SuppressLint("NotifyDataSetChanged")
     private void getForSaleItems(String url, boolean isMyItems) {
         BaseUrl.showProgressDialog(progressDialog);

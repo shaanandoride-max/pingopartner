@@ -592,9 +592,13 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             if (bookingModel.getStatus().equalsIgnoreCase("0")) {
                 holder1.contactLayout.setVisibility(View.VISIBLE);
                 holder1.status.setVisibility(View.GONE);
+                if (setReportButton) {
+                    checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId(), "1");
+                }
             } else if (bookingModel.getStatus().equalsIgnoreCase("1")) {
                 holder1.status.setText("Booked");
                 holder1.status.setBackgroundColor(Color.parseColor(context.getString(R.color.green)));
+                holder1.reportButton.setVisibility(View.GONE);
             } else if (bookingModel.getStatus().equalsIgnoreCase("2")) {
                 holder1.status.setBackgroundColor(Color.parseColor(context.getString(R.color.red)));
                 holder1.status.setText("cancelled");
@@ -664,6 +668,9 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     holder1.booking_track_status.setText("Completed");
                     holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
                 } else if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
+                    if (setReportButton) {
+                        checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId(), "0");
+                    }
                     if (!Constant.getString(context, Session.VENDOR_ID).equalsIgnoreCase(bookingModel.getPost_by_id()) &&
                             bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
                         holder1.contactLayout.setVisibility(View.VISIBLE);
@@ -733,9 +740,6 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 }
             });
 
-            if (setReportButton) {
-                checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId());
-            }
             if (bookingModel.getChat_btn() != null && bookingModel.getChat_btn().equalsIgnoreCase("true")) {
                 holder1.whatsapp_us.setVisibility(View.VISIBLE);
             } else {
@@ -968,7 +972,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
     }
 
-    private void checkReportOnBooking(TextView reportButton, String vendorId, String id) {
+    private void checkReportOnBooking(TextView reportButton, String vendorId, String id, String bookingStatus) {
         String tag_json_obj = "json_checkReportButton_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("check_report_status", "check_report_status");
@@ -992,7 +996,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                 -1, new ReportDialog.OnDialogClickListener() {
                             @Override
                             public void onOkClicked(String message) {
-                                reportOnBooking(reportButton, vendorId, id, message);
+                                reportOnBooking(reportButton, vendorId, id, message, bookingStatus);
                             }
 
                             @Override
@@ -1025,13 +1029,14 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    private void reportOnBooking(TextView reportButton, String VendorId, String id, String message) {
+    private void reportOnBooking(TextView reportButton, String VendorId, String id, String message, String bookingStatus) {
         String tag_json_obj = "json_checkReportButton_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("add_report", "add_report");
         params.put("vendor_id", VendorId);
         params.put("booking_id", id);
         params.put("message", message);
+        params.put("type", bookingStatus);
         Log.e(TAG, "checkReportButton: " + params);
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_REPORT, params, response -> {

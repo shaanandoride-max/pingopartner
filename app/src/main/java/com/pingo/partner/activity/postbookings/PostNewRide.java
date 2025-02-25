@@ -12,7 +12,6 @@ import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -22,11 +21,11 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -66,15 +65,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
-import java.net.ProtocolException;
-import java.net.URL;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -139,8 +129,8 @@ public class PostNewRide extends BaseActivity {
     private ArrayList<String> cityArrayList = new ArrayList();
     private final ArrayList<String> packgeArrayList = new ArrayList();
 
-    LinearLayout contactButtonCheck;
-    CheckBox callCheckBox, chatCheckBox;
+    RadioGroup contactButtonCheck;
+    RadioButton callChatButton, chatButton;
 
     @SuppressLint("SetTextI18n")
     @Override
@@ -170,8 +160,8 @@ public class PostNewRide extends BaseActivity {
         getGoogleApiKey();
 
         contactButtonCheck = findViewById(R.id.contactButtonCheck);
-        callCheckBox = findViewById(R.id.callCheckBox);
-        chatCheckBox = findViewById(R.id.chatCheckBox);
+        callChatButton = findViewById(R.id.callChatButton);
+        chatButton = findViewById(R.id.chatButton);
         llCityLayout = findViewById(R.id.llCityLayout);
         llPackage = findViewById(R.id.llPackage);
         this.CitySpinner = findViewById(R.id.citySpinner);
@@ -318,12 +308,12 @@ public class PostNewRide extends BaseActivity {
                     return;
                 }
             }
-            else {
+            /*else {
                 if (!callCheckBox.isChecked() && !chatCheckBox.isChecked()){
                     Toast.makeText(activity, "Please check at least one option from chat or call.", Toast.LENGTH_SHORT).show();
                     return;
                 }
-            }
+            }*/
 
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-DD", Locale.ENGLISH);
             String inputString1 = date;
@@ -612,6 +602,12 @@ public class PostNewRide extends BaseActivity {
             et_commission.setText(bookingModel.getAdmin_commission());
         } else {
             rbQuote.setChecked(true);
+            if (bookingModel.getChat_btn() != null && bookingModel.getChat_btn().equalsIgnoreCase("true") &&
+                    bookingModel.getCall_btn() != null && bookingModel.getCall_btn().equalsIgnoreCase("true")) {
+                callChatButton.setChecked(true);
+            } else {
+                chatButton.setChecked(true);
+            }
         }
 
         if (bookingModel.getTax() != null) {
@@ -830,10 +826,11 @@ public class PostNewRide extends BaseActivity {
                 params.put("wallet_amount", "0");
                 String call_button = "";
                 String chat_button = "";
-                if (callCheckBox.isChecked()){
+                if (callChatButton.isChecked()){
                     call_button = "true";
+                    chat_button = "true";
                 }
-                if (chatCheckBox.isChecked()){
+                if (chatButton.isChecked()){
                     chat_button = "true";
                 }
                 params.put("chat_btn", chat_button);
@@ -930,10 +927,11 @@ public class PostNewRide extends BaseActivity {
                 params.put("wallet_amount", "0");
                 String call_button = "";
                 String chat_button = "";
-                if (callCheckBox.isChecked()){
+                if (callChatButton.isChecked()){
                     call_button = "true";
+                    chat_button = "true";
                 }
-                if (chatCheckBox.isChecked()){
+                if (chatButton.isChecked()){
                     chat_button = "true";
                 }
                 params.put("chat_btn", chat_button);

@@ -1,25 +1,17 @@
 package com.pingo.partner.activity;
 
 import android.annotation.SuppressLint;
-import android.content.Context;
-import android.content.Intent;
-import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
@@ -27,11 +19,8 @@ import com.android.volley.Request;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyLog;
 import com.bumptech.glide.Glide;
-import com.kongzue.dialogx.dialogs.CustomDialog;
-import com.kongzue.dialogx.interfaces.OnBindView;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.DonationAdapter;
-import com.pingo.partner.databinding.AcceptedDialogBinding;
 import com.pingo.partner.databinding.ActivityDonationPageBinding;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
@@ -46,9 +35,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -60,6 +47,7 @@ public class DonationPage extends AppCompatActivity implements PaymentResultList
     ActivityDonationPageBinding binding;
 
     String message = "Payment For Donation";
+    String donationAmount;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,14 +78,14 @@ public class DonationPage extends AppCompatActivity implements PaymentResultList
         binding.donate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                String amount = Objects.requireNonNull(binding.donationAmount.getText()).toString().trim();
-                if (amount.isEmpty()){
+                donationAmount = Objects.requireNonNull(binding.donationAmount.getText()).toString().trim();
+                if (donationAmount.isEmpty()){
                     Toast.makeText(DonationPage.this, "Please add amount first", Toast.LENGTH_SHORT).show();
                     binding.donationAmount.setError("Add amount");
                     return;
                 }
                 else {
-                    donate(amount);
+                    donate(donationAmount);
                 }
             }
         });
@@ -113,10 +101,17 @@ public class DonationPage extends AppCompatActivity implements PaymentResultList
         /////////GETTING RAZORPAY KEY/////////////
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.razorpayOrder, params, response -> {
-            Log.d("TAG", "response" + response.toString());
+            Log.d(TAG, "response" + response.toString());
             try {
                 // Parse the response string into a JSONObject
                 JSONObject responseObject = new JSONObject(String.valueOf(response));
+                if (responseObject.getJSONObject("orders").has("error")){
+                    Log.d(TAG, "attemptWallet response error");
+                    Constant.showToast(DonationPage.this, "Server not responding, please try after some time", 1);
+                    BaseUrl.transactionFailed(TAG, DonationPage.this, ActualPrice, "Donation", "razorpay key not working");
+                    return;
+                }
+
                 boolean status = response.getBoolean("status");
                 if (status) {
 
@@ -236,7 +231,9 @@ public class DonationPage extends AppCompatActivity implements PaymentResultList
 
     @Override
     public void onPaymentError(int i, String s) {
-        Constant.showToast(DonationPage.this, "Payment canceled", 1);
+//        Constant.showToast(DonationPage.this, "Payment canceled", 1);
+        Constant.showToast(DonationPage.this, "Payment has been cancelled or failed ", 1);
+        BaseUrl.transactionFailed(TAG, DonationPage.this, donationAmount, "Donation",  "Transaction failed or Cancelled");
     }
 
     public void showThankYouDialog() {

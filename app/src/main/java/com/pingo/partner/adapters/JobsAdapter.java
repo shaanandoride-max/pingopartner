@@ -31,11 +31,13 @@ import com.pingo.partner.activity.Membership;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.JobsModel;
+import com.pingo.partner.util.BaseUrl;
 
 import java.util.ArrayList;
 
 public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
 
+    String TAG = "JobsAdapterData";
     private final static int MY_PERMISSIONS_REQUEST_CALL_PHONE = 23;
     private final Context context;
     private final ArrayList<JobsModel> arrayList;
@@ -67,6 +69,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
         }
         holder.llWhatsApp.setOnClickListener(v -> {
             if (checkSecurity()) {
+                BaseUrl.contactCount(TAG, context, arrayList.get(position).getId(), "1", "0", "Driver Job");
                 try {
                     String text = "Job : " + arrayList.get(position).getRemark() +
                             "\nJob Type :  " + arrayList.get(position).getJob_type();
@@ -83,6 +86,7 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
         });
         holder.llCall.setOnClickListener(view -> {
             if (checkSecurity()) {
+                BaseUrl.contactCount(TAG, context, arrayList.get(position).getId(), "0", "1", "Driver Job");
                 Intent callIntent = new Intent(Intent.ACTION_CALL);
                 callIntent.setData(Uri.parse("tel:" + arrayList.get(position).getAlternate_contact()));
                 if (ContextCompat.checkSelfPermission(context,

@@ -87,6 +87,7 @@ import de.hdodenhof.circleimageview.CircleImageView;
 
 public class ProfileActivity extends BaseActivity {
 
+    String TAG = "ProfileActivityData";
     Session session;
     private ProfileActivity activity;
     private TextInputEditText nameEditText, numberEditText, companyEditText, emailEditText, pinCodeEditText, addressEditTExt, bankname, benificiaryname, accountnumber, ifsc, upiid, gstEditText;
@@ -630,12 +631,11 @@ public class ProfileActivity extends BaseActivity {
         params.put("profile_image", imageEncoded);
         params.put("gst_no", gstNumber);
         System.out.println("PARMAS: " + params);
-        Log.d("PARAMETER",params.toString());
+        Log.d(TAG ,"updateProfile params:- " + params.toString());
         //progressDialog.show();
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.INSERT_PROFILE, params, response -> {
-            System.out.println("response: " + response);
-            Log.d("TAG", response.toString());
+            Log.d(TAG, "updateProfile response:- " + response.toString());
 
             try {
                 BaseUrl.hideProgressDialog(progressDialog);
@@ -705,7 +705,7 @@ public class ProfileActivity extends BaseActivity {
             @Override
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
-                VolleyLog.d("TAG", "Error: " + error.getMessage());
+                Log.d(TAG, "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
@@ -802,6 +802,7 @@ public class ProfileActivity extends BaseActivity {
             if (aadharFrontImagePath != null && !aadharFrontImagePath.isEmpty()) {
                 CompressFileData aadharFrontImageData = BaseUrl.compressImage(new File(aadharFrontImagePath), 1024);
                 vendor_adhaar_front = aadharFrontImageData.getString64BaseFormat();
+                Log.d(TAG, "vendor_adhaar_front :- "+vendor_adhaar_front);
             }
             else {
                 Toast.makeText(activity, "Profile image not found", Toast.LENGTH_SHORT).show();

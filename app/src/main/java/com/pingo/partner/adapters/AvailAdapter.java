@@ -69,6 +69,7 @@ import java.util.List;
 import java.util.Map;
 
 public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+    String TAG = "AvailAdapterData";
     private final static int MY_PERMISSIONS_REQUEST_CALL_PHONE = 23;
     String driverId, cabId, cabType, bookingId;
     private final List<AvailModel> bookingModels;
@@ -123,6 +124,10 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
 
         if (bookingModel.getPickup_date() != null) {
             holder1.date_text.setText(bookingModel.getPickup_date());
+        }
+
+        if (bookingModel.getCab_type() != null) {
+            holder1.booking_cab_type.setText(bookingModel.getCab_type());
         }
 
         if (bookingModel.getPickup_address() != null) {
@@ -249,6 +254,7 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         });
         holder1.whatsappBtn.setOnClickListener(v -> {
             if (checkSecurity()) {
+                BaseUrl.contactCount(TAG, context, bookingModel.getVehicle_id(), "1", "0", "Free Vehicle");
                 try {
                     String text = "Cab ID : " + bookingModel.getId() +
                             "\nCar Type :  " + bookingModel.getCab_type();
@@ -258,6 +264,30 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                     context.startActivity(intent);
                 } catch (Exception e) {
                     e.printStackTrace();
+                }
+            } else {
+                showSecurityDialog();
+            }
+        });
+
+        holder1.call_customer.setOnClickListener(view -> {
+            if (checkSecurity()) {
+                BaseUrl.contactCount(TAG, context, bookingModel.getVehicle_id(), "0", "1", "Free Vehicle");
+                Intent callIntent = new Intent(Intent.ACTION_CALL);
+                callIntent.setData(Uri.parse("tel:" + bookingModel.getContact()));
+                if (ContextCompat.checkSelfPermission(context,
+                        Manifest.permission.CALL_PHONE)
+                        != PackageManager.PERMISSION_GRANTED) {
+
+                    ActivityCompat.requestPermissions((Activity) context,
+                            new String[]{Manifest.permission.CALL_PHONE},
+                            MY_PERMISSIONS_REQUEST_CALL_PHONE);
+                } else {
+                    try {
+                        context.startActivity(callIntent);
+                    } catch (SecurityException e) {
+                        e.printStackTrace();
+                    }
                 }
             } else {
                 showSecurityDialog();
@@ -655,6 +685,7 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
 
     public static class ImageHolder extends RecyclerView.ViewHolder {
         private final TextView booking_track_status;
+        private final TextView booking_cab_type;
         private final TextView date_text;
         private final TextView time_text;
         private final TextView booking_from;
@@ -673,6 +704,7 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         private final LinearLayout shareBtn;
         private final LinearLayout copyBtn;
         private final LinearLayout whatsappBtn;
+        private final LinearLayout call_customer;
         private final LinearLayout cancelBtn;
         private final LinearLayout closeBtn;
 
@@ -681,6 +713,7 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             //////////////////////
             ImageView car_img = itemView.findViewById(R.id.car_img);
             this.booking_track_status = itemView.findViewById(R.id.booking_track_status);
+            this.booking_cab_type = itemView.findViewById(R.id.booking_cab_type);
             this.date_text = itemView.findViewById(R.id.date_text);
             TextView drop_date = itemView.findViewById(R.id.drop_date);
             this.bookingId = itemView.findViewById(R.id.booking_id);
@@ -692,6 +725,7 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             this.shareBtn = itemView.findViewById(R.id.shareBtn);
             this.copyBtn = itemView.findViewById(R.id.copyBtn);
             this.whatsappBtn = itemView.findViewById(R.id.whatsappBtn);
+            this.call_customer = itemView.findViewById(R.id.call_customer);
             this.cancelBtn = itemView.findViewById(R.id.cancelBtn);
             this.closeBtn = itemView.findViewById(R.id.closeBtn);
 

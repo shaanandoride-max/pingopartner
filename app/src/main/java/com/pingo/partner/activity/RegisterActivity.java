@@ -116,8 +116,8 @@ public class RegisterActivity extends BaseActivity {
             emailEditText.requestFocus();
             return;
         }
-        if (!isEmailValid(email)) {
-            emailEditText.setError("Please Enter Email");
+        if (!BaseUrl.isValidEmail(email)) {
+            emailEditText.setError("Please Enter valid Email");
             emailEditText.requestFocus();
             return;
         }
@@ -254,12 +254,6 @@ public class RegisterActivity extends BaseActivity {
             InputMethodManager manager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
             manager.hideSoftInputFromWindow(view.getWindowToken(), 0);
         }
-    }
-
-
-    private boolean isEmailValid(String email) {
-        //TODO: Replace this with your own logic
-        return email.contains("@");
     }
 
     @SuppressLint("MissingSuperCall")

@@ -199,7 +199,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/hindmadurai_medium"
                             android:gravity="center"
-                            android:text="Days Left :-"
+                            android:text="Days Left :-  "
                             android:textColor="@color/black"
                             android:textSize="@dimen/_12ssp"
                             android:visibility="visible" />

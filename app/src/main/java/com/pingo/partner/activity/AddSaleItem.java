@@ -113,6 +113,7 @@ public class AddSaleItem extends AppCompatActivity implements ForSaleImageAdapte
                 if (saleItem != null) {
                     binding.productName.setText(saleItem.getProduct_name());
                     binding.description.setText(saleItem.getDescription());
+                    binding.price.setText(saleItem.getPrice());
 
                     imageFileList.clear(); // Clear old images
 
@@ -195,13 +196,17 @@ public class AddSaleItem extends AppCompatActivity implements ForSaleImageAdapte
                 binding.description.setError("Filed cant be empty");
                 return;
             }
+            if (binding.price.getText().toString().trim().isEmpty()) {
+                binding.price.setError("Filed cant be empty");
+                return;
+            }
             if (imageFileList.size() < 2) {
                 Toast.makeText(this, "Please add at least 2 image", Toast.LENGTH_SHORT).show();
                 return;
             }
 
             addItemForSale(vendorId, binding.productName.getText().toString().trim(),
-                    binding.description.getText().toString().trim(), isUpdate);
+                    binding.description.getText().toString().trim(), binding.price.getText().toString().trim(), isUpdate);
         });
     }
 
@@ -756,7 +761,7 @@ public class AddSaleItem extends AppCompatActivity implements ForSaleImageAdapte
 
     }*/
 
-    public void addItemForSale(String vendorId, final String description, final String productName, final boolean isUpdate) {
+    public void addItemForSale(String vendorId, final String description, final String productName, final String productPrice, final boolean isUpdate) {
         try {
             if (isUpdate) {
                 progressDialog.setTitle("Updating Sale Item");
@@ -790,6 +795,7 @@ public class AddSaleItem extends AppCompatActivity implements ForSaleImageAdapte
             }
             multipartBody.addFormDataPart("product_name", productName);
             multipartBody.addFormDataPart("description", description);
+            multipartBody.addFormDataPart("price", productPrice);
 
             Log.d(TAG, "Sending Images: " + imageFileList.size());
 

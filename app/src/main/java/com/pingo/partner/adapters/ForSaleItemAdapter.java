@@ -3,12 +3,13 @@ package com.pingo.partner.adapters;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ProgressDialog;
-import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,34 +23,32 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.google.android.flexbox.FlexWrap;
 import com.google.android.flexbox.FlexboxLayoutManager;
 import com.google.android.flexbox.JustifyContent;
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.AddSaleItem;
+import com.pingo.partner.activity.Membership;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.SaleItemModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
-import com.squareup.picasso.Picasso;
 
-import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.lang.reflect.Type;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.SaleViewItemHolder> {
@@ -57,7 +56,11 @@ public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.
     String TAG = "ForSaleItemAdapterData";
     Activity context;
     ArrayList<SaleItemModel> list;
-
+    ImageViewPagerAdapter imageViewPagerAdapter;
+    boolean sliderStart = false;
+    private int[] dots;
+    private Map<Integer, Handler> handlers = new HashMap<>(); // Track handlers per position
+    private Map<Integer, Runnable> runnables = new HashMap<>();
     public ForSaleItemAdapter(Activity context, ArrayList<SaleItemModel> list) {
         this.context = context;
         this.list = list;
@@ -83,27 +86,46 @@ public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.
             holder.contactLayout.setVisibility(View.VISIBLE);
         }
 
-        SaleImageAdapter saleImageAdapter = new SaleImageAdapter(context, saleItem.getImageFilesUrl());
-        holder.selectedImagesRecyclerView.setAdapter(saleImageAdapter);
+        List<String> imageUrls = saleItem.getImageFilesUrl();
+        // Keep only the first 4 items if there are more than 4
+        if (imageUrls.size() > 4) {
+            imageUrls = imageUrls.subList(0, 4);
+        }
+        if (imageUrls.size() <= 1){
+            holder.dotsLayout.setVisibility(View.GONE);
+        }
+        else {
+            holder.dotsLayout.setVisibility(View.VISIBLE);
+        }
 
-        // Use FlexboxLayoutManager for a flexible layout
-        FlexboxLayoutManager layoutManager = new FlexboxLayoutManager(context);
-        layoutManager.setFlexWrap(FlexWrap.WRAP);
-        layoutManager.setJustifyContent(JustifyContent.FLEX_START);
-        holder.selectedImagesRecyclerView.setLayoutManager(layoutManager);
+        imageViewPagerAdapter = new ImageViewPagerAdapter(context, imageUrls, "", true);
+        holder.saleItemViewPager.setAdapter(imageViewPagerAdapter);
 
+        // Disable user interaction on the ViewPager2
+//        ImageViewPagerAdapter.disableUserScrolling(holder.saleItemViewPager);
 
-        /*Picasso.get().load(BaseUrl.BASE_URL + saleItem.getImg1()).placeholder(R.drawable.app_logo).into(holder.image1);
-        Picasso.get().load(BaseUrl.BASE_URL + saleItem.getImg2()).placeholder(R.drawable.app_logo).into(holder.image2);
-        Picasso.get().load(BaseUrl.BASE_URL + saleItem.getImg3()).placeholder(R.drawable.app_logo).into(holder.image3);
-        Picasso.get().load(BaseUrl.BASE_URL + saleItem.getImg4()).placeholder(R.drawable.app_logo).into(holder.image4);*/
+        // Initialize dots
+        setupDots(imageViewPagerAdapter.getItemCount(), holder.dotsLayout);
+        updateDots(0, holder.dotsLayout);
+
+        if (position < 2 && !sliderStart && imageViewPagerAdapter.getItemCount() > 1){
+            startAutoScroll(holder, position);
+            sliderStart = true;
+        }
 
         holder.productName.setText(saleItem.getProduct_name());
         holder.productDescription.setText(saleItem.getDescription());
         holder.createAt.setText(saleItem.getCreated_at());
+        holder.productPrice.setText(saleItem.getPrice());
 
-        holder.call.setOnClickListener(view -> BaseUrl.openDialPad(context, saleItem.getContact()));
-        holder.whatsApp.setOnClickListener(view -> BaseUrl.openWhatsAppChat(context, saleItem.getContact()));
+        holder.call.setOnClickListener(view -> {
+            BaseUrl.contactCount(TAG, context, saleItem.getId(), "0", "1", "For Sale");
+            BaseUrl.openDialPad(context, saleItem.getContact());
+        });
+        holder.whatsApp.setOnClickListener(view -> {
+            BaseUrl.contactCount(TAG, context, saleItem.getId(), "1", "0", "For Sale");
+            BaseUrl.openWhatsAppChat(context, saleItem.getContact());
+        });
 
         holder.edit.setOnClickListener(view -> {
             Intent editPage = new Intent(context, AddSaleItem.class);
@@ -135,26 +157,76 @@ public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.
 
     }
 
+    public void startAutoScroll(SaleViewItemHolder holder, int position) {
+        Handler autoScrollHandler = handlers.get(position);
+        if (autoScrollHandler == null) {
+            autoScrollHandler = new Handler(Looper.getMainLooper());
+            handlers.put(position, autoScrollHandler);
+        }
+
+        Runnable autoScrollRunnable = runnables.get(position);
+        if (autoScrollRunnable == null) {
+            Handler finalAutoScrollHandler = autoScrollHandler;
+            autoScrollRunnable = new Runnable() {
+                @Override
+                public void run() {
+                    if (holder.saleItemViewPager.getAdapter() != null) {
+                        int itemCount = holder.saleItemViewPager.getAdapter().getItemCount();
+                        if (itemCount > 1) {
+                            int nextItem = (holder.saleItemViewPager.getCurrentItem() + 1) % itemCount;
+                            if (nextItem == 0) {
+                                // Instantly switch to the first image without animation
+                                holder.saleItemViewPager.setCurrentItem(0, false);
+                            } else {
+                                // Normal transition to the next image
+                                holder.saleItemViewPager.setCurrentItem(nextItem, true);
+                            }
+                            holder.saleItemViewPager.setCurrentItem(nextItem, true);
+                            // Initialize dots
+                            setupDots(holder.saleItemViewPager.getAdapter().getItemCount(), holder.dotsLayout);
+                            updateDots(nextItem, holder.dotsLayout);
+                        }
+                        finalAutoScrollHandler.postDelayed(this, 2000); // Scroll every 3 seconds
+                    }
+                }
+            };
+            runnables.put(position, autoScrollRunnable);
+        }
+
+        autoScrollHandler.postDelayed(autoScrollRunnable, 2000);
+    }
+
+    public void cleanup() {
+        for (Handler handler : handlers.values()) {
+            handler.removeCallbacksAndMessages(null); // Stop all callbacks
+        }
+        handlers.clear(); // Clear handler map
+        runnables.clear(); // Clear runnable map
+    }
+
+    public void stopAutoScroll(int position) {
+        Handler autoScrollHandler = handlers.get(position);
+        Runnable autoScrollRunnable = runnables.get(position);
+        if (autoScrollHandler != null && autoScrollRunnable != null) {
+            autoScrollHandler.removeCallbacks(autoScrollRunnable);
+        }
+    }
+
     @Override
     public int getItemCount() {
         return list.size();
     }
 
     public static class SaleViewItemHolder extends RecyclerView.ViewHolder {
-        LinearLayout editLayout, contactLayout;
+        LinearLayout editLayout, contactLayout, dotsLayout;
         ImageView
 //                image1, image2, image3, image4,
-                call, whatsApp, share_btn, delete, edit;
-        TextView productName, createAt, productDescription;
-        RecyclerView selectedImagesRecyclerView;
+                share_btn, delete, edit;
+        LinearLayout whatsApp, call;
+        TextView productName, createAt, productDescription, productPrice;
+        ViewPager2 saleItemViewPager;
         public SaleViewItemHolder(@NonNull View itemView) {
             super(itemView);
-
-           /* image1 = itemView.findViewById(R.id.image1);
-            image2 = itemView.findViewById(R.id.image2);
-            image3 = itemView.findViewById(R.id.image3);
-            image4 = itemView.findViewById(R.id.image4);*/
-            selectedImagesRecyclerView = itemView.findViewById(R.id.selectedImagesRecyclerView);
             call = itemView.findViewById(R.id.call);
             whatsApp = itemView.findViewById(R.id.whatsApp);
             share_btn = itemView.findViewById(R.id.share_btn);
@@ -166,6 +238,9 @@ public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.
             productDescription = itemView.findViewById(R.id.productDescription);
             editLayout = itemView.findViewById(R.id.editLayout);
             contactLayout = itemView.findViewById(R.id.contactLayout);
+            productPrice = itemView.findViewById(R.id.productPrice);
+            dotsLayout = itemView.findViewById(R.id.dotsLayout);
+            saleItemViewPager = itemView.findViewById(R.id.viewPager);
         }
     }
 
@@ -319,5 +394,34 @@ public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.
         }
 
         return combinedBitmap;
+    }
+
+    private void setupDots(int count, LinearLayout dotsLayout) {
+        dots = new int[count];
+        dotsLayout.removeAllViews();
+
+        for (int i = 0; i < count; i++) {
+            dots[i] = i;
+            ImageView dot = new ImageView(context);
+            dot.setImageResource(R.drawable.dot_unselected);
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMargins(8, 0, 8, 0);
+            dotsLayout.addView(dot, params);
+        }
+    }
+
+    private void updateDots(int position, LinearLayout dotsLayout) {
+        for (int i = 0; i < dots.length; i++) {
+            ImageView dot = (ImageView) dotsLayout.getChildAt(i);
+            if (i == position) {
+                dot.setImageResource(R.drawable.dot_selected);
+            } else {
+                dot.setImageResource(R.drawable.dot_unselected);
+            }
+        }
     }
 }

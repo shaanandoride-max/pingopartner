@@ -25,6 +25,7 @@ import android.text.Html;
 import android.text.Spanned;
 import android.util.Base64;
 import android.util.Log;
+import android.util.Patterns;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -35,14 +36,17 @@ import android.widget.Toast;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
+import com.android.volley.ParseError;
 import com.android.volley.Request;
 import com.android.volley.Response;
+import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.Membership;
 import com.pingo.partner.helper.Constant;
+import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.CompressFileData;
 
 import org.json.JSONException;
@@ -112,11 +116,104 @@ public class BaseUrl {
     public static final String App_rating = BASE_URL + "app_rating.php";
     public static final String Manage_city = BASE_URL + "manage_city.php";
     public static final String Leads_contact_count = BASE_URL + "leads_contact_count.php";
+    public static final String  CONTACT_COUNT = BASE_URL + "contact_count.php";
+    public static final String  FAILED_TRANSACTION = BASE_URL + "failed_transaction.php";
 
     public static final String VENDOR_CHAT = BASE_URL + "vendor_chat.php";
     public static final String OTHER_API = BASE_URL + "other_api.php";
     public static final String DONATION = BASE_URL + "donation.php";
     public static final String FOR_SALE = BASE_URL + "for_sale.php";
+
+
+    public static void contactCount(String logText ,Context context, String id, String whatsAppCountStatus,
+                             String callCountStatus, String type) {
+        String tag_json_obj = "json_leadsContactCount_req";
+        Map<String, String> params = new HashMap<String, String>();
+
+        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+        params.put("id", id);
+        params.put("whatsapp", whatsAppCountStatus);
+        params.put("call", callCountStatus);
+        params.put("type", type);
+
+        Log.e(logText, "contactCount: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.CONTACT_COUNT, params, response -> {
+            Log.d(logText,"contactCount response:- " + response.toString());
+
+            try {
+                response.getBoolean("status");
+                response.getJSONObject("msg");
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d(logText, "Error: " + error.getMessage());
+            VolleyLog.d(logText, "Error: " + error.getLocalizedMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
+            }
+            if (error instanceof ServerError) {
+                VolleyLog.d(logText, "Error: server Error");
+            }
+            if (error instanceof ParseError) {
+                VolleyLog.d(logText, "Error: ParseError Error");
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    public static void transactionFailed(String logText ,Context context,
+                                         String amount,
+                                         String type, String status) {
+        String tag_json_obj = "json_leadsContactCount_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+        params.put("amount", amount);
+        params.put("status", status);
+        params.put("type", type);
+
+        Log.e(logText, "transactionFailed: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.FAILED_TRANSACTION, params, response -> {
+            Log.d(logText,"transactionFailed response:- " + response.toString());
+            try {
+                response.getBoolean("status");
+                response.getJSONObject("msg");
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d(logText, "Error: " + error.getMessage());
+            VolleyLog.d(logText, "Error: " + error.getLocalizedMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
+            }
+            if (error instanceof ServerError) {
+                VolleyLog.d(logText, "Error: server Error");
+            }
+            if (error instanceof ParseError) {
+                VolleyLog.d(logText, "Error: ParseError Error");
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
 
 
     public static void checkAppVersion(Activity activity) {
@@ -540,8 +637,12 @@ public class BaseUrl {
     public static void hideProgressDialog(ProgressDialog progressDialog) {
         if (progressDialog != null && progressDialog.isShowing()) {
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                if (progressDialog != null && progressDialog.isShowing()) {
-                    progressDialog.dismiss();
+                try {
+                    if (progressDialog.isShowing()) {
+                        progressDialog.dismiss();
+                    }
+                } catch (Exception e) {
+                    Log.d("BaseUrlData", "hideProgressDialog Error:- "+e.getMessage());
                 }
             }, 1000); // 2-second delay
         }
@@ -551,6 +652,12 @@ public class BaseUrl {
         if (progressDialog != null && !progressDialog.isShowing()) {
             progressDialog.show();
         }
+    }
+
+    // Method to validate email
+    public static boolean isValidEmail(String email) {
+        // Using Patterns class to check email pattern
+        return email != null && Patterns.EMAIL_ADDRESS.matcher(email).matches();
     }
 
 }

@@ -81,7 +81,9 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
 
     @Override
     public void onPaymentError(int i, String s) {
-        Constant.showToast(activity, "Error in payment: " + s, 1);
+//        Constant.showToast(activity, "Error in payment: " + s, 1);
+        Constant.showToast(AccountActivity.this, "Payment has been cancelled or failed ", 1);
+        BaseUrl.transactionFailed(TAG, AccountActivity.this, addedAmount, "Wallet","Transaction failed or Cancelled");
     }
 
     @Override
@@ -309,14 +311,22 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
         Map<String, String> params = new HashMap<String, String>();
         params.put("anything", "1");
         params.put("amount", String.valueOf(AMOOUNT));
+        Log.d(TAG, "attemptWallet params:- " + params);
 
         /////////GETTING RAZORPAY KEY/////////////
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.razorpayOrder, params, response -> {
-            Log.d("TAG", "response" + response.toString());
+            Log.d(TAG, "attemptWallet response" + response.toString());
             try {
                 // Parse the response string into a JSONObject
                 JSONObject responseObject = new JSONObject(String.valueOf(response));
+                if (responseObject.getJSONObject("orders").has("error")){
+                    Log.d(TAG, "attemptWallet response error");
+                    Constant.showToast(AccountActivity.this, "Server not responding, please try after some time", 1);
+                    BaseUrl.transactionFailed(TAG, AccountActivity.this, addedAmount, "Wallet", "razorpay key not working");
+                    return;
+                }
+
                 boolean status = response.getBoolean("status");
                 if (status) {
                     // Get the "orders" JSONObject from the response
@@ -354,11 +364,12 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("anything", "anything");
+        Log.d(TAG, "GetApiKey params:- " + params);
 
         /////////GETTING RAZORPAY KEY/////////////
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.PAYMENT_METHOD, params, response -> {
-            Log.d("TAG", "response" + response.toString());
+            Log.d(TAG, "response" + response.toString());
             try {
                 boolean status = response.getBoolean("status");
                 if (status) {
@@ -453,7 +464,7 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
     }*/
 
     private void getPaymentMethod(String name, String amount, String email, String phone, String orderId, String Key, String description) {
-        Log.d("Error in payment: ", "name:- " +name +" amount:- "+amount+" email:- "+email+" phone:- " +phone+ " orderId:- "+orderId +"Key:- "+Key);
+        Log.d(TAG ,"payment Values: "+ "name:- " +name +" amount:- "+amount+" email:- "+email+" phone:- " +phone+ " orderId:- "+orderId +"Key:- "+Key);
         final Checkout co = new Checkout();
         co.setKeyID(Key);
 

@@ -59,7 +59,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 public class Membership extends BaseActivity implements PaymentResultListener {
-    private static final String TAG = Membership.class.getSimpleName();
+    private static final String TAG = "MembershipData";
     ArrayList<MembershipModel> list;
     MembershipAdapter membershipAdapter;
     RecyclerView recycler;
@@ -86,6 +86,8 @@ public class Membership extends BaseActivity implements PaymentResultListener {
     private int currentPage = 0;
     private Timer swipeTimer;
     private ProgressDialog progressDialog;
+
+    String memberShipPlanAmount;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -304,6 +306,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
     }
 
     public void getPaymentMethod(String name, String amount, String email, String phone, String key, String description, String id, String duration, String orderId) {
+        memberShipPlanAmount = amount;
         membership_id = id;
         Calendar cal = Calendar.getInstance();
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -468,7 +471,9 @@ public class Membership extends BaseActivity implements PaymentResultListener {
 
     @Override
     public void onPaymentError(int i, String s) {
-        Constant.showToast(Membership.this, "Error in payment: " + s, 1);
+//        Constant.showToast(Membership.this, "Error in payment: " + s, 1);
+        Constant.showToast(Membership.this, "Payment has been cancelled or failed ", 1);
+        BaseUrl.transactionFailed(TAG, Membership.this, memberShipPlanAmount,"Membership","Transaction failed or Cancelled");
     }
 
 

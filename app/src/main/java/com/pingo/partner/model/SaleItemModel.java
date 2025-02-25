@@ -5,11 +5,19 @@ import java.io.Serializable;
 import java.util.ArrayList;
 
 public class SaleItemModel implements Serializable {
-    String id, vendor_id, product_name, description, img1, img2,img3, img4, created_at, contact;
+    String id, vendor_id, product_name, description, img1, img2,img3, img4, created_at, contact, price;
 
     private ArrayList<String> imageFilesUrl; // New field
 
     public SaleItemModel() {}
+
+    public String getPrice() {
+        return price;
+    }
+
+    public void setPrice(String price) {
+        this.price = price;
+    }
 
     public ArrayList<String > getImageFilesUrl() {
         return imageFilesUrl;

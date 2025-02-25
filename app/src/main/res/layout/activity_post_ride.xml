@@ -456,42 +456,41 @@
 
                     </RadioGroup>
 
-                    <LinearLayout
+
+                    <RadioGroup
                         android:id="@+id/contactButtonCheck"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="10dp"
-                        android:orientation="horizontal"
-                        android:gravity="center"
+                        android:layout_marginTop="10dp"
                         android:visibility="gone"
-                        android:layout_gravity="start"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp">
+                        android:layout_marginBottom="10dp"
+                        android:orientation="horizontal">
 
-                        <CheckBox
-                            android:id="@+id/chatCheckBox"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="10dp"
+                        <RadioButton
+                            android:id="@+id/chatButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
                             android:background="@drawable/spinner_bg"
-                            android:text="Allow Chat"
+                            android:buttonTint="@color/colorPrimaryDark"
                             android:checked="true"
-                            android:clickable="false"
-                            android:padding="10dp"
-                            android:textColor="#000"
-                            android:textSize="14sp" />
+                            android:gravity="center_vertical"
+                            android:paddingStart="16dp"
+                            android:text="Only Chat" />
 
-                        <CheckBox
-                            android:id="@+id/callCheckBox"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="10dp"
+                        <RadioButton
+                            android:id="@+id/callChatButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
                             android:background="@drawable/spinner_bg"
-                            android:text="Allow Call"
-                            android:padding="10dp"
-                            android:textColor="#000"
-                            android:textSize="14sp" />
-                    </LinearLayout>
+                            android:buttonTint="@color/colorPrimaryDark"
+                            android:gravity="center_vertical"
+                            android:paddingStart="16dp"
+                            android:text="Call &amp; Chat" />
+
+                    </RadioGroup>
 
 
                     <LinearLayout

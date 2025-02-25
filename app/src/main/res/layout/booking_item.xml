@@ -370,6 +370,7 @@
                     android:layout_gravity="end"
                     android:textColor="@color/white"
                     android:background="@drawable/bg_rounded_btn"
+                    android:backgroundTint="@color/red"
                     android:drawablePadding="5dp"
                     android:gravity="center_vertical"
                     android:textStyle="bold"
