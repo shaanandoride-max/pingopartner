@@ -80,6 +80,8 @@ import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.android.play.core.review.ReviewInfo;
 import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.pingo.partner.BuildConfig;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.postbookings.AllPostBookings;
@@ -96,7 +98,9 @@ import com.pingo.partner.fragments.RejectFragment;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.onesignal.OneSignal;
+import com.pingo.partner.model.InAppNotificationItemModel;
 import com.pingo.partner.model.MenuModel;
+import com.pingo.partner.model.SaleItemModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.InternetConnection;
@@ -108,6 +112,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -148,6 +153,8 @@ public class MainActivity extends AppCompatActivity {
     boolean soundStatus = true, isDonationAvailable = false;
     ArrayList<String> blockVendorsForRating;
     String TAG = "MainActivityData";
+
+    boolean appOpen;
 
     private final Runnable timerRunnable = new Runnable() {
         @Override
@@ -245,6 +252,17 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         activity = this;
         session = new Session(activity);
+
+        try {
+            appOpen = getIntent().getBooleanExtra("appOpen", false);
+        } catch (Exception e) {
+            appOpen = false;
+//            throw new RuntimeException(e);
+        }
+
+        fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
+        checkProfile();
+
         check();
         getActive();
         setVendorAppVersion();
@@ -453,8 +471,6 @@ public class MainActivity extends AppCompatActivity {
 
         checkReview();
         getServicesLinks();
-
-        fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
     }
 
     public void checkIntent() {
@@ -579,7 +595,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         updatenavigationHeader();
-        checkProfile();
         timerHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -1151,11 +1166,11 @@ public class MainActivity extends AppCompatActivity {
 
         if (session.getUserDetails().get(Session.FULL_NAME).equalsIgnoreCase("") || session.getUserDetails().get(Session.CONTACT).equalsIgnoreCase("") || session.getUserDetails().get(Session.EMAIL).equalsIgnoreCase("") || session.getUserDetails().get(Session.PINCODE).equalsIgnoreCase("") || session.getUserDetails().get(Session.ADDRESS).equalsIgnoreCase("")) {
             showUpdateDialog();
-        }else if (profile_staus.equalsIgnoreCase("0")) {
+        } else if (profile_staus.equalsIgnoreCase("0")) {
             showBlockDialog(true);
-        }else if (profile_staus.equalsIgnoreCase("-1")) {
+        } else if (profile_staus.equalsIgnoreCase("-1")) {
             showBlockDialog(false);
-        }else {
+        } else {
             checkAndSaveRating(true, Constant.getString(MainActivity.this, Session.VENDOR_ID));
         }
     }
@@ -1531,12 +1546,10 @@ public class MainActivity extends AppCompatActivity {
                                     // Show the dialog
                                     alertDialog.setCancelable(false);
                                     alertDialog.show();
-                                }
-                                else {
+                                } else {
                                     CheckPageRedirection();
                                 }
-                            }
-                            else {
+                            } else {
                                 CheckPageRedirection();
                             }
 
@@ -1562,108 +1575,122 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void CheckPageRedirection() {
-        SharedPreferences prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
-        String lastClickedDate = prefs.getString("LastClickedDate", "");
+        Log.d(TAG, "CheckPageRedirection appOpen:- "+appOpen);
+        if (appOpen) {
+            SharedPreferences prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
+            final String[] notificationId = {prefs.getString("notificationId", "")};
 
-        // Get today's date
-        String todayDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+            // Get today's date
+            String todayDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
 
-        // If the user has already clicked contentImage today, don't show the dialog
-        Log.d(TAG, "CheckPageRedirection condition:- " + "todayDate "+todayDate+" lastClickedDate "+lastClickedDate);
-        if (todayDate.equals(lastClickedDate)) {
+            // If the user has already clicked contentImage today, don't show the dialog
+            Log.d(TAG, "CheckPageRedirection condition:- " + "todayDate " + todayDate + " notificationId " + notificationId[0]);
+        /*if (todayDate.equals(lastClickedDate)) {
             return;  // Exit function, no need to show dialog
-        }
+        }*/
 
-        String url = BaseUrl.GET_NOTIFICATION;
-        StringRequest jsonObjReq = new StringRequest(Request.Method.POST, url, response -> {
-            try {
-                Log.d(TAG, "CheckPageRedirection onResponse: " + response);
-                JSONObject json = new JSONObject(response);
-                boolean status = json.getBoolean("status");
-                if (status) {
-                    if (!json.getJSONObject("data").getString("publish_date").equals(json.getJSONObject("data").getString("current_date"))) {
-                        return;  // Exit function, no need to show dialog
+            String url = BaseUrl.GET_NOTIFICATION;
+            StringRequest jsonObjReq = new StringRequest(Request.Method.POST, url, response -> {
+                try {
+                    Log.d(TAG, "CheckPageRedirection onResponse: " + response);
+                    JSONObject json = new JSONObject(response);
+                    boolean status = json.getBoolean("status");
+                    if (status) {
+                        JSONArray jsonArray = json.getJSONArray("data");
+                        // Convert JSON Array to List using Gson
+                        Gson gson = new Gson();
+                        Type listType = new TypeToken<ArrayList<InAppNotificationItemModel>>() {
+                        }.getType();
+                        ArrayList<InAppNotificationItemModel> notificationList = gson.fromJson(jsonArray.toString(), listType);
+
+                        for (InAppNotificationItemModel model : notificationList) {
+                            Log.d(TAG, "CheckPageRedirection dialog Condetions : " + "Current_date " + model.getCurrent_date() + " Publish_date " +
+                                    model.getPublish_date() + " notificationId " + notificationId[0] + " NId " + " id" + model.getId());
+
+                            if (model.getCurrent_date().equals(model.getPublish_date()) && !notificationId[0].contains("id" + model.getId())) {
+                                Log.d(TAG, "CheckPageRedirection dialog Condetions Run");
+                                // Inflate the custom dialog layout
+                                View dialogView = LayoutInflater.from(this).inflate(R.layout.page_redirection_dialog_design, null);
+
+                                // Create an AlertDialog Builder
+                                AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.FullScreenDialog); // Make it fullscreen
+                                builder.setView(dialogView);
+
+                                // Initialize the UI components
+                                ImageView closeImage = dialogView.findViewById(R.id.closeImage);
+                                ImageView contentImage = dialogView.findViewById(R.id.contentImage);
+
+                                Glide.with(this).load(BaseUrl.BASE_URL + model.getImage())
+                                        .skipMemoryCache(true)
+                                        .centerCrop()
+                                        .into(contentImage);
+
+                                // Create the AlertDialog
+                                AlertDialog alertDialog = builder.create();
+
+                                // Make the dialog full-screen
+                                alertDialog.setOnShowListener(dialog -> {
+                                    Window window = alertDialog.getWindow();
+                                    if (window != null) {
+                                        window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+                                        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); // Remove background color
+                                    }
+                                });
+
+                                // When contentImage is clicked, dismiss and save today's date
+                                contentImage.setOnClickListener(v -> {
+                                    alertDialog.dismiss();
+
+                                    // Save the current date as the last clicked date
+                                    SharedPreferences.Editor editor = prefs.edit();
+                                    if (notificationId[0].isEmpty()) {
+                                        notificationId[0] += model.getPublish_date() + "id" + model.getId();
+                                    } else {
+                                        notificationId[0] += " ," + model.getPublish_date() + "id" + model.getId();
+                                    }
+                                    editor.putString("notificationId", notificationId[0]);
+                                    editor.apply();
+
+                                    Intent redirectionPage = new Intent(this, getRedirectionClass(model.getType()));
+                                    startActivity(redirectionPage);
+                                });
+
+                                // If the close button is clicked, just dismiss (without saving date)
+                                closeImage.setOnClickListener(v -> alertDialog.dismiss());
+
+                                // Show the dialog
+                                alertDialog.setCancelable(false);
+                                alertDialog.show();
+                                break;
+                            }
+                        }
                     }
 
-                    // Inflate the custom dialog layout
-                    View dialogView = LayoutInflater.from(this).inflate(R.layout.page_redirection_dialog_design, null);
-
-                    // Create an AlertDialog Builder
-                    AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.FullScreenDialog); // Make it fullscreen
-                    builder.setView(dialogView);
-
-                    // Initialize the UI components
-                    ImageView closeImage = dialogView.findViewById(R.id.closeImage);
-                    ImageView contentImage = dialogView.findViewById(R.id.contentImage);
-
-                    Glide.with(this).load(BaseUrl.BASE_URL + json.getJSONObject("data").getString("image"))
-                            .skipMemoryCache(true)
-                            .centerCrop()
-                            .into(contentImage);
-
-                    // Create the AlertDialog
-                    AlertDialog alertDialog = builder.create();
-
-                    // Make the dialog full-screen
-                    alertDialog.setOnShowListener(dialog -> {
-                        Window window = alertDialog.getWindow();
-                        if (window != null) {
-                            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-                            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); // Remove background color
-                        }
-                    });
-
-                    // When contentImage is clicked, dismiss and save today's date
-                    contentImage.setOnClickListener(v -> {
-                        alertDialog.dismiss();
-
-                        // Save the current date as the last clicked date
-                        SharedPreferences.Editor editor = prefs.edit();
-                        editor.putString("LastClickedDate", todayDate);
-                        editor.apply();
-
-                        try {
-                            Intent redirectionPage = new Intent(this, getRedirectionClass(json.getJSONObject("data").getString("type")));
-                            startActivity(redirectionPage);
-                        } catch (JSONException e) {
-                            Log.d(TAG, "CheckPageRedirection Error: " + e.getMessage());
-                        }
-                    });
-
-                    // If the close button is clicked, just dismiss (without saving date)
-                    closeImage.setOnClickListener(v -> alertDialog.dismiss());
-
-                    // Show the dialog
-                    alertDialog.setCancelable(false);
-                    alertDialog.show();
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                    Log.d(TAG, "CheckPageRedirection Error: " + e.getMessage());
                 }
+            }, error -> {
+                Log.e(TAG, "Check Your Internet Connection!" + error.getMessage());
+            }) {
+                @Override
+                protected Map<String, String> getParams() {
+                    Map<String, String> params = new HashMap<>();
+                    params.put("get_app_notification", "anything");
+                    Log.d(TAG, "CheckPageRedirection params: " + params);
+                    return params;
+                }
+            };
 
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }, error -> {
-            Log.e(TAG, "Check Your Internet Connection!" + error.getMessage());
-        }) {
-            @Override
-            protected Map<String, String> getParams() {
-                Map<String, String> params = new HashMap<>();
-                params.put("get_app_notification", "anything");
-                Log.d(TAG, "CheckPageRedirection params: " + params);
-                return params;
-            }
-        };
+            MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq);
+            jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                    10000,
+                    DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                    DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
 
-        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq);
-        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
-                10000,
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-
-        Log.e("GetSlider", "GetSlider END");
+            Log.e("GetSlider", "GetSlider END");
+        }
     }
-
-
-
 
 
     private void openAppInPlayStore(String uri) {
@@ -1699,6 +1726,8 @@ public class MainActivity extends AppCompatActivity {
 
                         if (isCheck && !status) {
                             showRatingDialog();
+                        } else {
+                            CheckPageRedirection();
                         }
                     } catch (JSONException e) {
                         CheckPageRedirection();
@@ -1772,17 +1801,17 @@ public class MainActivity extends AppCompatActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    public Class getRedirectionClass(String type){
+    public Class getRedirectionClass(String type) {
         Class aClass = null;
-        if (type.equalsIgnoreCase("1")){
+        if (type.equalsIgnoreCase("1")) {
             aClass = InvoiceActivity.class;
-        }else if (type.equalsIgnoreCase("2")){
+        } else if (type.equalsIgnoreCase("2")) {
             aClass = PostNewRide.class;
-        }else if (type.equalsIgnoreCase("3")){
+        } else if (type.equalsIgnoreCase("3")) {
             aClass = Membership.class;
-        }else if (type.equalsIgnoreCase("4")){
+        } else if (type.equalsIgnoreCase("4")) {
             aClass = CityActivity.class;
-        }else if (type.equalsIgnoreCase("5")){
+        } else if (type.equalsIgnoreCase("5")) {
             aClass = DonationPage.class;
         }
         return aClass;

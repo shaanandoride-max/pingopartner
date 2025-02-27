@@ -70,104 +70,104 @@
             android:visibility="visible"
             app:bar_enabled="false"
             app:bar_height="2dp"
-            app:height="50dp"
+            app:height="45dp"
             app:length="6"
             app:otp_box_background="@drawable/rdcorner2"
             app:otp_text_size="24dp"
-            app:width="45dp" />
+            app:width="40dp" />
 
-       <!-- <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/_20sdp"
-            android:layout_marginTop="@dimen/_20sdp"
-            android:layout_marginEnd="@dimen/_20sdp"
-            android:orientation="horizontal">
+        <!-- <LinearLayout
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:layout_marginStart="@dimen/_20sdp"
+             android:layout_marginTop="@dimen/_20sdp"
+             android:layout_marginEnd="@dimen/_20sdp"
+             android:orientation="horizontal">
 
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/otp1"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginHorizontal="2dp"
-                android:layout_weight="1"
-                android:background="@drawable/rdcorner2"
-                android:digits="0123456789"
-                android:fontFamily="@font/hindmadurai_bold"
-                android:gravity="center"
-                android:inputType="number"
-                android:maxLength="1"
-                android:textSize="@dimen/_16ssp" />
+             <androidx.appcompat.widget.AppCompatEditText
+                 android:id="@+id/otp1"
+                 android:layout_width="match_parent"
+                 android:layout_height="55dp"
+                 android:layout_marginHorizontal="2dp"
+                 android:layout_weight="1"
+                 android:background="@drawable/rdcorner2"
+                 android:digits="0123456789"
+                 android:fontFamily="@font/hindmadurai_bold"
+                 android:gravity="center"
+                 android:inputType="number"
+                 android:maxLength="1"
+                 android:textSize="@dimen/_16ssp" />
 
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/otp2"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginHorizontal="2dp"
-                android:layout_weight="1"
-                android:background="@drawable/rdcorner2"
-                android:digits="0123456789"
-                android:fontFamily="@font/hindmadurai_bold"
-                android:gravity="center"
-                android:inputType="number"
-                android:maxLength="1"
-                android:textSize="@dimen/_16ssp" />
+             <androidx.appcompat.widget.AppCompatEditText
+                 android:id="@+id/otp2"
+                 android:layout_width="match_parent"
+                 android:layout_height="55dp"
+                 android:layout_marginHorizontal="2dp"
+                 android:layout_weight="1"
+                 android:background="@drawable/rdcorner2"
+                 android:digits="0123456789"
+                 android:fontFamily="@font/hindmadurai_bold"
+                 android:gravity="center"
+                 android:inputType="number"
+                 android:maxLength="1"
+                 android:textSize="@dimen/_16ssp" />
 
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/otp3"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginHorizontal="2dp"
-                android:layout_weight="1"
-                android:background="@drawable/rdcorner2"
-                android:digits="0123456789"
-                android:fontFamily="@font/hindmadurai_bold"
-                android:gravity="center"
-                android:inputType="number"
-                android:maxLength="1"
-                android:textSize="@dimen/_16ssp" />
+             <androidx.appcompat.widget.AppCompatEditText
+                 android:id="@+id/otp3"
+                 android:layout_width="match_parent"
+                 android:layout_height="55dp"
+                 android:layout_marginHorizontal="2dp"
+                 android:layout_weight="1"
+                 android:background="@drawable/rdcorner2"
+                 android:digits="0123456789"
+                 android:fontFamily="@font/hindmadurai_bold"
+                 android:gravity="center"
+                 android:inputType="number"
+                 android:maxLength="1"
+                 android:textSize="@dimen/_16ssp" />
 
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/otp4"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginHorizontal="2dp"
-                android:layout_weight="1"
-                android:background="@drawable/rdcorner2"
-                android:digits="0123456789"
-                android:fontFamily="@font/hindmadurai_bold"
-                android:gravity="center"
-                android:inputType="number"
-                android:maxLength="1"
-                android:textSize="@dimen/_16ssp" />
+             <androidx.appcompat.widget.AppCompatEditText
+                 android:id="@+id/otp4"
+                 android:layout_width="match_parent"
+                 android:layout_height="55dp"
+                 android:layout_marginHorizontal="2dp"
+                 android:layout_weight="1"
+                 android:background="@drawable/rdcorner2"
+                 android:digits="0123456789"
+                 android:fontFamily="@font/hindmadurai_bold"
+                 android:gravity="center"
+                 android:inputType="number"
+                 android:maxLength="1"
+                 android:textSize="@dimen/_16ssp" />
 
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/otp5"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginHorizontal="2dp"
-                android:layout_weight="1"
-                android:background="@drawable/rdcorner2"
-                android:digits="0123456789"
-                android:fontFamily="@font/hindmadurai_bold"
-                android:gravity="center"
-                android:inputType="number"
-                android:maxLength="1"
-                android:textSize="@dimen/_16ssp" />
+             <androidx.appcompat.widget.AppCompatEditText
+                 android:id="@+id/otp5"
+                 android:layout_width="match_parent"
+                 android:layout_height="55dp"
+                 android:layout_marginHorizontal="2dp"
+                 android:layout_weight="1"
+                 android:background="@drawable/rdcorner2"
+                 android:digits="0123456789"
+                 android:fontFamily="@font/hindmadurai_bold"
+                 android:gravity="center"
+                 android:inputType="number"
+                 android:maxLength="1"
+                 android:textSize="@dimen/_16ssp" />
 
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/otp6"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginHorizontal="2dp"
-                android:layout_weight="1"
-                android:background="@drawable/rdcorner2"
-                android:digits="0123456789"
-                android:fontFamily="@font/hindmadurai_bold"
-                android:gravity="center"
-                android:inputType="number"
-                android:maxLength="1"
-                android:textSize="@dimen/_16ssp" />
-        </LinearLayout>-->
+             <androidx.appcompat.widget.AppCompatEditText
+                 android:id="@+id/otp6"
+                 android:layout_width="match_parent"
+                 android:layout_height="55dp"
+                 android:layout_marginHorizontal="2dp"
+                 android:layout_weight="1"
+                 android:background="@drawable/rdcorner2"
+                 android:digits="0123456789"
+                 android:fontFamily="@font/hindmadurai_bold"
+                 android:gravity="center"
+                 android:inputType="number"
+                 android:maxLength="1"
+                 android:textSize="@dimen/_16ssp" />
+         </LinearLayout>-->
 
         <TextView
             android:id="@+id/resend_text"
@@ -272,7 +272,7 @@
 
             </LinearLayout>
 
-            <androidx.appcompat.widget.AppCompatButton
+            <!--<androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/getOtpBtn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -284,7 +284,122 @@
                 android:background="@drawable/btn_bg"
                 android:text="@string/get_otp"
                 android:textColor="@color/white"
-                android:textStyle="bold" />
+                android:textStyle="bold" />-->
+
+            <LinearLayout
+                android:id="@+id/otpOptionLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="visible">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    android:text="Login with"
+                    android:layout_gravity="center"
+                    android:textColor="@color/black"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+
+                <LinearLayout
+                    android:id="@+id/whatsAppOtp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:layout_marginVertical="@dimen/_10sdp"
+                    android:orientation="horizontal"
+                    android:background="@drawable/btn_bg"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/whatsapp"
+                        android:layout_marginEnd="8dp"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/whats_app_Otp"
+                        android:textColor="@color/white"
+                        android:textAllCaps="true"
+                        android:textStyle="bold"
+                        android:textSize="16sp"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/smsOtp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:layout_marginVertical="@dimen/_10sdp"
+                    android:orientation="horizontal"
+                    android:background="@drawable/btn_bg"
+                    android:backgroundTint="@color/light_blue"
+                    android:padding="10dp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/sms_icon"
+                            android:layout_marginEnd="8dp"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/sms_Otp"
+                            android:textColor="@color/white"
+                            android:textAllCaps="true"
+                            android:textStyle="bold"
+                            android:textSize="16sp"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!--<androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/whatsAppOtp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_10sdp"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_marginEnd="@dimen/_10sdp"
+                    android:background="@drawable/btn_bg"
+                    android:drawableStart="@drawable/whatsapp"
+                    android:paddingStart="20dp"
+                    android:drawablePadding="8dp"
+                    android:gravity="center"
+                    android:text="@string/whats_app_Otp"
+                    android:textColor="@color/white"
+                    android:textStyle="bold" />-->
+
+
+                <!--<androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/smsOtp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_10sdp"
+                    android:layout_marginLeft="@dimen/_10sdp"
+                    android:layout_marginTop="@dimen/_15sdp"
+                    android:layout_marginEnd="@dimen/_10sdp"
+                    android:layout_marginRight="@dimen/_10sdp"
+                    android:background="@drawable/btn_bg"
+                    android:text="@string/sms_Otp"
+                    android:textColor="@color/white"
+                    android:textStyle="bold" />-->
+
+            </LinearLayout>
 
 
         </LinearLayout>

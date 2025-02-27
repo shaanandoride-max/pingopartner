@@ -48,6 +48,7 @@ import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -67,9 +68,10 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
     private LinearLayout otpLyt;
     private RelativeLayout rlMain;
     private AppCompatEditText numberEditText;
+    private LinearLayout whatsAppOtp, smsOtp;
 
     OtpTextView otpEditText;
-    private AppCompatButton getOtp;
+//    private AppCompatButton getOtp;
     private TextView resend_otp;
     private String otpText;
     private boolean isLogin = false;
@@ -77,6 +79,10 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
     String membership = "0";
 
     String TAG = "LoginActivityData";
+
+    ProgressDialog progressDialog;
+    LinearLayout otpOptionLayout;
+    String preferredLoginType = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,10 +96,18 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
         animationView2 = findViewById(R.id.animationView2);
         animationView2.pauseAnimation();
         otpEditText = findViewById(R.id.otpEditText);
-        getOtp = findViewById(R.id.getOtpBtn);
+//        getOtp = findViewById(R.id.getOtpBtn);
         resend_otp = findViewById(R.id.resend_text);
+        otpOptionLayout = findViewById(R.id.otpOptionLayout);
+        whatsAppOtp = findViewById(R.id.whatsAppOtp);
+        smsOtp = findViewById(R.id.smsOtp);
+
+        progressDialog = BaseUrl.createProgressDialog(LoginActivity.this);
+
         TextView call_textView = findViewById(R.id.new_to_driver_text);
         BaseUrl.checkAppVersion(LoginActivity.this);
+
+        checkAndSetOTPButtons();
 
         VectorDrawableCompat.create(getResources(), R.drawable.ic_call, numberEditText.getContext().getTheme());
 //        numberEditText.setCompoundDrawablesRelativeWithIntrinsicBounds(drawableCompat, null, null, null);
@@ -115,7 +129,12 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
 
 //        onClick();
 
-        getOtp.setOnClickListener(v -> atteptOtp());
+//        getOtp.setOnClickListener(v -> atteptOtp());
+        whatsAppOtp.setOnClickListener(v -> atteptOtp(""));
+        smsOtp.setOnClickListener(v -> {
+            preferredLoginType = "sms";
+            atteptOtp(preferredLoginType);
+        });
 
         otpEditText.setOtpListener(new OTPListener() {
             @Override
@@ -166,7 +185,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
             }
         });
 
-        resend_otp.setOnClickListener(v -> atteptOtp());
+        resend_otp.setOnClickListener(v -> atteptOtp(preferredLoginType));
     }
 
    /* private void onClick() {
@@ -357,7 +376,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
 
     }*/
 
-    private void atteptOtp() {
+    private void atteptOtp(String login_type) {
         String number = numberEditText.getText().toString().trim();
         if (TextUtils.isEmpty(number)) {
             numberEditText.setError("Please Enter Number");
@@ -370,7 +389,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
             return;
         }
         hideKeyboard();
-        getOtpFromServer(number);
+        getOtpFromServer(number, login_type);
     }
 
     public void startSMSListener() {
@@ -380,7 +399,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
         mTask.addOnFailureListener(e -> Toast.makeText(LoginActivity.this, "SMS Retriever Error", Toast.LENGTH_SHORT).show());
     }
 
-    private void getOtpFromServer(final String mobile) {
+    private void getOtpFromServer(final String mobile, String login_type) {
         ((TextView) findViewById(R.id.mobilenumber)).setText("+91" + mobile);
         AppSignatureHelper appSignatureHelper = new AppSignatureHelper(LoginActivity.this);
         // Tag used to cancel the request
@@ -406,6 +425,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
         params.put("status", "0");
         params.put("onesignalid", oneSignalPlayerID);
         params.put("signature", appSignatureHelper.getAppSignatures().get(0));
+        params.put("login_type", login_type);
         Log.e("TAG", "getOtpFromServer: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.LOGIN_API, params, response -> {
@@ -480,7 +500,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                     }
                 }
                 otpText = response.getString("otp");
-                getOtp.setEnabled(false);
+//                getOtp.setEnabled(false);
                 showView(otpLyt);
                 animationView2.playAnimation();
                 animationView.pauseAnimation();
@@ -565,7 +585,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
         if (otpLyt.getVisibility() == View.VISIBLE) {
             otpLyt.setVisibility(View.GONE);
             rlMain.setVisibility(View.VISIBLE);
-            getOtp.setEnabled(true);
+//            getOtp.setEnabled(true);
             animationView2.pauseAnimation();
             animationView.playAnimation();
         } else {
@@ -579,5 +599,50 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
             InputMethodManager manager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
             manager.hideSoftInputFromWindow(view.getWindowToken(), 0);
         }
+    }
+
+    public void checkAndSetOTPButtons() {
+        BaseUrl.showProgressDialog(progressDialog);
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("login_type", "login_type");
+        Log.d(TAG, "checkAndSetOTPButtons response:- " + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.LOGIN_TYPE, params, response -> {
+            Log.d(TAG, "checkAndSetOTPButtons response:- " +response.toString());
+            try {
+                BaseUrl.hideProgressDialog(progressDialog);
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    if (response.getJSONObject("msg").getString("whatsapp_status").equals("1")){
+                        whatsAppOtp.setVisibility(View.VISIBLE);
+                    }else {
+                        whatsAppOtp.setVisibility(View.GONE);
+                    }
+
+                    if (response.getJSONObject("msg").getString("sms_status").equals("1")){
+                        smsOtp.setVisibility(View.VISIBLE);
+                    }else {
+                        smsOtp.setVisibility(View.GONE);
+                    }
+                }
+            } catch (JSONException e) {
+                BaseUrl.hideProgressDialog(progressDialog);
+                e.printStackTrace();
+            }
+        }, error -> {
+            BaseUrl.hideProgressDialog(progressDialog);
+//            error.printStackTrace();
+//            VolleyLog.d("TAG", "Error: " + error.getMessage());
+//            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+//                Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
+//            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 }

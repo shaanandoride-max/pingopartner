@@ -13,6 +13,8 @@
     <string name="mobile_no">Mobile No.</string>
     <string name="enter_otp">Enter OTP</string>
     <string name="get_otp">Get OTP</string>
+    <string name="whats_app_Otp">WhatsApp</string>
+    <string name="sms_Otp">Text Sms</string>
     <string name="resend_otp">Didn\'t receive OTP? <font color='#1162A0'>RESEND</font>"</string>
     <string name="new_to_driver">Enter your 10 digit mobile number</string>
     <string name="term_and_condtions">By clicking on Register you will Accept <font color='#1162A0'>Terms and Condition</font></string>

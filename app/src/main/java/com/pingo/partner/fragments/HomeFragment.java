@@ -229,7 +229,7 @@ public class HomeFragment extends Fragment {
                         if (etat.equals("1")) {
                             for (int i = 0; i < (msg.length() - 1); i++) {
                                 JSONObject jsonObject = msg.getJSONObject(String.valueOf(i));
-                                sliderArrayList.add(new Slider(jsonObject.getString("type"), jsonObject.getString("type_id"), jsonObject.getString("type"), jsonObject.getString("img"),
+                                sliderArrayList.add(new Slider(jsonObject.getString("id"), jsonObject.getString("type"), jsonObject.getString("type_id"), jsonObject.getString("type"), jsonObject.getString("img"),
                                         jsonObject.getString("contact"),jsonObject.getString("banner_url")));
                             }
                             mMarkersLayout = view.findViewById(R.id.layout_markers);
