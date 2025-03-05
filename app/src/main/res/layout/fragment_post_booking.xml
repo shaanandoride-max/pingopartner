@@ -716,10 +716,56 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:baselineAligned="false"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/_18sdp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="@dimen/_2sdp"
+                            android:src="@drawable/distance" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:visibility="visible">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="Distance: "
+                                android:textColor="@color/darker_gray"
+                                android:textSize="@dimen/_11ssp"
+                                android:textStyle="bold"
+                                android:visibility="visible" />
+
+                            <TextView
+                                android:id="@+id/distance_tv"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="@string/app_name"
+                                android:textColor="@color/normal_gray"
+                                android:textSize="@dimen/_11ssp"
+
+                                android:visibility="visible" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/booking_night_lyt"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:visibility="gone"
                         android:baselineAligned="false"
                         android:gravity="center"
                         android:orientation="horizontal">
@@ -729,12 +775,14 @@
                             android:layout_height="match_parent"
                             android:layout_margin="@dimen/_1sdp"
                             android:background="@color/darker_gray"
+                            android:visibility="gone"
                             android:orientation="horizontal" />
 
                         <ImageView
                             android:layout_width="@dimen/_24sdp"
                             android:layout_height="match_parent"
                             android:layout_marginStart="@dimen/_2sdp"
+                            android:visibility="gone"
                             android:src="@drawable/cloudy" />
 
                         <LinearLayout
@@ -743,7 +791,7 @@
                             android:layout_weight="1"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:visibility="visible">
+                            android:visibility="gone">
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -898,12 +946,11 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-
                     android:baselineAligned="false"
                     android:gravity="center"
                     android:orientation="horizontal">
 
-                    <LinearLayout
+                    <!--<LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -944,14 +991,14 @@
 
                                 android:visibility="visible" />
                         </LinearLayout>
-                    </LinearLayout>
+                    </LinearLayout>-->
 
                     <View
                         android:id="@+id/bookinghrsview"
                         android:layout_width="1dp"
                         android:layout_height="match_parent"
                         android:layout_margin="@dimen/_1sdp"
-
+                        android:visibility="gone"
                         android:background="@color/darker_gray"
                         android:orientation="horizontal" />
 

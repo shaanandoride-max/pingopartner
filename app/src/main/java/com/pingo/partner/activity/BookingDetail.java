@@ -133,6 +133,7 @@ public class BookingDetail extends BaseActivity {
     private String biddingid = "";
 
     BookingModel bookingModel;
+    MaterialButton whatsapp_us, call;
 
     String TAG = "BookingDetailsLogData";
 
@@ -159,8 +160,8 @@ public class BookingDetail extends BaseActivity {
         this.tvTotalAmount = findViewById(R.id.tvTotalAmount);
         this.llprice = findViewById(R.id.llprice);
 
-        MaterialButton whatsapp_us = findViewById(R.id.chat);
-        MaterialButton call = findViewById(R.id.call);
+        whatsapp_us = findViewById(R.id.chat);
+        call = findViewById(R.id.call);
 
         this.contactLayout = findViewById(R.id.contactLayout);
 
@@ -299,6 +300,7 @@ public class BookingDetail extends BaseActivity {
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
                         if (jsonObject.getString("id").equals(booking_id)) {
+                            Log.d(TAG, jsonObject.toString());
 //                            BookingModel model = new BookingModel();
                             bookingModel = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
 
@@ -439,6 +441,17 @@ public class BookingDetail extends BaseActivity {
             bookingId.setText(getString(R.string.booking_id) + pickupdate + bookingModel.getId());
         } else {
             bookingId.setText("No Booking Id");
+        }
+
+        if (bookingModel.getCall_btn() != null && bookingModel.getCall_btn().equalsIgnoreCase("true")) {
+            call.setVisibility(View.VISIBLE);
+        } else {
+            call.setVisibility(View.GONE);
+        }
+
+        if (Constant.getString(BookingDetail.this, Session.VENDOR_ID).equals(bookingModel.getPost_by_id())){
+            call.setVisibility(View.GONE);
+            whatsapp_us.setVisibility(View.GONE);
         }
 
         //////////////////////////////////

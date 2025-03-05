@@ -191,7 +191,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             }
         });
 
-       /* // Initialize the runnable task
+        // Initialize the runnable task
         runnable = new Runnable() {
             @Override
             public void run() {
@@ -202,7 +202,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                     e.printStackTrace();
                 }
             }
-        };*/
+        };
 
     }
 

@@ -942,7 +942,7 @@ public class MainActivity extends AppCompatActivity {
             loadFragment(getResources().getString(R.string.pending1));
         } else if (activity.getResources().getString(R.string.profile).equals(id)) {
             overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, ProfileActivity.class);
+            Constant.goToNextActivity(activity, ProfileDetails.class);
         } else if (activity.getResources().getString(R.string.pending1).equals(id)) {
             loadFragment("New Bookings");
             if (!newClicked) {

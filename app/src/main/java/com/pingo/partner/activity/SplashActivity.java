@@ -53,6 +53,9 @@ public class SplashActivity extends BaseActivity {
         setContentView(R.layout.activity_splash);
         activity = this;
 
+        String deviceInfo = BaseUrl.getDeviceData(SplashActivity.this);
+        Log.d("DeviceInfo", deviceInfo);
+
         onInit();
 
         /*if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {

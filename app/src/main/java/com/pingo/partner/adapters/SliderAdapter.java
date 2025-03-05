@@ -185,14 +185,18 @@ public class SliderAdapter extends PagerAdapter {
     }
 
     public void call_action(String phone_number) {
-        // Permission already granted, proceed with the call
+        /*// Permission already granted, proceed with the call
         try {
             Intent callIntent = new Intent(Intent.ACTION_CALL);
             callIntent.setData(Uri.parse("tel:" + phone_number));
             activity.startActivity(callIntent);
         } catch (Exception e) {
             Toast.makeText(activity, "This service is not available, Please allow call permission", Toast.LENGTH_SHORT).show();
-        }
+        }*/
+
+        Intent dialIntent = new Intent(Intent.ACTION_DIAL);
+        dialIntent.setData(Uri.parse("tel:" + phone_number));
+        activity.startActivity(dialIntent);
 
     }
 

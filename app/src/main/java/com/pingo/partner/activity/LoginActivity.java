@@ -493,6 +493,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                                     , full_name, contact, timestamp, w_amount, security, membership, company_name, pincode, alternate_contact,
                                     address, city, status1, state, account_no, benificiary_name, bank_name, bank_branch, ifsc_code, upi_id, adhaar_front, adhaar_back,
                                     acc_type, pan_no, pan_on_name, dob, profile_status, vendor_id, gstNumber, jsonArray);
+                            Log.d(TAG, "UserName:- "+session.getUserDetails().get(Session.FULL_NAME));
                             isLogin = true;
                         } else {
                             Log.e("TAG", "onResponse: errooooooooorrrr");

@@ -289,7 +289,7 @@ public class HomeFragment extends Fragment {
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_booking", "fetch");
         params.put("vendor_id", string);
-        Log.e("TAG", "getBookingList: " + params);
+        Log.e(TAG, "getBookingList: " + params);
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
             Log.d(TAG, " getBookingList:- "+response.toString());

@@ -1,5 +1,6 @@
 package com.pingo.partner.helper;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -141,6 +142,36 @@ public class Session {
         editor.commit();
     }
 
+    public void updateCompanyDetails(String company_name, String gstNumber) {
+
+        editor.putString(COMPANY_NAME, company_name);
+        editor.putString(GST_NUMBER, gstNumber);
+
+        editor.commit();
+    }
+
+    public void updateBankDetails(String account_number, String benificiary_name, String bank_name,
+                                  String bank_branch, String ifsc_code, String upi_id) {
+
+
+        editor.putString(ACCOUNT_NUMBER, account_number);
+        editor.putString(BENIFICIARY_NAME, benificiary_name);
+        editor.putString(BANK_NAME, bank_name);
+        editor.putString(BANK_BRANCH, bank_branch);
+        editor.putString(IFSC_CODE, ifsc_code);
+        editor.putString(UPIID, upi_id);
+        editor.commit();
+    }
+
+    public void updateUserDocument(String aadharFront, String aadharBack) {
+
+
+        editor.putString(Adhaar_front, aadharFront);
+        editor.putString(Adhaar_back, aadharBack);
+        editor.commit();
+    }
+
+
     public HashMap<String, String> getUserDetails() {
         HashMap<String, String> user = new HashMap<String, String>();
 
@@ -189,7 +220,7 @@ public class Session {
         editor.commit();
     }
 
-    public void logout(Context context) {
+    public void logout(Activity context) {
         editor.clear();
         editor.commit();
 
@@ -199,7 +230,7 @@ public class Session {
 
         // Add new Flag to start new Activity
         logout.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-
+        context.finish();
         context.startActivity(logout);
     }
 

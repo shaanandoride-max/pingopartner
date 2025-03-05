@@ -540,7 +540,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:paddingStart="20dp"
-                            android:text="Grow\n    your\n        busines."
+                            android:text="Grow\n    your\n        business."
                             android:textColor="@color/gray_purple"
                             android:textSize="40dp"
                             android:textStyle="bold"

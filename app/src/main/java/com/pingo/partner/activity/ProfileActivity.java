@@ -90,8 +90,7 @@ public class ProfileActivity extends BaseActivity {
     String TAG = "ProfileActivityData";
     Session session;
     private ProfileActivity activity;
-    private TextInputEditText nameEditText, numberEditText, companyEditText, emailEditText, pinCodeEditText, addressEditTExt, bankname, benificiaryname, accountnumber, ifsc, upiid, gstEditText;
-    private ImageView adharfront, adharback;
+    private TextInputEditText nameEditText, numberEditText, emailEditText, pinCodeEditText, addressEditTExt;
     private Spinner stateSpinner, citySpinner;
     private AppCompatButton updateBtn;
     private ProgressDialog progressDialog;
@@ -101,8 +100,7 @@ public class ProfileActivity extends BaseActivity {
     private String stateName, cityName;
     private String membership = "0";
 
-    private String vendor_adhaar_front = "";
-    private String vendor_adhaar_back = "";
+
 
     private CircleImageView ProfilePic;
 
@@ -110,8 +108,7 @@ public class ProfileActivity extends BaseActivity {
     private boolean isCamera = false;
     private String imgPath = "";
     int PROFILE_IMAGE_REQUEST_CODE = 101;
-    int AADHARFRONT_IMAGE_REQUEST_CODE = 102;
-    int AADHARBACK_IMAGE_REQUEST_CODE = 103;
+
 
     TextView tvDeleteAccount;
 
@@ -120,27 +117,18 @@ public class ProfileActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
         activity = this;
-        adharfront = findViewById(R.id.adharfront);
-        adharback = findViewById(R.id.adharback);
         toolbar = findViewById(R.id.toolbar);
         session = new Session(activity);
         nameEditText = findViewById(R.id.name_edit_text);
         emailEditText = findViewById(R.id.email_edit_text);
         numberEditText = findViewById(R.id.contact_edit_text);
-        companyEditText = findViewById(R.id.companyEditText);
         pinCodeEditText = findViewById(R.id.pin_edit_text);
         addressEditTExt = findViewById(R.id.address_edit_text);
-        bankname = findViewById(R.id.bankname);
-        benificiaryname = findViewById(R.id.benificiaryname);
-        accountnumber = findViewById(R.id.accountnumber);
-        ifsc = findViewById(R.id.ifsc);
-        upiid = findViewById(R.id.upiid);
         tvDeleteAccount = findViewById(R.id.tvDeleteAccount);
         stateSpinner = findViewById(R.id.state_spinner);
         citySpinner = findViewById(R.id.city_spinner);
         updateBtn = findViewById(R.id.update_profile);
         ProfilePic = findViewById(R.id.ProfilePic);
-        gstEditText = findViewById(R.id.gstEditText);
         progressDialog = new ProgressDialog(activity);
         progressDialog.setTitle("Getting Data");
         progressDialog.setMessage("Please Wait...");
@@ -148,54 +136,20 @@ public class ProfileActivity extends BaseActivity {
         progressDialog.setCancelable(false);
         progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
 
-        try {
-            if (getIntent().getStringExtra("emptyFiled").equalsIgnoreCase("company name")){
-                companyEditText.setError("Add company name");
-            }else if (getIntent().getStringExtra("emptyFiled").equalsIgnoreCase("gst")){
-                gstEditText.setError("Add GST Number");
-            }
-        } catch (Exception e) {
-//            throw new RuntimeException(e);
-        }
-
         setUptextEditText();
         setUpSpinnerState();
 
-        adharfront.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (isStoragePermissionGranted()) {
-                    if (isCameraPermissionGranted())
-                        showPictureDialog(AADHARFRONT_IMAGE_REQUEST_CODE);
-                }
 
-
-              /*  Intent intent = new Intent();
-                intent.setType("image/*");
-                intent.setAction(Intent.ACTION_GET_CONTENT);
-                updatefront.launch(intent);*/
-            }
-        });
-        adharback.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (isStoragePermissionGranted()) {
-                    if (isCameraPermissionGranted())
-                        showPictureDialog(AADHARBACK_IMAGE_REQUEST_CODE);
-                }
-
-
-                /*Intent intent = new Intent();
-                intent.setType("image/*");
-                intent.setAction(Intent.ACTION_GET_CONTENT);
-                updateback.launch(intent);*/
-            }
-        });
         ProfilePic.setOnClickListener(v -> {
 
-            if (isStoragePermissionGranted()) {
-                if (isCameraPermissionGranted())
-                    showPictureDialog(PROFILE_IMAGE_REQUEST_CODE);
+            if (BaseUrl.isStoragePermissionGranted(ProfileActivity.this)) {
+                if (BaseUrl.isCameraPermissionGranted(ProfileActivity.this))
+                    BaseUrl.showPictureDialog(ProfileActivity.this, PROFILE_IMAGE_REQUEST_CODE, new BaseUrl.PictureDialogItemSelectedListener() {
+                        @Override
+                        public void onCameraItemClicked(boolean isCameraSelected) {
+                            isCamera = isCameraSelected;
+                        }
+                    });
             }
           /*  if (isCameraPermissionGranted())
                 openOption();*/
@@ -271,41 +225,7 @@ public class ProfileActivity extends BaseActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    private void showPictureDialog(int requestCode) {
 
-        AlertDialog.Builder pictureDialog = new AlertDialog.Builder(activity);
-        pictureDialog.setTitle("Select Action");
-        String[] pictureDialogItems = {
-                "Select photo from gallery",
-                "select photo from camera"};
-        pictureDialog.setItems(pictureDialogItems,
-                (dialog, which) -> {
-                    switch (which) {
-                        case 0:
-                            chooseVideoFromGallary(requestCode);
-                            break;
-                        case 1:
-                            takeVideoFromCamera(requestCode);
-                            break;
-                    }
-                });
-        pictureDialog.show();
-    }
-
-    private void chooseVideoFromGallary(int requestCode) {
-        isCamera = false;
-        Intent galleryIntent = new Intent(Intent.ACTION_PICK);
-        galleryIntent.setType("image/*");
-        startActivityForResult(galleryIntent, requestCode);
-
-    }
-
-    private void takeVideoFromCamera(int requestCode) {
-        isCamera = true;
-        Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        intent.putExtra(MediaStore.EXTRA_OUTPUT, setImageUri());
-        startActivityForResult(intent, requestCode);
-    }
 
     private Uri setImageUri() {
         // Store image in dcim
@@ -463,8 +383,6 @@ public class ProfileActivity extends BaseActivity {
 
         nameEditText.setText(session.getUserDetails().get(Session.FULL_NAME));
         numberEditText.setText(session.getUserDetails().get(Session.CONTACT));
-        companyEditText.setText(session.getUserDetails().get(Session.COMPANY_NAME));
-        gstEditText.setText(session.getUserDetails().get(Session.GST_NUMBER));
         emailEditText.setText(session.getUserDetails().get(Session.EMAIL));
 
         pinCodeEditText.setText(session.getUserDetails().get(Session.PINCODE));
@@ -473,27 +391,12 @@ public class ProfileActivity extends BaseActivity {
             String ulr = BaseUrl.BASE_URL+session.getUserDetails().get(Session.PROFILE_IMAGE);
             Glide.with(this).load(ulr).into(ProfilePic);
         }
-        if (!session.getUserDetails().get(Session.BANK_NAME).equalsIgnoreCase("null")) {
-            bankname.setText(session.getUserDetails().get(Session.BANK_NAME));
-        }
-        if (!session.getUserDetails().get(Session.BENIFICIARY_NAME).equalsIgnoreCase("null")) {
-            benificiaryname.setText(session.getUserDetails().get(Session.BENIFICIARY_NAME));
-        }
-        if (!session.getUserDetails().get(Session.ACCOUNT_NUMBER).equalsIgnoreCase("null")) {
-            accountnumber.setText(session.getUserDetails().get(Session.ACCOUNT_NUMBER));
-        }
-        if (!session.getUserDetails().get(Session.IFSC_CODE).equalsIgnoreCase("null")) {
-            ifsc.setText(session.getUserDetails().get(Session.IFSC_CODE));
-        }
 
-        if (!session.getUserDetails().get(Session.Adhaar_front).trim().isEmpty() || session.getUserDetails().get(Session.Adhaar_front).equalsIgnoreCase("null")) {
-            Glide.with(activity).load(BaseUrl.BASE_URL + session.getUserDetails().get(Session.Adhaar_front)).fitCenter().placeholder(R.drawable.front).into(adharfront);
-        }
-        if (!session.getUserDetails().get(Session.Adhaar_back).trim().isEmpty() || session.getUserDetails().get(Session.Adhaar_back).equalsIgnoreCase("null")) {
-            Glide.with(activity).load(BaseUrl.BASE_URL + session.getUserDetails().get(Session.Adhaar_back)).fitCenter().placeholder(R.drawable.back).into(adharback);
-        }
+
+
+
 //         if (!session.getUserDetails().get(Session.UPIID).equalsIgnoreCase("null")) {
-        upiid.setText(session.getUserDetails().get(Session.UPIID));
+
 //         }
 
 
@@ -560,7 +463,7 @@ public class ProfileActivity extends BaseActivity {
             emailEditText.requestFocus();
             return;
         }
-        if (TextUtils.isEmpty(pinCodeEditText.getText().toString().trim())) {
+        if (TextUtils.isEmpty(pinCodeEditText.getText().toString().trim()) || pinCodeEditText.getText().toString().trim().equals("0")) {
             pinCodeEditText.setError("Enter PinCode");
             pinCodeEditText.requestFocus();
             return;
@@ -590,28 +493,20 @@ public class ProfileActivity extends BaseActivity {
         }
 
         hideKeyboard();
-        updateProfile(companyEditText.getText().toString().trim(), nameEditText.getText().toString().trim(), numberEditText.getText().toString().trim(),
+        updateProfile(nameEditText.getText().toString().trim(), numberEditText.getText().toString().trim(),
                 emailEditText.getText().toString().trim(), pinCodeEditText.getText().toString().trim(),
                 addressEditTExt.getText().toString().trim(),
-                bankname.getText().toString().trim(),
-                benificiaryname.getText().toString().trim(),
-                accountnumber.getText().toString().trim(),
-                ifsc.getText().toString().trim(),
-                upiid.getText().toString().trim(),
-                stateName, cityName, session.getUserDetails().get(Session.VENDOR_ID),
-                gstEditText.getText().toString());
+                stateName, cityName, session.getUserDetails().get(Session.VENDOR_ID));
     }
 
-    private void updateProfile(String comp_name, String name, String number, String email, String pinCode, String address
-            , String bankname, String benificiary
-            , String account, String ifsc
-            , String upi
-            , String state, String city, String vendorId, String gstNumber) {
+    private void updateProfile(String name, String number, String email, String pinCode, String address
+            , String state, String city, String vendorId) {
         // Tag used to cancel the request
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("profile", "anything");
+        params.put("type", "0");
         params.put("vendor_id", vendorId);
         params.put("username", name);
         params.put("email", email);
@@ -620,21 +515,12 @@ public class ProfileActivity extends BaseActivity {
         params.put("city", city);
         params.put("state", state);
         params.put("pincode", pinCode);
-        params.put("bank_name", bankname);
-        params.put("beneficiary_name", benificiary);
-        params.put("account_no", account);
-        params.put("ifsc", ifsc);
-        params.put("upi_id", upi);
-        params.put("vendor_adhaar_front", vendor_adhaar_front);
-        params.put("vendor_adhaar_back", vendor_adhaar_back);
-        params.put("company_name", comp_name);
         params.put("profile_image", imageEncoded);
-        params.put("gst_no", gstNumber);
         System.out.println("PARMAS: " + params);
         Log.d(TAG ,"updateProfile params:- " + params.toString());
         //progressDialog.show();
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
-                BaseUrl.INSERT_PROFILE, params, response -> {
+                BaseUrl.UPDATE_PROFILE, params, response -> {
             Log.d(TAG, "updateProfile response:- " + response.toString());
 
             try {
@@ -766,120 +652,34 @@ public class ProfileActivity extends BaseActivity {
         }
 
         if (requestCode == PROFILE_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
-            String profileImagePath = "";
+            Bitmap profileImage = null;
             if (isCamera) {
-                profileImagePath = getImagePath();
-                ProfilePic.setImageBitmap(BaseUrl.decodeFile(profileImagePath));
+                profileImage = (Bitmap) data.getExtras().get("data");
+                if (profileImage != null) {
+                    ProfilePic.setImageBitmap(profileImage);
+
+                } else {
+                    Toast.makeText(this, "Image capture failed!", Toast.LENGTH_SHORT).show();
+                }
                 // CALL THIS METHOD TO GET THE ACTUAL PATH
             } else {
                 if (data != null) {
                     Uri uri = data.getData();
                     ProfilePic.setImageURI(uri);
-                    profileImagePath = BaseUrl.getAbsolutePath(ProfileActivity.this, data.getData());
+                    try {
+                        profileImage = BaseUrl.getBitmapFromUri(ProfileActivity.this, uri);
+                    } catch (IOException e) {
+                        Log.d(TAG, "profileImage not found");
+                    }
                 }
             }
-            if (profileImagePath != null && !profileImagePath.isEmpty()) {
-                CompressFileData profileImageData = BaseUrl.compressImage(new File(profileImagePath), 1024);
+            if (profileImage != null ) {
+                CompressFileData profileImageData = BaseUrl.compressImage(BaseUrl.bitmapToFile(Objects.requireNonNull(profileImage), "user_image.jpg", ProfileActivity.this), 1024);
                 imageEncoded = profileImageData.getString64BaseFormat();
             }
             else {
                 Toast.makeText(activity, "Profile image not found", Toast.LENGTH_SHORT).show();
             }
-
-        }else if (requestCode == AADHARFRONT_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
-            String aadharFrontImagePath = "";
-            if (isCamera) {
-                aadharFrontImagePath = getImagePath();
-                adharfront.setImageBitmap(BaseUrl.decodeFile(aadharFrontImagePath));
-                // CALL THIS METHOD TO GET THE ACTUAL PATH
-            } else {
-                if (data != null) {
-                    Uri uri = data.getData();
-                    adharfront.setImageURI(uri);
-                    aadharFrontImagePath = BaseUrl.getAbsolutePath(ProfileActivity.this, data.getData());
-                }
-            }
-            if (aadharFrontImagePath != null && !aadharFrontImagePath.isEmpty()) {
-                CompressFileData aadharFrontImageData = BaseUrl.compressImage(new File(aadharFrontImagePath), 1024);
-                vendor_adhaar_front = aadharFrontImageData.getString64BaseFormat();
-                Log.d(TAG, "vendor_adhaar_front :- "+vendor_adhaar_front);
-            }
-            else {
-                Toast.makeText(activity, "Profile image not found", Toast.LENGTH_SHORT).show();
-            }
-
-        } else if (requestCode == AADHARBACK_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
-            String aadharBackImagePath = "";
-            if (isCamera) {
-                aadharBackImagePath = getImagePath();
-                adharback.setImageBitmap(BaseUrl.decodeFile(aadharBackImagePath));
-                // CALL THIS METHOD TO GET THE ACTUAL PATH
-            } else {
-                if (data != null) {
-                    Uri uri = data.getData();
-                    adharback.setImageURI(uri);
-                    aadharBackImagePath = BaseUrl.getAbsolutePath(ProfileActivity.this, data.getData());
-                }
-            }
-            if (aadharBackImagePath != null && !aadharBackImagePath.isEmpty()) {
-                CompressFileData aadharBackImageData = BaseUrl.compressImage(new File(aadharBackImagePath), 1024);
-                vendor_adhaar_back = aadharBackImageData.getString64BaseFormat();
-            }
-            else {
-                Toast.makeText(activity, "Profile image not found", Toast.LENGTH_SHORT).show();
-            }
-
-        }
-
-
-    }
-
-    public String getImagePath() {
-        return imgPath;
-    }
-
-
-    public boolean isCameraPermissionGranted() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (checkSelfPermission(Manifest.permission.CAMERA)
-                    == PackageManager.PERMISSION_GRANTED) {
-                Log.v("TAG", "Permission is granted");
-                return true;
-            } else {
-                Log.v("TAG", "Permission is revoked");
-                ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.CAMERA}, 102);
-                return false;
-            }
-        } else {
-            Log.v("TAG", "Permission is granted");
-            return true;
         }
     }
-    private boolean isStoragePermissionGranted() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES)
-                    == PackageManager.PERMISSION_GRANTED) {
-                Log.v("TAG", "Permission is granted");
-                return true;
-            } else {
-                Log.v("TAG", "Permission is revoked");
-                ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.READ_MEDIA_IMAGES}, 102);
-                return false;
-            }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)
-                    == PackageManager.PERMISSION_GRANTED) {
-                Log.v("TAG", "Permission is granted");
-                return true;
-            } else {
-                Log.v("TAG", "Permission is revoked");
-                ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 102);
-                return false;
-            }
-        } else {
-            Log.v("TAG", "Permission is granted");
-            return true;
-        }
-    }
-
 }

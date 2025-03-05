@@ -1,7 +1,9 @@
 package com.pingo.partner.util;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.ActivityNotFoundException;
@@ -18,9 +20,11 @@ import android.graphics.drawable.ColorDrawable;
 import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.text.Html;
 import android.text.Spanned;
 import android.util.Base64;
@@ -34,6 +38,9 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.FileProvider;
+
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
 import com.android.volley.ParseError;
@@ -44,7 +51,8 @@ import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.pingo.partner.R;
-import com.pingo.partner.activity.Membership;
+import com.pingo.partner.activity.CompanyDetails;
+import com.pingo.partner.activity.MainActivity;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.CompressFileData;
@@ -55,6 +63,8 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -77,6 +87,7 @@ public class BaseUrl {
     public static final String UPDATE_VENDOR_CITY = BASE_URL + "update_vendor_city.php";
     public static final String GET_VENDOR_CITY = BASE_URL + "get_vendor_city.php";
     public static final String INSERT_PROFILE = BASE_URL + "insert_profile.php";
+    public static final String UPDATE_PROFILE = BASE_URL + "update_profile.php";
     public static final String ADD_WALLET_AMOUNT = BASE_URL + "wallet.php";
     public static final String SETTINGS = BASE_URL + "settings.php";
     public static final String CAB_LIST = BASE_URL + "cab_list.php";
@@ -217,7 +228,6 @@ public class BaseUrl {
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
-
 
     public static void checkAppVersion(Activity activity) {
         // Make the network call to get version info
@@ -661,6 +671,203 @@ public class BaseUrl {
     public static boolean isValidEmail(String email) {
         // Using Patterns class to check email pattern
         return email != null && Patterns.EMAIL_ADDRESS.matcher(email).matches();
+    }
+
+    public static String getDeviceData(Context context) {
+        String deviceId = getDeviceId(context); // Unique device identifier
+        String deviceName = Build.MANUFACTURER + " " + Build.MODEL; // Brand + Model
+        String deviceModel = Build.MODEL; // Model
+        String deviceModelNumber = Build.PRODUCT; // Model number (often similar to model)
+
+        return "Device ID: " + deviceId + "\n" +
+                "Device Name: " + deviceName + "\n" +
+                "Device Model: " + deviceModel + "\n" +
+                "Device Model Number: " + deviceModelNumber;
+    }
+
+    @SuppressLint("HardwareIds")
+    private static String getDeviceId(Context context) {
+        try {
+            return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+        } catch (Exception e) {
+            return "Unavailable";
+        }
+    }
+
+    public static boolean isStoragePermissionGranted(Activity context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (context.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES)
+                    == PackageManager.PERMISSION_GRANTED) {
+                Log.v("TAG", "Permission is granted");
+                return true;
+            } else {
+                Log.v("TAG", "Permission is revoked");
+                ActivityCompat.requestPermissions(context, new String[]{Manifest.permission.READ_MEDIA_IMAGES}, 102);
+                return false;
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)
+                    == PackageManager.PERMISSION_GRANTED) {
+                Log.v("TAG", "Permission is granted");
+                return true;
+            } else {
+                Log.v("TAG", "Permission is revoked");
+                ActivityCompat.requestPermissions(context, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 102);
+                return false;
+            }
+        } else {
+            Log.v("TAG", "Permission is granted");
+            return true;
+        }
+    }
+
+    public static boolean isCameraPermissionGranted(Activity context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (context.checkSelfPermission(Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED) {
+                Log.v("TAG", "Permission is granted");
+                return true;
+            } else {
+                Log.v("TAG", "Permission is revoked");
+                ActivityCompat.requestPermissions(context, new String[]{Manifest.permission.CAMERA}, 102);
+                return false;
+            }
+        } else {
+            Log.v("TAG", "Permission is granted");
+            return true;
+        }
+    }
+
+    public interface PictureDialogItemSelectedListener{
+        void onCameraItemClicked(boolean isCamera);
+    }
+
+    public static void showPictureDialog(Activity activity, int requestCode, PictureDialogItemSelectedListener listener) {
+        AlertDialog.Builder pictureDialog = new AlertDialog.Builder(activity);
+        pictureDialog.setTitle("Select Action");
+        String[] pictureDialogItems = {
+                "Select photo from gallery",
+                "select photo from camera"};
+        pictureDialog.setItems(pictureDialogItems,
+                (dialog, which) -> {
+                    switch (which) {
+                        case 0:
+                            chooseVideoFromGallary(activity, requestCode);
+                            if (listener != null){
+                                listener.onCameraItemClicked(false);
+                            }
+                            break;
+                        case 1:
+                            takeImageFromCamera(activity, requestCode, false);
+                            if (listener != null){
+                                listener.onCameraItemClicked(true);
+                            }
+                            break;
+                    }
+                });
+        pictureDialog.show();
+    }
+
+    private static void chooseVideoFromGallary(Activity activity, int requestCode) {
+        Intent galleryIntent = new Intent(Intent.ACTION_PICK);
+        galleryIntent.setType("image/*");
+        activity.startActivityForResult(galleryIntent, requestCode);
+    }
+
+    private static void takeImageFromCamera(Activity activity, int requestCode, boolean isFrontCamera) {
+        Intent cameraIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        if (isFrontCamera) {
+            cameraIntent.putExtra("android.intent.extras.LENS_FACING_FRONT", 1);
+            cameraIntent.putExtra("android.intent.extras.CAMERA_FACING", 1);
+            cameraIntent.putExtra("android.intent.extra.USE_FRONT_CAMERA", true);
+        }
+        activity.startActivityForResult(cameraIntent, requestCode);
+    }
+
+
+    public static String getRealPathFromURI(Activity activity, Uri uri) {
+        String[] projection = {MediaStore.Images.Media.DATA};
+        Cursor cursor = activity.getContentResolver().query(uri, projection, null, null, null);
+
+        if (cursor != null) {
+            int columnIndex = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+            cursor.moveToFirst();
+            String path = cursor.getString(columnIndex);
+            cursor.close();
+            return path;
+        }
+        return uri.getPath(); // Fallback
+    }
+
+    public static Bitmap getBitmapFromUri(Activity context, Uri uri) throws IOException {
+        InputStream input = context.getContentResolver().openInputStream(uri);
+
+        if (input == null) {
+            return null;
+        }
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inJustDecodeBounds = true;
+        BitmapFactory.decodeStream(input, null, options);
+        input.close();
+
+        int originalWidth = options.outWidth;
+        int originalHeight = options.outHeight;
+
+        if (originalWidth <= 0 || originalHeight <= 0) {
+            return null;
+        }
+
+        // Calculate a suitable inSampleSize
+        int reqWidth = 480;  // Example width
+        int reqHeight = 800; // Example height
+        options.inSampleSize = calculateInSampleSize(options, reqWidth, reqHeight);
+
+        options.inJustDecodeBounds = false;
+        input = context.getContentResolver().openInputStream(uri);
+        Bitmap bitmap = BitmapFactory.decodeStream(input, null, options);
+        input.close();
+
+        return bitmap;
+    }
+
+    // Method to calculate the appropriate sample size
+    private static int calculateInSampleSize(BitmapFactory.Options options, int reqWidth, int reqHeight) {
+        int height = options.outHeight;
+        int width = options.outWidth;
+        int inSampleSize = 1;
+
+        if (height > reqHeight || width > reqWidth) {
+            int halfHeight = height / 2;
+            int halfWidth = width / 2;
+
+            while ((halfHeight / inSampleSize) >= reqHeight && (halfWidth / inSampleSize) >= reqWidth) {
+                inSampleSize *= 2;
+            }
+        }
+        return inSampleSize;
+    }
+
+    // Method to convert Bitmap to File
+    public static File bitmapToFile(Bitmap bitmap, String fileName, Context context) {
+        // Create a temporary file in the cache directory
+        File file = new File(context.getCacheDir(), fileName);
+        try {
+            // Compress the bitmap and save it to the file
+            FileOutputStream fileOutputStream = new FileOutputStream(file);
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, fileOutputStream); // Use PNG if transparency is required
+            fileOutputStream.flush();
+            fileOutputStream.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return file;
+    }
+
+    public static void nextPage(Activity context, Class nextPage){
+        Intent mainPage = new Intent(context, nextPage);
+        context.finish();
+        context.startActivity(mainPage);
     }
 
 }
