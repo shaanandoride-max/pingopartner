@@ -66,6 +66,7 @@ import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -111,6 +112,18 @@ public class ProfileActivity extends BaseActivity {
 
 
     TextView tvDeleteAccount;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

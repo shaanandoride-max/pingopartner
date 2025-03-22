@@ -12,6 +12,7 @@ import com.pingo.partner.util.BaseActivity;
 public class ThanksOrder extends BaseActivity {
     RelativeLayout Go_Home, Track_Order;
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

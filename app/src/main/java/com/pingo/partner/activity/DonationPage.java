@@ -28,6 +28,7 @@ import com.pingo.partner.model.DonationModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 import com.razorpay.Checkout;
 import com.razorpay.PaymentResultListener;
 
@@ -48,6 +49,18 @@ public class DonationPage extends AppCompatActivity implements PaymentResultList
 
     String message = "Payment For Donation";
     String donationAmount;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

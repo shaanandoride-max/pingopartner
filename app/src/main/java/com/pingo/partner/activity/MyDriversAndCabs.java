@@ -16,6 +16,9 @@ import com.pingo.partner.R;
 import com.pingo.partner.adapters.Tab_bar_Adapter;
 import com.pingo.partner.fragments.Cabs;
 import com.pingo.partner.fragments.Driver;
+import com.pingo.partner.helper.Constant;
+import com.pingo.partner.helper.Session;
+import com.pingo.partner.util.UserStatusChecker;
 
 import java.util.Objects;
 
@@ -23,6 +26,18 @@ public class MyDriversAndCabs extends AppCompatActivity {
 
     TabLayout tabLayout;
     ViewPager viewPager;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

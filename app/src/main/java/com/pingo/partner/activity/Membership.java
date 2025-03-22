@@ -41,6 +41,7 @@ import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 import com.pingo.partner.util.VerticalSpaceItemDecoration;
 import com.razorpay.Checkout;
 import com.razorpay.PaymentResultListener;
@@ -88,6 +89,18 @@ public class Membership extends BaseActivity implements PaymentResultListener {
     private ProgressDialog progressDialog;
 
     String memberShipPlanAmount;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {

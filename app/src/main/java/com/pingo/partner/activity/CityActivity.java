@@ -30,6 +30,7 @@ import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -50,6 +51,18 @@ public class CityActivity extends BaseActivity {
     ArrayList<String> selected_cities = new ArrayList<>();
 
     CheckBox selectAllCities;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
 
     @Override

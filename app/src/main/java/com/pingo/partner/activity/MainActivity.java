@@ -101,11 +101,13 @@ import com.onesignal.OneSignal;
 import com.pingo.partner.model.InAppNotificationItemModel;
 import com.pingo.partner.model.MenuModel;
 import com.pingo.partner.model.SaleItemModel;
+import com.pingo.partner.util.AppSignatureHelper;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.InternetConnection;
 import com.pingo.partner.util.LocaleManager;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -245,6 +247,18 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
     };
+
+   /* @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }*/
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -603,12 +617,15 @@ public class MainActivity extends AppCompatActivity {
                 timerHandler.postDelayed(this, 10000);
             }
         }, 2000);
+
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         timerHandler.removeCallbacksAndMessages(timerRunnable);
+        UserStatusChecker.getInstance(this).stopChecking();
     }
 
     @Override
@@ -1164,47 +1181,116 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        if (session.getUserDetails().get(Session.FULL_NAME).equalsIgnoreCase("") || session.getUserDetails().get(Session.CONTACT).equalsIgnoreCase("") || session.getUserDetails().get(Session.EMAIL).equalsIgnoreCase("") || session.getUserDetails().get(Session.PINCODE).equalsIgnoreCase("") || session.getUserDetails().get(Session.ADDRESS).equalsIgnoreCase("")) {
+        if (Objects.requireNonNull(session.getUserDetails().get(Session.FULL_NAME)).equalsIgnoreCase("") ||
+                Objects.requireNonNull(session.getUserDetails().get(Session.CONTACT)).equalsIgnoreCase("") ||
+                Objects.requireNonNull(session.getUserDetails().get(Session.EMAIL)).equalsIgnoreCase("") ||
+                Objects.requireNonNull(session.getUserDetails().get(Session.PINCODE)).equalsIgnoreCase("") ||
+                Objects.requireNonNull(session.getUserDetails().get(Session.ADDRESS)).equalsIgnoreCase("")) {
             showUpdateDialog();
-        } else if (profile_staus.equalsIgnoreCase("0")) {
+        } /*else if (profile_staus.equalsIgnoreCase("0")) {
             showBlockDialog(true);
         } else if (profile_staus.equalsIgnoreCase("-1")) {
             showBlockDialog(false);
-        } else {
+        }*/ else {
             checkAndSaveRating(true, Constant.getString(MainActivity.this, Session.VENDOR_ID));
         }
     }
 
-    private void showBlockDialog(boolean fromBlocked) {
-        Log.e("TAG", "showBlockDialog: dialog show");
-        final Dialog dialog = new Dialog(activity);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(R.layout.block_dialog);
-        Window window = dialog.getWindow();
-        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
-        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        dialog.setCancelable(false);
+    private void checkUserProfileStatus(final String mobile, String login_type) {
+        ((TextView) findViewById(R.id.mobilenumber)).setText("+91" + mobile);
+        AppSignatureHelper appSignatureHelper = new AppSignatureHelper(MainActivity.this);
 
-        MaterialButton button = dialog.findViewById(R.id.exit_btn);
-        MaterialButton membership_btn = dialog.findViewById(R.id.membership_btn);
-        TextView titleView = dialog.findViewById(R.id.title_text);
-        TextView descView = dialog.findViewById(R.id.desc_text);
-
-        if (fromBlocked) {
-            titleView.setText("You are blocked");
-            descView.setText("you are blocked by admin from this app.");
-        } else {
-            membership_btn.setVisibility(View.GONE);
-            titleView.setText("Your profile is reviewing.");
-            descView.setText("Your account is under verification, please wait for some time we will contact with in 24 hours.");
+        String oneSignalPlayerID = Objects.requireNonNull(OneSignal.getDeviceState()).getUserId();
+        if (oneSignalPlayerID == null || oneSignalPlayerID.isEmpty()){
+            oneSignalPlayerID = "";
         }
 
-        button.setOnClickListener(v -> {
-            dialog.cancel();
-            dialog.dismiss();
-            finishAffinity();
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("send_otp", "anything");
+        params.put("contact", mobile);
+        params.put("status", "1");
+        params.put("onesignalid", oneSignalPlayerID);
+        params.put("signature", appSignatureHelper.getAppSignatures().get(0));
+        params.put("login_type", login_type);
+        Log.e(TAG, "getOtpFromServer: " + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.LOGIN_API, params, response -> {
+            Log.d(TAG, response.toString());
+            try {
+                boolean status = response.getBoolean("status");
+                Constant.setString(activity, Session.CONTACT, mobile);
+                if (status) {
+                    boolean has = response.has("message");
+                    if (has) {
+                        Constant.setString(activity, Session.CONTACT, mobile);
+                    } else {
+                        if (response.getJSONObject("data") != null) {
+                            Log.e("response123", response.toString());
+                            JSONObject jsonArray = response.getJSONObject("data");
+
+                            String profile_status = jsonArray.getString("profile_status");
+
+                            if (profile_status.equalsIgnoreCase("0")) {
+                                showBlockDialog(true);
+                            } else if (profile_status.equalsIgnoreCase("-1")) {
+                                showBlockDialog(false);
+                            }
+
+
+                        } else {
+                            Log.e("TAG", "onResponse: errooooooooorrrr");
+                        }
+                    }
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
+            }
         });
-        dialog.show();
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void showBlockDialog(boolean fromBlocked) {
+            Log.e(TAG, "showBlockDialog: dialog show");
+            final Dialog dialog = new Dialog(activity);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            dialog.setContentView(R.layout.block_dialog);
+            Window window = dialog.getWindow();
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.setCancelable(false);
+
+            MaterialButton button = dialog.findViewById(R.id.exit_btn);
+            MaterialButton membership_btn = dialog.findViewById(R.id.membership_btn);
+            TextView titleView = dialog.findViewById(R.id.title_text);
+            TextView descView = dialog.findViewById(R.id.desc_text);
+
+            if (fromBlocked) {
+                titleView.setText("You are blocked");
+                descView.setText("you are blocked by admin from this app.");
+            } else {
+                membership_btn.setVisibility(View.GONE);
+                titleView.setText("Your profile is reviewing.");
+                descView.setText("Your account is under verification, please wait for some time we will contact with in 24 hours.");
+            }
+
+            button.setOnClickListener(v -> {
+                dialog.cancel();
+                dialog.dismiss();
+                finishAffinity();
+            });
+            dialog.show();
     }
 
     public void showUpdateDialog() {

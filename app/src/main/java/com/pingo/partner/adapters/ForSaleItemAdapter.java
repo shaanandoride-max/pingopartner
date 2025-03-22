@@ -39,6 +39,7 @@ import com.pingo.partner.model.SaleItemModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.squareup.picasso.Picasso;
 
 import org.json.JSONException;
 
@@ -84,6 +85,13 @@ public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.
         }else {
             holder.editLayout.setVisibility(View.GONE);
             holder.contactLayout.setVisibility(View.VISIBLE);
+        }
+
+        if (saleItem.getStatus().equalsIgnoreCase("1")){
+            holder.editLayout.setVisibility(View.GONE);
+            holder.contactLayout.setVisibility(View.GONE);
+            Picasso.get().load(BaseUrl.BASE_URL + saleItem.getStamp()).into(holder.stemp);
+            Log.d(TAG,"Url:- "+BaseUrl.BASE_URL + saleItem.getStamp());
         }
 
         List<String> imageUrls = saleItem.getImageFilesUrl();
@@ -221,7 +229,7 @@ public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.
         LinearLayout editLayout, contactLayout, dotsLayout;
         ImageView
 //                image1, image2, image3, image4,
-                share_btn, delete, edit;
+                share_btn, delete, edit, stemp;
         LinearLayout whatsApp, call;
         TextView productName, createAt, productDescription, productPrice;
         ViewPager2 saleItemViewPager;
@@ -232,6 +240,8 @@ public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.
             share_btn = itemView.findViewById(R.id.share_btn);
             delete = itemView.findViewById(R.id.delete);
             edit = itemView.findViewById(R.id.edit);
+
+            stemp = itemView.findViewById(R.id.stemp);
 
             productName = itemView.findViewById(R.id.productName);
             createAt = itemView.findViewById(R.id.createAt);

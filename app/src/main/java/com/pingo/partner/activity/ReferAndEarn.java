@@ -24,6 +24,7 @@ import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
+import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -43,6 +44,18 @@ public class ReferAndEarn extends BaseActivity {
     String preText = "";
     String referal = "";
     String no_referal = "";
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

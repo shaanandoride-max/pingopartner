@@ -29,6 +29,7 @@ import com.pingo.partner.model.JobsModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -46,6 +47,18 @@ public class DriverJobActivity extends AppCompatActivity {
     private Button btCreateJob;
     private String apiUrl = BaseUrl.DRIVER_JOBS;
     private String GoogleAPIKEY;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

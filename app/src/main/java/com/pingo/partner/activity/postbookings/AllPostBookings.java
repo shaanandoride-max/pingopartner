@@ -31,6 +31,7 @@ import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -65,13 +66,15 @@ public class AllPostBookings extends BaseActivity {
         super.onResume();
         // Start the runnable task
         handler.post(runnable);
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         // Stop the runnable task
-        handler.removeCallbacks(runnable);
+        handler.removeCallbacks(runnable);UserStatusChecker.getInstance(this).stopChecking();
+
     }
 
     @Override

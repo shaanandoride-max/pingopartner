@@ -24,8 +24,11 @@ import com.pingo.partner.R;
 import com.pingo.partner.ads.AdsHelper;
 import com.pingo.partner.ads.OpenAds;
 import com.pingo.partner.databinding.ActivityLeadsBookingDetailBinding;
+import com.pingo.partner.helper.Constant;
+import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
 import com.pingo.partner.util.InternetConnection;
+import com.pingo.partner.util.UserStatusChecker;
 
 public class LeadsBookingDetail extends AppCompatActivity {
 
@@ -37,6 +40,18 @@ public class LeadsBookingDetail extends AppCompatActivity {
     String chatContact;
     private ProgressDialog progressDialog;
     BookingModel bookingModel;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @SuppressLint({"SetTextI18n", "ResourceType"})
     @Override

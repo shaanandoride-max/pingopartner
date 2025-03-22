@@ -14,8 +14,10 @@ import androidx.core.view.WindowInsetsCompat;
 import com.bumptech.glide.Glide;
 import com.pingo.partner.R;
 import com.pingo.partner.databinding.ActivityProfileDetailsBinding;
+import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.util.BaseUrl;
+import com.pingo.partner.util.UserStatusChecker;
 
 import java.util.Objects;
 
@@ -23,6 +25,18 @@ public class ProfileDetails extends AppCompatActivity {
 
     ActivityProfileDetailsBinding binding;
     Session session;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -53,6 +53,7 @@ import com.pingo.partner.model.InvoiceHistoryModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -108,6 +109,18 @@ public class InvoiceActivity extends AppCompatActivity {
 
 
     private final List<CabTypeModel> cab_type_list = new ArrayList<>();
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @SuppressLint("WrongThread")
     @Override

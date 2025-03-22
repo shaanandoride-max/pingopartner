@@ -48,6 +48,7 @@ import com.pingo.partner.service.AddMoneyToWallet;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 import com.pingo.partner.util.VolleyMultipartRequest;
 import com.razorpay.Checkout;
 import com.razorpay.PaymentResultListener;
@@ -94,6 +95,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         super.onResume();
         // Start the runnable task
         handler.post(runnable);
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
     }
 
     @Override
@@ -101,6 +103,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         super.onPause();
         // Stop the runnable task
         handler.removeCallbacks(runnable);
+        UserStatusChecker.getInstance(this).stopChecking();
     }
 
     @Override

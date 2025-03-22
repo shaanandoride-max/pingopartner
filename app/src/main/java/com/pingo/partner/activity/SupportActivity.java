@@ -23,9 +23,12 @@ import com.android.volley.Request;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyLog;
 import com.pingo.partner.R;
+import com.pingo.partner.helper.Constant;
+import com.pingo.partner.helper.Session;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -37,6 +40,18 @@ public class SupportActivity extends AppCompatActivity  {
     private Toolbar toolbar;
     private LinearLayout whatsapp_us;
     private LinearLayout callus, cardEmail;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
     TextView fetchemail;
     @SuppressLint("MissingInflatedId")
     @Override

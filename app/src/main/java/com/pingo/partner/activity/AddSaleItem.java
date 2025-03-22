@@ -41,6 +41,7 @@ import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.CompressFileData;
 import com.pingo.partner.model.SaleItemModel;
 import com.pingo.partner.util.BaseUrl;
+import com.pingo.partner.util.UserStatusChecker;
 import com.squareup.picasso.Picasso;
 
 import org.json.JSONException;
@@ -90,6 +91,18 @@ public class AddSaleItem extends AppCompatActivity implements ForSaleImageAdapte
     ArrayList<File> imageFileList;
 
     ForSaleImageAdapter forSaleImageAdapter;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

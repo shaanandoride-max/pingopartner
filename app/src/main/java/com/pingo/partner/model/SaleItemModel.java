@@ -5,7 +5,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 
 public class SaleItemModel implements Serializable {
-    String id, vendor_id, product_name, description, img1, img2,img3, img4, created_at, contact, price;
+    String id, vendor_id, product_name, description, img1, img2,img3, img4, created_at, contact, price, status, stamp;
 
     private ArrayList<String> imageFilesUrl; // New field
 
@@ -25,6 +25,22 @@ public class SaleItemModel implements Serializable {
 
     public void setImageFilesUrl(ArrayList<String> imageFilesUrl) {
         this.imageFilesUrl = imageFilesUrl;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getStamp() {
+        return stamp;
+    }
+
+    public void setStamp(String stamp) {
+        this.stamp = stamp;
     }
 
     public String getContact() {

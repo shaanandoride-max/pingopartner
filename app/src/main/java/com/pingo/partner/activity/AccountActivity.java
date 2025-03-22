@@ -38,6 +38,7 @@ import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.util.UserStatusChecker;
 import com.razorpay.Checkout;
 import com.razorpay.PaymentResultListener;
 
@@ -84,6 +85,18 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
 //        Constant.showToast(activity, "Error in payment: " + s, 1);
         Constant.showToast(AccountActivity.this, "Payment has been cancelled or failed ", 1);
         BaseUrl.transactionFailed(TAG, AccountActivity.this, addedAmount, "Wallet","Transaction failed or Cancelled");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        UserStatusChecker.getInstance(this).stopChecking();
     }
 
     @Override

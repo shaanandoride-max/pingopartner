@@ -47,7 +47,7 @@
                     android:fontFamily="@font/roboto_slab_bold"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="All Jobs"
+                    android:text="All Item"
                     android:textAllCaps="true"
                     android:textColor="@color/radiobuttoncolor2"
                     android:textSize="14sp" />
@@ -63,7 +63,7 @@
                     android:fontFamily="@font/roboto_slab_bold"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="My Job"
+                    android:text="My Item"
                     android:textAllCaps="true"
                     android:textColor="@color/radiobuttoncolor2"
                     android:textSize="14sp" />
