@@ -90,8 +90,12 @@ public class ForSaleItemAdapter extends RecyclerView.Adapter<ForSaleItemAdapter.
         if (saleItem.getStatus().equalsIgnoreCase("1")){
             holder.editLayout.setVisibility(View.GONE);
             holder.contactLayout.setVisibility(View.GONE);
+            holder.stemp.setVisibility(View.VISIBLE);
             Picasso.get().load(BaseUrl.BASE_URL + saleItem.getStamp()).into(holder.stemp);
             Log.d(TAG,"Url:- "+BaseUrl.BASE_URL + saleItem.getStamp());
+        }
+        else {
+            holder.stemp.setVisibility(View.GONE);
         }
 
         List<String> imageUrls = saleItem.getImageFilesUrl();
