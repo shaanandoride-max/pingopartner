@@ -134,6 +134,7 @@ public class BaseUrl {
     public static final String OTHER_API = BASE_URL + "other_api.php";
     public static final String DONATION = BASE_URL + "donation.php";
     public static final String FOR_SALE = BASE_URL + "for_sale.php";
+    public static final String CALL_LIST = BASE_URL + "call_list.php";
     public static final String LOGIN_TYPE = BASE_URL + "login_type.php";
     public static final String GET_SLIDER = BASE_URL + "get_slider.php";
 

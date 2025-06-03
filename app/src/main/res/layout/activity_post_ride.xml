@@ -8,7 +8,7 @@
     android:weightSum="2"
     tools:context=".activity.postbookings.PostNewRide">
 
-    <include layout="@layout/toolbar" />
+    <include layout="@layout/toolbar"/>
 
     <RelativeLayout
         android:layout_width="match_parent"

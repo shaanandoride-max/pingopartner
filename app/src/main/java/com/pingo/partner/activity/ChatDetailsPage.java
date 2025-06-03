@@ -889,7 +889,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                 if (responseObject.getJSONObject("orders").has("error")){
                     Log.d(TAG, "attemptWallet response error");
                     Constant.showToast(ChatDetailsPage.this, "Server not responding, please try after some time", 1);
-                    BaseUrl.transactionFailed(TAG, ChatDetailsPage.this, chatItem.getAssign_price(), "Donation",  "razorpay key not working");
+                    BaseUrl.transactionFailed(TAG, ChatDetailsPage.this, chatItem.getAssign_price(), "Cab Payment",  "razorpay key not working");
                     return;
                 }
 

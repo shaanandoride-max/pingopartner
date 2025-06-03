@@ -42,6 +42,9 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".activity.CallListPage"
+            android:exported="false" />
+        <activity
             android:name=".activity.UserDocumentPage"
             android:exported="false" />
         <activity

@@ -43,6 +43,7 @@ import com.bumptech.glide.request.target.Target;
 import com.google.gson.Gson;
 import com.pingo.partner.App;
 import com.pingo.partner.R;
+import com.pingo.partner.activity.CallListPage;
 import com.pingo.partner.activity.CityActivity;
 import com.pingo.partner.activity.DonationPage;
 import com.pingo.partner.activity.DriverJobActivity;
@@ -188,6 +189,7 @@ public class HomeFragment extends Fragment {
             Intent forSaleList = new Intent(getActivity(), ForSalePage.class);
             startActivity(forSaleList);
         });
+
         LinearLayout lvl_itemclick6 = view.findViewById(R.id.lvl_itemclick6);
         lvl_itemclick6.setOnClickListener(view1 -> {
             Intent cabsList = new Intent(getActivity(), MyDriversAndCabs.class);
@@ -200,6 +202,8 @@ public class HomeFragment extends Fragment {
 //            requireActivity().finish();
             startActivity(invoiceClass);
         });
+
+
 
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);

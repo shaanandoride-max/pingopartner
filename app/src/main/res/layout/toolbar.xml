@@ -22,6 +22,20 @@
             android:padding="1dp"
             android:visibility="visible">
 
+            <ImageView
+                android:id="@+id/callList"
+                android:layout_width="50dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:gravity="center"
+                android:padding="10dp"
+                android:src="@drawable/car_list"
+                android:textAllCaps="true"
+                android:textColor="@color/white"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:tint="@color/white" />
+
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_press"
                 android:layout_width="60dp"

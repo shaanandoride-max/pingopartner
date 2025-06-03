@@ -156,6 +156,8 @@ public class MainActivity extends AppCompatActivity {
     ArrayList<String> blockVendorsForRating;
     String TAG = "MainActivityData";
 
+    ImageView callList;
+
     boolean appOpen;
 
     private final Runnable timerRunnable = new Runnable() {
@@ -294,6 +296,14 @@ public class MainActivity extends AppCompatActivity {
         expandableListView = findViewById(R.id.expandableListView);
         footer_version = findViewById(R.id.footer_version);
         tvLocation = findViewById(R.id.textViewLocation);
+        callList = findViewById(R.id.callList);
+
+        callList.setOnClickListener(view1 -> {
+            Intent forSaleList = new Intent(MainActivity.this, CallListPage.class);
+            startActivity(forSaleList);
+        });
+
+        setCallListButton();
 
         speed_dial_main_activity = findViewById(R.id.speed_dial_main_activity);
 
@@ -524,6 +534,47 @@ public class MainActivity extends AppCompatActivity {
         } catch (Exception e) {
 //            throw new RuntimeException(e);
         }
+    }
+
+    public void setCallListButton(){
+        callList.setVisibility(View.GONE);
+        String tag_json_obj = "json_CallList_req";
+        Map<String, String> params = new HashMap<String, String>();
+
+        params.put("vendor_call_permission", "vendor_call_permission");
+
+        Log.d(TAG, "setCallListButton: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.CALL_LIST, params, response -> {
+            Log.d(TAG,"setCallListButton response:- " + response.toString());
+            try {
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    JSONArray jsonArray = response.getJSONArray("data");
+                    for (int loop = 0; loop < jsonArray.length(); loop++){
+                        if (jsonArray.getJSONObject(loop).getString("vendor_id").
+                                equalsIgnoreCase(Constant.getString(MainActivity.this, Session.VENDOR_ID))){
+                            callList.setVisibility(View.VISIBLE);
+                            return;
+                        }
+                    }
+                }
+
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            Log.d(TAG, " changeStatus Volley Error: " + error.getMessage());
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
 
