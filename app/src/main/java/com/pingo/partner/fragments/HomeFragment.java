@@ -16,11 +16,15 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.RatingBar;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -58,6 +62,7 @@ import com.pingo.partner.activity.postbookings.AllPostBookings;
 import com.pingo.partner.activity.postbookings.PostNewRide;
 import com.pingo.partner.adapters.BookingAdapter;
 import com.pingo.partner.adapters.SliderAdapter;
+import com.pingo.partner.classes.DepthPageTransformer;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
@@ -108,6 +113,11 @@ public class HomeFragment extends Fragment {
 
     String TAG = "HomeFragmentData";
 
+    RadioGroup radio;
+
+    RadioButton allBooking, leadsBooking;
+    int selectedTab = 0;
+
     ImageView postBookingButtonImage, freeVehicleButtonImage, memberShipButtonImage, temp,
             driverJobButtonImage, cabDriverButtonImage, InvoiceButtonImage, forSaleButtonImage;
 
@@ -149,6 +159,8 @@ public class HomeFragment extends Fragment {
         cabDriverButtonImage = view.findViewById(R.id.cabDriverButtonImage);
         InvoiceButtonImage = view.findViewById(R.id.InvoiceButtonImage);
         forSaleButtonImage = view.findViewById(R.id.forSaleButtonImage);
+        allBooking = view.findViewById(R.id.allBooking);
+        leadsBooking = view.findViewById(R.id.leadsBooking);
 
 
         fragment = this;
@@ -157,6 +169,82 @@ public class HomeFragment extends Fragment {
         pendingText = view.findViewById(R.id.pending_text);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
         listLayout = view.findViewById(R.id.listLayout);
+        radio = view.findViewById(R.id.radio);
+
+        radio.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @SuppressLint("UseCompatLoadingForDrawables")
+            @Override
+            public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
+//                BaseUrl.hideKeyboard(requireContext(), view);
+                if (checkedId == R.id.allBooking) {
+                    allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
+                    leadsBooking.setBackground(null);
+                    selectedTab = 0;
+                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+                } else {
+                    leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
+                    allBooking.setBackground(null);
+                    selectedTab = 1;
+                    getLeadsBookingList(notificationBookingId);
+                }
+            }
+        });
+
+        View topLayout = view.findViewById(R.id.topLayout);
+        TextView viewMore = view.findViewById(R.id.viewMore);
+
+        viewMore.setOnClickListener(view1 -> {
+            if (topLayout.getVisibility() == View.VISIBLE){
+                topLayout.setVisibility(View.GONE);
+                viewMore.setText("View More");
+            }else {
+                topLayout.setVisibility(View.VISIBLE);
+                viewMore.setText("View Less");
+            }
+        });
+
+
+
+
+        /*recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            boolean isVisible = true;
+
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 10 && isVisible) {
+                    hideTopContainer();
+                    isVisible = false;
+                } else if (dy < -10 && !isVisible && !recyclerView.canScrollVertically(-1)) {
+                    showTopContainer();
+                    isVisible = true;
+                }
+            }
+
+
+
+            private void hideTopContainer() {
+                topLayout.animate()
+                        .translationY(-topLayout.getHeight())
+                        .alpha(0f)
+                        .setDuration(300)
+                        .withEndAction(() -> topLayout.setVisibility(View.GONE))
+                        .start();
+            }
+
+            private void showTopContainer() {
+                topLayout.setVisibility(View.VISIBLE);
+                topLayout.setTranslationY(-topLayout.getHeight());
+                topLayout.setAlpha(0f);
+                topLayout.animate()
+                        .translationY(0)
+                        .alpha(1f)
+                        .setDuration(300)
+                        .start();
+            }
+
+        });*/
+
+
 
 
 
@@ -210,56 +298,83 @@ public class HomeFragment extends Fragment {
         recyclerView.setAdapter(bookingAdapter);
         refreshLayout.setRefreshing(true);
         refreshLayout.setOnRefreshListener(() -> {
+            Log.d(TAG, "selectedTab: "+selectedTab);
             setHomeIcons();
             HomeFragment.this.GetSlider(view);
+            if (selectedTab == 0) {
+                getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+            }else {
+                getLeadsBookingList(notificationBookingId);
+            }
         });
         setHomeIcons();
         GetSlider(view);
+        getBookingList(Constant.getString(activity, Session.VENDOR_ID));
         return view;
     }
 
     private void GetSlider(View view) {
         String url = BaseUrl.BASE_URL + "get_slider.php";
-        Log.e("GetSlider", "GetSlider START");
-        StringRequest jsonObjReq = new StringRequest(Request.Method.POST,
-                url,
+        StringRequest jsonObjReq = new StringRequest(Request.Method.POST, url,
                 response -> {
                     try {
                         sliderArrayList = new ArrayList<>();
-                        Log.e("GetSlider", "onResponse: " + response);
                         JSONObject json = new JSONObject(response);
                         JSONObject msg = json.getJSONObject("msg");
                         String etat = msg.getString("etat");
                         if (etat.equals("1")) {
-                            for (int i = 0; i < (msg.length() - 1); i++) {
+                            for (int i = 0; i < msg.length() - 1; i++) {
                                 JSONObject jsonObject = msg.getJSONObject(String.valueOf(i));
-                                sliderArrayList.add(new Slider(jsonObject.getString("id"), jsonObject.getString("type"), jsonObject.getString("type_id"), jsonObject.getString("type"), jsonObject.getString("img"),
-                                        jsonObject.getString("contact"),jsonObject.getString("banner_url")));
+                                sliderArrayList.add(new Slider(
+                                        jsonObject.getString("id"),
+                                        jsonObject.getString("type"),
+                                        jsonObject.getString("type_id"),
+                                        jsonObject.getString("type"),
+                                        jsonObject.getString("img"),
+                                        jsonObject.getString("contact"),
+                                        jsonObject.getString("banner_url")
+                                ));
                             }
+
                             mMarkersLayout = view.findViewById(R.id.layout_markers);
                             mPager = view.findViewById(R.id.pager);
-                            mPager.setAdapter(new SliderAdapter(sliderArrayList, getActivity(), R.layout.lyt_slider, "home"));
-                            size = msg.length();
-
+                            SliderAdapter sliderAdapter = new SliderAdapter(sliderArrayList, getActivity(), R.layout.lyt_slider, "home");
+                            mPager.setAdapter(sliderAdapter);
                             App.addMarkers(0, sliderArrayList, mMarkersLayout, getActivity());
+
+                            mPager.setPageTransformer(true, new DepthPageTransformer()); // smooth slide effect
+
+                            // Auto-scroll setup
                             handler = new Handler();
+                            currentPage = 0;
+                            size = sliderArrayList.size();
                             Update = () -> {
-                                if (currentPage == size) {
-                                    currentPage = 0;
-                                }
-                                try {
-                                    mPager.setCurrentItem(currentPage++, true);
-                                } catch (Exception e) {
-                                    e.printStackTrace();
-                                }
+                                if (currentPage == size) currentPage = 0;
+                                mPager.setCurrentItem(currentPage++, true);
                             };
+
                             swipeTimer = new Timer();
                             swipeTimer.schedule(new TimerTask() {
                                 @Override
                                 public void run() {
                                     handler.post(Update);
                                 }
-                            }, 6000, 6000);
+                            }, 3000, 3000); // change every 5 seconds
+
+                            mPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+                                @Override
+                                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {}
+
+                                @Override
+                                public void onPageSelected(int position) {
+                                    currentPage = position;
+                                    handler.removeCallbacks(Update);
+                                    handler.postDelayed(Update, 3000); // reset timer after manual swipe
+                                }
+
+                                @Override
+                                public void onPageScrollStateChanged(int state) {}
+                            });
                         }
                     } catch (JSONException e) {
                         e.printStackTrace();
@@ -272,21 +387,20 @@ public class HomeFragment extends Fragment {
                 return new HashMap<>();
             }
         };
-        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq);
+
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 10000,
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-
-        Log.e("GetSlider", "GetSlider END");
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq);
     }
+
 
     private void getBookingList(String string) {
         bookingModels.clear();
         listCount = 0;
         BaseUrl.showProgressDialog(progressDialog);
         getOtherAppsUrlLiat();
-        getLeadsBookingList(notificationBookingId);
         String tag_json_obj = "json_login_req";
        /* pendingText.setVisibility(View.GONE);
         recyclerView.setVisibility(View.GONE);*/
@@ -454,7 +568,7 @@ public class HomeFragment extends Fragment {
                             serviceIntent.putExtra("txn_type", "debit");
                             serviceIntent.putExtra("txn_amount", adminCommision);
                             activity.startService(serviceIntent);
-                            ((MainActivity) activity).updatenavigationHeader();
+//                            ((MainActivity) activity).updatenavigationHeader();
                         } else {
                             Constant.showToast(activity, "Reject Successfully...", 1);
                         }
@@ -594,14 +708,18 @@ public class HomeFragment extends Fragment {
     }
 
     private void getLeadsBookingList(String id) {
+        BaseUrl.showProgressDialog(progressDialog);
+        bookingModels.clear();
+        listCount = 0;
+        bookingAdapter.notifyDataSetChanged();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_lead", "fetch");
-        Log.e("TAG", "getBookingList: " + params);
+        Log.e(TAG, "getLeadsBookingList: " + params);
 
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.Leads, params, response -> {
-            Log.d("LeadsNewBookingId", response.toString());
+            Log.d(TAG,"getLeadsBookingList: "+ response.toString());
 
             try {
                 // Check if the status is true
@@ -626,8 +744,8 @@ public class HomeFragment extends Fragment {
 
 
                         if (!id.isEmpty() && id.equalsIgnoreCase(leadJson.getString("id"))){
-                            Log.d("LeadsNewBookingId","id:- "+ leadJson.getString("id") + " notificationBookingId:- "+id);
-                            Log.d("LeadsNewBookingId", "Received data: " + " id:- "+model.getId()+ " pickup_address:- "+
+                            Log.d(TAG,"LeadsNewBookingId: "+"id:- "+ leadJson.getString("id") + " notificationBookingId:- "+id);
+                            Log.d(TAG,"LeadsNewBookingId: "+ "Received data: " + " id:- "+model.getId()+ " pickup_address:- "+
                                     model.getBooking_from()+" drop_address:- "+model.getBooking_to()+" message:- "+model.getMessage());
                             Intent serviceIntent = new Intent(getContext(), LeadsBookingDetail.class);
                             serviceIntent.putExtra("bookingData", model);
@@ -647,15 +765,15 @@ public class HomeFragment extends Fragment {
                     // For example, you can notify an adapter or update the UI
 
                 } else {
-                    Log.e("TAG", "Status is false: " + response.getString("msg"));
+                    Log.e(TAG, "Status is false: " + response.getString("msg"));
                 }
             } catch (JSONException e) {
                 e.printStackTrace();
-                Log.e("TAG", "JSON Parsing error: " + e.getMessage());
+                Log.e(TAG, "JSON Parsing error: " + e.getMessage());
             }
         }, error -> {
             error.printStackTrace();
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            Log.d(TAG, "Volley Error: " + error.getMessage());
            /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
             }*/
@@ -671,6 +789,9 @@ public class HomeFragment extends Fragment {
     }
 
     public void setListAdapter(){
+        if (refreshLayout != null) {
+            refreshLayout.setRefreshing(false);
+        }
         listCount = bookingModels.size();
         bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false, true);
         recyclerView.setAdapter(bookingAdapter);
@@ -695,7 +816,6 @@ public class HomeFragment extends Fragment {
                 BaseUrl.HOME_ICONS, params, new Response.Listener<JSONObject>() {
             @Override
             public void onResponse(JSONObject response) {
-                getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 Log.d("TAG", "setHomeIcons :- " +response.toString());
                 try {
                     boolean status = response.getBoolean("status");

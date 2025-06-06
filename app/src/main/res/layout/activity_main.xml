@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <com.google.android.material.navigation.NavigationView
+    <!--<com.google.android.material.navigation.NavigationView
         android:id="@+id/nav_view"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
@@ -20,7 +20,7 @@
         android:fitsSystemWindows="false"
         >
 
-        <!-- Adding a LinearLayout to organize views -->
+        &lt;!&ndash; Adding a LinearLayout to organize views &ndash;&gt;
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -31,7 +31,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
-            <!-- ExpandableListView positioned below the header layout -->
+            &lt;!&ndash; ExpandableListView positioned below the header layout &ndash;&gt;
             <ExpandableListView
                 android:id="@+id/expandableListView"
                 android:layout_width="match_parent"
@@ -41,7 +41,7 @@
                 android:dividerHeight="0dp"
                 android:groupIndicator="@null" />
 
-            <!-- Footer version text positioned at the bottom -->
+            &lt;!&ndash; Footer version text positioned at the bottom &ndash;&gt;
             <TextView
                 android:id="@+id/footer_version"
                 android:layout_width="match_parent"
@@ -52,6 +52,6 @@
 
         </LinearLayout>
 
-    </com.google.android.material.navigation.NavigationView>
+    </com.google.android.material.navigation.NavigationView>-->
 
 </androidx.drawerlayout.widget.DrawerLayout>

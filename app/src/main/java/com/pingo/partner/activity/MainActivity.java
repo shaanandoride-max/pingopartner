@@ -134,11 +134,8 @@ public class MainActivity extends AppCompatActivity {
     public Fragment active;
     public Fragment homeFragment, accecptFragment, rejectFragment, completeFragment, newFragment, chatFragment;
     public boolean homeClicked = false, accecptClicked = false, newClicked = false, rejectClicked = false, completeClicked = false, chatClicked = false;
-    ExpandableListAdapter expandableListAdapter;
-    ExpandableListView expandableListView;
-    TextView footer_version;
-    List<MenuModel> headerList = new ArrayList<>();
-    HashMap<MenuModel, List<MenuModel>> childList = new HashMap<>();
+
+
     Session session;
     BottomNavigationView bottomNavigationView;
     private final Handler timerHandler = new Handler();
@@ -152,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
     private LocationCallback locationCallback;
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1;
     String notificationNewBookingId = "";
-    boolean soundStatus = true, isDonationAvailable = false;
+    boolean soundStatus = true;
     ArrayList<String> blockVendorsForRating;
     String TAG = "MainActivityData";
 
@@ -224,6 +221,9 @@ public class MainActivity extends AppCompatActivity {
                     return true;
 
                 case R.id.accept_menu:
+                   /* Intent intent = new Intent(MainActivity.this, AllBookingActivity.class);
+                    startActivity(intent);
+                    finish();*/
                     loadFragment(getString(R.string.accept));
                     if (!accecptClicked) {
                         fm.beginTransaction().add(R.id.content_frame, accecptFragment).show(accecptFragment).hide(active).commit();
@@ -237,13 +237,16 @@ public class MainActivity extends AppCompatActivity {
                     return true;
 
                 case R.id.nav_profile:
-                    if (drawer.isDrawerOpen(GravityCompat.START)) {
+                    Intent intent = new Intent(MainActivity.this, AllBookingActivity.class);
+                    startActivity(intent);
+                    finish();
+                    /*if (drawer.isDrawerOpen(GravityCompat.START)) {
                         drawer.closeDrawer(GravityCompat.START);
                     } else {
                         drawer.openDrawer(GravityCompat.START);
                     }
-                    bottomNavigationView.getMenu().findItem(R.id.nav_profile).setChecked(false);
-                    return false;
+                    bottomNavigationView.getMenu().findItem(R.id.nav_profile).setChecked(false);*/
+                    return true;
 
             }
             return false;
@@ -293,8 +296,7 @@ public class MainActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
-        expandableListView = findViewById(R.id.expandableListView);
-        footer_version = findViewById(R.id.footer_version);
+
         tvLocation = findViewById(R.id.textViewLocation);
         callList = findViewById(R.id.callList);
 
@@ -307,10 +309,6 @@ public class MainActivity extends AppCompatActivity {
 
         speed_dial_main_activity = findViewById(R.id.speed_dial_main_activity);
 
-        getDonationData();
-
-        footer_version.setText("Version " + BuildConfig.VERSION_NAME);
-        drawer = findViewById(R.id.drawer_layout);
 
         // to set navigation button or hamburger icon
         /*ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(this, drawer, toolbar, R.string.navigation_drawer_open, R.string.navigation_drawer_close);
@@ -319,8 +317,8 @@ public class MainActivity extends AppCompatActivity {
 
         drawer = findViewById(R.id.drawer_layout);
         //In your Activity.java
-        NavigationView mNav = findViewById(R.id.nav_view);
-        mNav.setItemIconTintList(null);
+//        NavigationView mNav = findViewById(R.id.nav_view);
+//        mNav.setItemIconTintList(null);
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
 //        bottomNavigationView.setOnNavigationItemSelectedListener(navListner);
 
@@ -337,81 +335,26 @@ public class MainActivity extends AppCompatActivity {
             onPause();
         });
 
+        // manage city option in action bar
+        ImageView profilePage = findViewById(R.id.myProfilePage);
+        profilePage.setVisibility(View.VISIBLE);
+        profilePage.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, MyProfilePage.class);
+            startActivity(intent);
+            finish();
+        });
+
         // notification sound
-        LinearLayout soundButton = findViewById(R.id.soundLayout);
+        /*LinearLayout soundButton = findViewById(R.id.soundLayout);
         TextView button_on = findViewById(R.id.button_on);
         TextView button_off = findViewById(R.id.button_off);
         FrameLayout button_off_layout = findViewById(R.id.button_off_layout);
         FrameLayout button_on_Layout = findViewById(R.id.button_on_Layout);
         ImageView onIcon = findViewById(R.id.onIcon);
-        ImageView offIcon = findViewById(R.id.offIcon);
-        soundButton.setVisibility(View.VISIBLE);
+        ImageView offIcon = findViewById(R.id.offIcon);*/
 
-        try {
-            soundStatus = Constant.getBoolean(MainActivity.this, Session.NOTIFICATION_SOUND);
-        } catch (Exception e) {
-            Constant.setBoolean(MainActivity.this, Session.NOTIFICATION_SOUND, soundStatus);
-            soundStatus = Constant.getBoolean(MainActivity.this, Session.NOTIFICATION_SOUND);
-        }
+//        soundButton.setVisibility(View.VISIBLE);
 
-
-        if (soundStatus) {
-            button_off_layout.setBackgroundResource(R.drawable.btn_null2);
-            button_off.setText("");
-            offIcon.setVisibility(View.VISIBLE);
-
-            button_on_Layout.setBackgroundResource(R.drawable.btn_on);
-            button_on.setText("ON");
-            onIcon.setVisibility(View.GONE);
-           /* button_on.setBackgroundColor(ContextCompat.getColor(MainActivity.this, R.color.green));
-            button_off.setBackgroundColor(ContextCompat.getColor(MainActivity.this, R.color.quantum_grey400));*/
-        } else {
-            button_on_Layout.setBackgroundResource(R.drawable.btn_null1);
-            button_on.setText("");
-            onIcon.setVisibility(View.VISIBLE);
-
-            button_off_layout.setBackgroundResource(R.drawable.btn_off);
-            button_off.setText("OFF");
-            offIcon.setVisibility(View.GONE);
-           /* button_on.setBackgroundColor(ContextCompat.getColor(MainActivity.this, R.color.quantum_grey400));
-            button_off.setBackgroundColor(ContextCompat.getColor(MainActivity.this, R.color.red));*/
-        }
-
-        soundButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (soundStatus) {
-//                    Toast.makeText(MainActivity.this, "Notifications Sound Disable", Toast.LENGTH_LONG).show();
-
-                    button_on_Layout.setBackgroundResource(R.drawable.btn_null1);
-                    button_on.setText("");
-                    onIcon.setVisibility(View.VISIBLE);
-
-                    button_off_layout.setBackgroundResource(R.drawable.btn_off);
-                    button_off.setText("OFF");
-                    offIcon.setVisibility(View.GONE);
-
-                    /*button_on.setBackgroundColor(ContextCompat.getColor(MainActivity.this, R.color.quantum_grey400));
-                    button_off.setBackgroundColor(ContextCompat.getColor(MainActivity.this, R.color.red));*/
-                    soundStatus = false;
-                } else {
-//                    Toast.makeText(MainActivity.this, "Notifications Sound Enabled", Toast.LENGTH_LONG).show();
-                    button_off_layout.setBackgroundResource(R.drawable.btn_null2);
-                    button_off.setText("");
-                    offIcon.setVisibility(View.VISIBLE);
-
-                    button_on_Layout.setBackgroundResource(R.drawable.btn_on);
-                    button_on.setText("ON");
-                    onIcon.setVisibility(View.GONE);
-
-                    /*button_on.setBackgroundColor(ContextCompat.getColor(MainActivity.this, R.color.green));
-                    button_off.setBackgroundColor(ContextCompat.getColor(MainActivity.this, R.color.quantum_grey400));*/
-                    soundStatus = true;
-                }
-                Constant.setBoolean(MainActivity.this, Session.NOTIFICATION_SOUND, soundStatus);
-
-            }
-        });
 
         /*// Handle the intent when the activity is first created
         if (getIntent() != null && getIntent().hasExtra("open_notification")) {
@@ -471,8 +414,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });*/
 
-        checkIntent();
-
         accecptFragment = new AcceptedFragment();
         rejectFragment = new RejectFragment();
         completeFragment = new CompleteFragment();
@@ -495,6 +436,8 @@ public class MainActivity extends AppCompatActivity {
 
         checkReview();
         getServicesLinks();
+
+        checkIntent();
     }
 
     public void checkIntent() {
@@ -530,13 +473,88 @@ public class MainActivity extends AppCompatActivity {
                 } else if (Objects.requireNonNull(intent.getStringExtra("open_notification")).equalsIgnoreCase("Notification")) {
                     openNotification();
                 }
+            } else if (intent != null && intent.getStringExtra("fragmentName") != null) {
+                String fragmentName = intent.getStringExtra("fragmentName");
+                Log.d(TAG, "fragmentName: "+fragmentName);
+                if (fragmentName != null) {
+                    if (fragmentName.equalsIgnoreCase("new")) {
+                        loadFragment("New Bookings");
+                        if (!newClicked) {
+                            fm.beginTransaction().add(R.id.content_frame, newFragment).show(newFragment).hide(active).commit();
+                            newClicked = true;
+                            bottomNavigationView.removeBadge(R.id.new_menu);
+                            session.setInt(Session.LAST_BOOKING_SEEN, Last_Unseen);
+                        } else {
+                            if (active != newFragment) {
+                                fm.beginTransaction().show(newFragment).hide(active).commit();
+                                bottomNavigationView.removeBadge(R.id.new_menu);
+                                session.setInt(Session.LAST_BOOKING_SEEN, Last_Unseen);
+                            }
+                        }
+                        active = newFragment;
+                    } else if (fragmentName.equalsIgnoreCase("chat")) {
+                        speed_dial_main_activity.setVisibility(View.GONE);
+//                    menuItem.setChecked(true);
+                        loadFragment("Chat");
+                        if (!chatClicked) {
+                            fm.beginTransaction().add(R.id.content_frame, chatFragment).show(chatFragment).hide(active).commit();
+                            chatClicked = true;
+                        } else {
+                            if (active != chatFragment) {
+                                fm.beginTransaction().show(chatFragment).hide(active).commit();
+                            }
+                        }
+                        active = chatFragment;
+                    } else if (fragmentName.equalsIgnoreCase("accept")) {
+                        loadFragment("Accept Bookings");
+                        if (!accecptClicked) {
+                            fm.beginTransaction().add(R.id.content_frame, accecptFragment).show(accecptFragment).hide(active).commit();
+                            accecptClicked = true;
+                        } else {
+                            if (active != accecptFragment) {
+                                fm.beginTransaction().show(accecptFragment).hide(active).commit();
+                            }
+                        }
+                        active = accecptFragment;
+                    } else if (fragmentName.equalsIgnoreCase("complete")) {
+                        loadFragment("Complete Bookings");
+                        if (!completeClicked) {
+                            fm.beginTransaction().add(R.id.content_frame, completeFragment).show(completeFragment).hide(active).commit();
+                            completeClicked = true;
+                        } else {
+                            if (active != completeFragment) {
+                                fm.beginTransaction().show(completeFragment).hide(active).commit();
+                            }
+                        }
+                        active = completeFragment;
+                    } else if (fragmentName.equalsIgnoreCase("reject")) {
+                        loadFragment("Reject Bookings");
+                        if (!rejectClicked) {
+                            fm.beginTransaction().add(R.id.content_frame, rejectFragment).show(rejectFragment).hide(active).commit();
+                            rejectClicked = true;
+                        } else {
+                            if (active != rejectFragment) {
+                                fm.beginTransaction().show(rejectFragment).hide(active).commit();
+                            }
+                        }
+                        active = rejectFragment;
+                    }else {
+                        fm.beginTransaction().hide(active).show(homeFragment).commit();
+                        active = homeFragment;
+                        loadFragment(getResources().getString(R.string.pending1));
+                    }
+                }else {
+                    fm.beginTransaction().hide(active).show(homeFragment).commit();
+                    active = homeFragment;
+                    loadFragment(getResources().getString(R.string.pending1));
+                }
             }
         } catch (Exception e) {
 //            throw new RuntimeException(e);
         }
     }
 
-    public void setCallListButton(){
+    public void setCallListButton() {
         callList.setVisibility(View.GONE);
         String tag_json_obj = "json_CallList_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -547,14 +565,14 @@ public class MainActivity extends AppCompatActivity {
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.CALL_LIST, params, response -> {
-            Log.d(TAG,"setCallListButton response:- " + response.toString());
+            Log.d(TAG, "setCallListButton response:- " + response.toString());
             try {
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("data");
-                    for (int loop = 0; loop < jsonArray.length(); loop++){
+                    for (int loop = 0; loop < jsonArray.length(); loop++) {
                         if (jsonArray.getJSONObject(loop).getString("vendor_id").
-                                equalsIgnoreCase(Constant.getString(MainActivity.this, Session.VENDOR_ID))){
+                                equalsIgnoreCase(Constant.getString(MainActivity.this, Session.VENDOR_ID))) {
                             callList.setVisibility(View.VISIBLE);
                             return;
                         }
@@ -659,7 +677,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        updatenavigationHeader();
+//        updatenavigationHeader();
         timerHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -691,14 +709,15 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        updatenavigationHeader();
+//        updatenavigationHeader();
     }
 
     @Override
     public void onBackPressed() {
-        if (drawer.isDrawerOpen(GravityCompat.START)) {
+        /*if (drawer.isDrawerOpen(GravityCompat.START)) {
             drawer.closeDrawer(GravityCompat.START);
-        } else if (reviewInfo != null) {
+        } else*/
+        if (reviewInfo != null) {
             Task<Void> flow = manager.launchReviewFlow(MainActivity.this, reviewInfo);
             flow.addOnCompleteListener(task1 -> super.onBackPressed());
         } else {
@@ -828,372 +847,6 @@ public class MainActivity extends AppCompatActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    @SuppressLint("UseCompatLoadingForDrawables")
-    private void prepareMenuData(boolean isDonationAvailable) {
-
-        /* Home */
-        MenuModel menuModel = new MenuModel(activity.getResources().getString(menu_home), activity.getResources().getDrawable(R.drawable.home), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(menuModel);
-        if (!menuModel.hasChildren) childList.put(menuModel, null);
-        /* Profile */
-        MenuModel ProfileModel = new MenuModel(activity.getResources().getString(R.string.profile), activity.getResources().getDrawable(R.drawable.profile_), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(ProfileModel);
-/////////////////////////////////////////////Booking///////////////////////////////////////////////////
-        menuModel = new MenuModel(activity.getResources().getString(R.string.booking), activity.getResources().getDrawable(R.drawable.booking), true, true); //Menu of Java Tutorials
-        headerList.add(menuModel);
-
-        List<MenuModel> childModelsList = new ArrayList<>();
-        MenuModel childModel = new MenuModel(activity.getResources().getString(R.string.pending1), activity.getResources().getDrawable(R.drawable.new_booking), false, false);
-        childModelsList.add(childModel);
-
-        childModel = new MenuModel(activity.getResources().getString(R.string.accept), activity.getResources().getDrawable(R.drawable.accepted), false, false);
-        childModelsList.add(childModel);
-
-        childModel = new MenuModel(activity.getResources().getString(R.string.completed), activity.getResources().getDrawable(R.drawable.completed), false, false);
-        childModelsList.add(childModel);
-
-        childModel = new MenuModel(activity.getResources().getString(R.string.rejected), activity.getResources().getDrawable(R.drawable.rejected), false, false);
-        childModelsList.add(childModel);
-
-        if (menuModel.hasChildren) {
-            childList.put(menuModel, childModelsList);
-        }
-
-/////////////////////////////////////////////Post Booking///////////////////////////////////////////////////
-        childModelsList = new ArrayList<>();
-        menuModel = new MenuModel(getString(R.string.post_booking), activity.getResources().getDrawable(R.drawable.booking), true, true); //Menu of Python Tutorials
-        headerList.add(menuModel);
-        childModel = new MenuModel(getString(R.string.post_new_ride), activity.getResources().getDrawable(R.drawable.post_book), false, false);
-        childModelsList.add(childModel);
-        childModel = new MenuModel(getString(R.string.post_bookings), activity.getResources().getDrawable(R.drawable.post_book_calendar), false, false);
-        childModelsList.add(childModel);
-
-        if (menuModel.hasChildren) childList.put(menuModel, childModelsList);
-/////////////////////////////////////////////Cabs/Drivers///////////////////////////////////////////////////
-        // for single item
-        MenuModel carAndDriverMenu = new MenuModel(getString(R.string.cabs_drivers), activity.getResources().getDrawable(R.drawable.carss), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(carAndDriverMenu);
-
-        // for sub menu
-        /*childModelsList = new ArrayList<>();
-        menuModel = new MenuModel(getString(R.string.cabs_drivers), activity.getResources().getDrawable(R.drawable.carss), true, true); //Menu of Python Tutorials
-        headerList.add(menuModel);
-        childModel = new MenuModel(getString(R.string.my_cabs), activity.getResources().getDrawable(R.drawable.car_list), false, false);
-        childModelsList.add(childModel);
-        childModel = new MenuModel(getString(R.string.my_drivers), activity.getResources().getDrawable(R.drawable.drivers), false, false);
-        childModelsList.add(childModel);
-
-        if (menuModel.hasChildren) childList.put(menuModel, childModelsList);*/
-/////////////////////////////////////////////Account///////////////////////////////////////////////////
-        childModelsList = new ArrayList<>();
-        MenuModel membModel = new MenuModel(getString(R.string.membership), activity.getResources().getDrawable(R.drawable.membership_icon), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(membModel);
-
-
-        childModelsList = new ArrayList<>();
-        menuModel = new MenuModel(getString(R.string.account), activity.getResources().getDrawable(R.drawable.profile), true, true); //Menu of Python Tutorials
-        headerList.add(menuModel);
-
-        childModel = new MenuModel(getString(R.string.my_account), activity.getResources().getDrawable(R.drawable.arm_up), false, false);
-        childModelsList.add(childModel);
-
-//        childModel = new MenuModel(getString(R.string.membership), activity.getResources().getDrawable(R.drawable.membership_icon), false, false);
-//        childModelsList.add(childModel);
-
-        childModel = new MenuModel(getString(R.string.transactions), activity.getResources().getDrawable(R.drawable.transaction), false, false);
-        childModelsList.add(childModel);
-
-        if (menuModel.hasChildren) {
-            childList.put(menuModel, childModelsList);
-        }
-/////////////////////////////////////////////Donation///////////////////////////////////////////////////
-
-        if (isDonationAvailable) {
-            MenuModel donationPageMenuItem = new MenuModel(getString(R.string.donation), activity.getResources().getDrawable(R.drawable.ic_money), true, false); //Menu of Android Tutorial. No sub menus
-            headerList.add(donationPageMenuItem);
-        }
-
-/////////////////////////////////////////////Support///////////////////////////////////////////////////
-        childModelsList = new ArrayList<>();
-        menuModel = new MenuModel(getString(R.string.help_support), activity.getResources().getDrawable(R.drawable.support), true, true); //Menu of Python Tutorials
-        headerList.add(menuModel);
-
-        childModel = new MenuModel(getString(R.string.support), activity.getResources().getDrawable(R.drawable.help), false, false);
-        childModelsList.add(childModel);
-
-        childModel = new MenuModel(getString(R.string.penalty), activity.getResources().getDrawable(R.drawable.alert), false, false);
-        childModelsList.add(childModel);
-
-        childModel = new MenuModel(getString(R.string.privacy_policy), activity.getResources().getDrawable(R.drawable.privacy_24), false, false);
-        childModelsList.add(childModel);
-
-        childModel = new MenuModel(getString(R.string.refund_policy), activity.getResources().getDrawable(R.drawable.refund_24), false, false);
-        childModelsList.add(childModel);
-
-        /*childModel = new MenuModel(getString(R.string.my_cities), activity.getResources().getDrawable(R.drawable.location), false, false);
-        childModelsList.add(childModel);*/
-
-        if (menuModel.hasChildren) {
-            childList.put(menuModel, childModelsList);
-        }
-/////////////////////////////////////////////Refer And Earn///////////////////////////////////////////////////
-        MenuModel referModel = new MenuModel(getString(R.string.refer_earn), activity.getResources().getDrawable(R.drawable.refer), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(referModel);
-
-
-/////////////////////////////////////////////Refer And Earn///////////////////////////////////////////////////
-        childModelsList = new ArrayList<>();
-        menuModel = new MenuModel(getString(R.string.language), activity.getResources().getDrawable(R.drawable.translation), true, true); //Menu of Python Tutorials
-        headerList.add(menuModel);
-
-        childModel = new MenuModel(getString(R.string.text_english), activity.getResources().getDrawable(R.drawable.us), false, false);
-        childModelsList.add(childModel);
-
-        childModel = new MenuModel(getString(R.string.text_hindi), activity.getResources().getDrawable(R.drawable.india), false, false);
-        childModelsList.add(childModel);
-
-        if (menuModel.hasChildren) {
-            childList.put(menuModel, childModelsList);
-        }
-
-/////////////////////////////////////////////Notification///////////////////////////////////////////////////
-        MenuModel notificationModel = new MenuModel(getString(R.string.notification), activity.getResources().getDrawable(R.drawable.notification), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(notificationModel);
-
-/////////////////////////////////////////////Logout///////////////////////////////////////////////////
-        MenuModel servicesModel = new MenuModel(getString(R.string.services), null, true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(servicesModel);
-
-        MenuModel vCardModel = new MenuModel(getString(R.string.free_v_card), activity.getResources().getDrawable(R.drawable.visit_card), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(vCardModel);
-
-        MenuModel taxiBillingModel = new MenuModel(getString(R.string.taxi_billing), activity.getResources().getDrawable(R.drawable.taxi_bill), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(taxiBillingModel);
-
-        MenuModel taxiFleetModel = new MenuModel(getString(R.string.taxi_fleet), activity.getResources().getDrawable(R.drawable.fleet_management), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(taxiFleetModel);
-
-        MenuModel logoutModel = new MenuModel(getString(R.string.logout), activity.getResources().getDrawable(R.drawable.log_out), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(logoutModel);
-    }
-
-    private void populateExpandableList() {
-
-        expandableListAdapter = new ExpandableListAdapter(this, headerList, childList);
-        expandableListView.setAdapter(expandableListAdapter);
-
-        expandableListView.setOnGroupClickListener((parent, v, groupPosition, id) -> {
-            if (headerList.get(groupPosition).isGroup) {
-                if (!headerList.get(groupPosition).hasChildren) {
-                    drawerClicked(headerList.get(groupPosition).menuName);
-                    onBackPressed();
-                }
-            }
-            return false;
-        });
-
-        expandableListView.setOnChildClickListener((parent, v, groupPosition, childPosition, id) -> {
-            if (childList.get(headerList.get(groupPosition)) != null) {
-                MenuModel model = childList.get(headerList.get(groupPosition)).get(childPosition);
-                drawerClicked(model.menuName);
-                onBackPressed();
-            }
-            return false;
-        });
-    }
-
-    private void drawerClicked(String id) {
-
-        if (activity.getResources().getString(menu_home).equals(id)) {
-            fm.beginTransaction().hide(active).show(homeFragment).commit();
-            active = homeFragment;
-            loadFragment(getResources().getString(R.string.pending1));
-        } else if (activity.getResources().getString(R.string.profile).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, ProfileDetails.class);
-        } else if (activity.getResources().getString(R.string.pending1).equals(id)) {
-            loadFragment("New Bookings");
-            if (!newClicked) {
-                fm.beginTransaction().add(R.id.content_frame, newFragment).show(newFragment).hide(active).commit();
-                newClicked = true;
-                bottomNavigationView.removeBadge(R.id.new_menu);
-                session.setInt(Session.LAST_BOOKING_SEEN, Last_Unseen);
-            } else {
-                if (active != newFragment) {
-                    fm.beginTransaction().show(newFragment).hide(active).commit();
-                    bottomNavigationView.removeBadge(R.id.new_menu);
-                    session.setInt(Session.LAST_BOOKING_SEEN, Last_Unseen);
-                }
-            }
-            active = newFragment;
-        } else if (activity.getResources().getString(R.string.chat).equals(id)) {
-            speed_dial_main_activity.setVisibility(View.GONE);
-//                    menuItem.setChecked(true);
-            loadFragment("Chat");
-            if (!chatClicked) {
-                fm.beginTransaction().add(R.id.content_frame, chatFragment).show(chatFragment).hide(active).commit();
-                chatClicked = true;
-            } else {
-                if (active != chatFragment) {
-                    fm.beginTransaction().show(chatFragment).hide(active).commit();
-                }
-            }
-            active = chatFragment;
-        } else if (activity.getResources().getString(R.string.accept).equals(id)) {
-            loadFragment("Accept Bookings");
-            if (!accecptClicked) {
-                fm.beginTransaction().add(R.id.content_frame, accecptFragment).show(accecptFragment).hide(active).commit();
-                accecptClicked = true;
-            } else {
-                if (active != accecptFragment) {
-                    fm.beginTransaction().show(accecptFragment).hide(active).commit();
-                }
-            }
-            active = accecptFragment;
-        } else if (activity.getResources().getString(R.string.completed).equals(id)) {
-            loadFragment("Complete Bookings");
-            if (!completeClicked) {
-                fm.beginTransaction().add(R.id.content_frame, completeFragment).show(completeFragment).hide(active).commit();
-                completeClicked = true;
-            } else {
-                if (active != completeFragment) {
-                    fm.beginTransaction().show(completeFragment).hide(active).commit();
-                }
-            }
-            active = completeFragment;
-        } else if (activity.getResources().getString(R.string.rejected).equals(id)) {
-            loadFragment("Reject Bookings");
-            if (!rejectClicked) {
-                fm.beginTransaction().add(R.id.content_frame, rejectFragment).show(rejectFragment).hide(active).commit();
-                rejectClicked = true;
-            } else {
-                if (active != rejectFragment) {
-                    fm.beginTransaction().show(rejectFragment).hide(active).commit();
-                }
-            }
-            active = rejectFragment;
-        } else if (activity.getResources().getString(R.string.post_new_ride).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, PostNewRide.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.post_bookings).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, AllPostBookings.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.my_cabs).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, CabListActivity.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.my_drivers).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, DriverActivity.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.cabs_drivers).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, MyDriversAndCabs.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.donation).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, DonationPage.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.my_account).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, AccountActivity.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.membership).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, Membership.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.transactions).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, TransHistoryActivity.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.support).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, SupportActivity.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.penalty).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, PenaltyChart.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.privacy_policy).equals(id)) {
-            Intent privacyIntent = new Intent(MainActivity.this, WebViewActivity.class);
-            privacyIntent.putExtra("type", "privacy");
-            startActivity(privacyIntent);
-            onPause();
-        } else if (activity.getResources().getString(R.string.refund_policy).equals(id)) {
-            Intent refundIntent = new Intent(MainActivity.this, WebViewActivity.class);
-            refundIntent.putExtra("type", "refund");
-            startActivity(refundIntent);
-            onPause();
-        }/* else if (activity.getResources().getString(R.string.my_cities).equals(id)) {
-            Intent refundIntent = new Intent(MainActivity.this, CityActivity.class);
-            startActivity(refundIntent);
-            onPause();
-        }*/ else if (activity.getResources().getString(R.string.text_english).equals(id)) {
-            setNewLocale(this, LocaleManager.ENGLISH);
-        } else if (activity.getResources().getString(R.string.text_hindi).equals(id)) {
-            setNewLocale(this, LocaleManager.HINDI);
-        } else if (activity.getResources().getString(R.string.refer_earn).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, ReferAndEarn.class);
-            onPause();
-        } else if (activity.getResources().getString(R.string.notification).equals(id)) {
-            openNotification();
-        } else if (activity.getResources().getString(R.string.logout).equals(id)) {
-            logoutUser();
-        } else if (activity.getResources().getString(R.string.services).equals(id)) {
-        } else if (activity.getResources().getString(R.string.free_v_card).equals(id)) {
-            Intent privacyIntent = new Intent(MainActivity.this, WebViewActivity.class);
-            privacyIntent.putExtra("type", id);
-            startActivity(privacyIntent);
-            onPause();
-        } else if (activity.getResources().getString(R.string.taxi_billing).equals(id)) {
-            Intent privacyIntent = new Intent(MainActivity.this, WebViewActivity.class);
-            privacyIntent.putExtra("type", id);
-            startActivity(privacyIntent);
-            onPause();
-        } else if (activity.getResources().getString(R.string.taxi_fleet).equals(id)) {
-            Intent privacyIntent = new Intent(MainActivity.this, WebViewActivity.class);
-            privacyIntent.putExtra("type", id);
-            startActivity(privacyIntent);
-            onPause();
-        } else {
-            Toast.makeText(activity, "CLicked But Nothing Happened :(", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void logoutUser() {
-        ProgressDialog progressDialog = new ProgressDialog(this);
-        progressDialog.setTitle("Logout");
-        progressDialog.setMessage("Please wait...");
-        progressDialog.setCancelable(false);
-        progressDialog.show();
-        String tag_json_obj = "json_login_req";
-        Map<String, String> params = new HashMap<>();
-        params.put("vendor_id", session.getString(Session.VENDOR_ID));
-        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.LOGOUT_USER, params, response -> {
-            try {
-                boolean status = response.getBoolean("status");
-                if (status) {
-                    progressDialog.dismiss();
-                    session.logout(MainActivity.this);
-                }
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }, error -> {
-            error.printStackTrace();
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
-            progressDialog.dismiss();
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(MainActivity.this, getResources().getString(R.string.connection_time_out), 1);
-            }
-        });
-        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(1000 * 20, DefaultRetryPolicy.DEFAULT_MAX_RETRIES, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-        // Adding request to request queue
-        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
-    }
 
     private void loadFragment(String title) {
         if (title != null) {
@@ -1252,7 +905,7 @@ public class MainActivity extends AppCompatActivity {
         AppSignatureHelper appSignatureHelper = new AppSignatureHelper(MainActivity.this);
 
         String oneSignalPlayerID = Objects.requireNonNull(OneSignal.getDeviceState()).getUserId();
-        if (oneSignalPlayerID == null || oneSignalPlayerID.isEmpty()){
+        if (oneSignalPlayerID == null || oneSignalPlayerID.isEmpty()) {
             oneSignalPlayerID = "";
         }
 
@@ -1313,35 +966,35 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showBlockDialog(boolean fromBlocked) {
-            Log.e(TAG, "showBlockDialog: dialog show");
-            final Dialog dialog = new Dialog(activity);
-            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            dialog.setContentView(R.layout.block_dialog);
-            Window window = dialog.getWindow();
-            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            dialog.setCancelable(false);
+        Log.e(TAG, "showBlockDialog: dialog show");
+        final Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.block_dialog);
+        Window window = dialog.getWindow();
+        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        dialog.setCancelable(false);
 
-            MaterialButton button = dialog.findViewById(R.id.exit_btn);
-            MaterialButton membership_btn = dialog.findViewById(R.id.membership_btn);
-            TextView titleView = dialog.findViewById(R.id.title_text);
-            TextView descView = dialog.findViewById(R.id.desc_text);
+        MaterialButton button = dialog.findViewById(R.id.exit_btn);
+        MaterialButton membership_btn = dialog.findViewById(R.id.membership_btn);
+        TextView titleView = dialog.findViewById(R.id.title_text);
+        TextView descView = dialog.findViewById(R.id.desc_text);
 
-            if (fromBlocked) {
-                titleView.setText("You are blocked");
-                descView.setText("you are blocked by admin from this app.");
-            } else {
-                membership_btn.setVisibility(View.GONE);
-                titleView.setText("Your profile is reviewing.");
-                descView.setText("Your account is under verification, please wait for some time we will contact with in 24 hours.");
-            }
+        if (fromBlocked) {
+            titleView.setText("You are blocked");
+            descView.setText("you are blocked by admin from this app.");
+        } else {
+            membership_btn.setVisibility(View.GONE);
+            titleView.setText("Your profile is reviewing.");
+            descView.setText("Your account is under verification, please wait for some time we will contact with in 24 hours.");
+        }
 
-            button.setOnClickListener(v -> {
-                dialog.cancel();
-                dialog.dismiss();
-                finishAffinity();
-            });
-            dialog.show();
+        button.setOnClickListener(v -> {
+            dialog.cancel();
+            dialog.dismiss();
+            finishAffinity();
+        });
+        dialog.show();
     }
 
     public void showUpdateDialog() {
@@ -1360,7 +1013,7 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    @SuppressLint("ResourceType")
+    /*@SuppressLint("ResourceType")
     public void updatenavigationHeader() {
 //        View header = mNav.getHeaderView(0);
         TextView username = findViewById(R.id.user_name);
@@ -1402,11 +1055,11 @@ public class MainActivity extends AppCompatActivity {
             user_id.setTextColor(Color.parseColor(getString(R.color.white)));
             company_name.setTextColor(Color.parseColor(getString(R.color.white)));
             wallet.setTextColor(Color.parseColor(getString(R.color.white)));
-           /* days_left_tv.setTextColor(Color.parseColor(getString(R.color.white)));
-            leftDaysString.setTextColor(Color.parseColor(getString(R.color.white)));*/
+           *//* days_left_tv.setTextColor(Color.parseColor(getString(R.color.white)));
+            leftDaysString.setTextColor(Color.parseColor(getString(R.color.white)));*//*
 
-            /*Drawable backgroundDrawable = ContextCompat.getDrawable(this, R.drawable.navigation_header_background);
-            headerLayout.setBackground(backgroundDrawable);*/
+            *//*Drawable backgroundDrawable = ContextCompat.getDrawable(this, R.drawable.navigation_header_background);
+            headerLayout.setBackground(backgroundDrawable);*//*
 
             days_left_tv.setText(session.getString(Session.MEMBERSHIP_DAYS_LEFT));
 
@@ -1415,7 +1068,7 @@ public class MainActivity extends AppCompatActivity {
             Glide.with(MainActivity.this).load(ulr).placeholder(R.drawable.app_logo).into(profileImage);
         }
 
-    }
+    }*/
 
     private void getServicesLinks() {
         String tag_json_obj = "json_login_req";
@@ -1585,7 +1238,7 @@ public class MainActivity extends AppCompatActivity {
                             JSONArray jsonArray2 = response.getJSONArray("0");
                             JSONObject jsonObject = jsonArray2.getJSONObject(0);
                             Constant.setString(MainActivity.this, Session.MEMBERSHIP_DAYS_LEFT, MessageFormat.format("{0}", Constant.getTimeDiff(jsonObject.getString("end"))));
-                            updatenavigationHeader();
+//                            updatenavigationHeader();
                         } /*else {
                             active_lyt.setVisibility(View.GONE);
                         }*/
@@ -1712,7 +1365,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void CheckPageRedirection() {
-        Log.d(TAG, "CheckPageRedirection appOpen:- "+appOpen);
+        Log.d(TAG, "CheckPageRedirection appOpen:- " + appOpen);
         if (appOpen) {
             SharedPreferences prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
             final String[] notificationId = {prefs.getString("notificationId", "")};
@@ -1883,60 +1536,6 @@ public class MainActivity extends AppCompatActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    private void getDonationData() {
-        String tag_json_obj = "json_setDonationData_req";
-        Map<String, String> params = new HashMap<String, String>();
-
-        params.put("get_donation", "fetch");
-        Log.d(TAG, "params" + params);
-        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
-                BaseUrl.DONATION, params, response -> {
-            Log.d(TAG, " Donation Api response " + response.toString());
-            try {
-                if (response.has("msg")) {
-                    JSONArray msgArray = response.getJSONArray("msg");
-                    if (msgArray.length() > 0) {
-                        // Fetch the first object from the array
-                        JSONObject msgObject = msgArray.getJSONObject(0);
-
-                        // Extract and log the "status" field
-                        String status = msgObject.optString("status", "0"); // Default to "0" if not found
-                        Log.d(TAG, "Status from msg: " + status);
-
-                        // Check the status value
-                        isDonationAvailable = status.equals("1");
-
-                        // Use the extracted status value
-                        prepareMenuData(isDonationAvailable);
-                    } else {
-                        Log.e(TAG, "msg array is empty.");
-                    }
-                }
-                populateExpandableList();
-            } catch (JSONException e) {
-                prepareMenuData(isDonationAvailable);
-                populateExpandableList();
-                e.printStackTrace();
-                Log.e("TAG_JSON_ERROR", "Error parsing JSON: " + e.getMessage());
-            }
-        }, error -> {
-            prepareMenuData(isDonationAvailable);
-            populateExpandableList();
-            error.printStackTrace();
-            VolleyLog.d("TAG002", "Error: " + error.getMessage());
-
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(MainActivity.this, getResources().getString(R.string.connection_time_out), 1);
-            }
-        });
-        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
-                1000 * 30,
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-
-        // Adding request to request queue
-        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
-    }
 
     public Class getRedirectionClass(String type) {
         Class aClass = null;

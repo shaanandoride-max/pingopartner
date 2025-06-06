@@ -23,10 +23,14 @@ import com.onesignal.OSInAppMessage;
 import com.onesignal.OSInAppMessageLifecycleHandler;
 import com.onesignal.OSNotification;
 import com.onesignal.OneSignal;
+import com.pingo.partner.activity.CityActivity;
 import com.pingo.partner.ads.OpenAds;
+import com.pingo.partner.helper.Constant;
+import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.Slider;
 import com.pingo.partner.util.AppSignatureHelper;
 import com.pingo.partner.util.BaseUrl;
+import com.pingo.partner.util.Constants;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -54,7 +58,9 @@ public class App extends OpenAds {
     public void onCreate() {
         super.onCreate();
         mInstance = this;
-        fetchOneSignalAppId();
+        if (Constant.getBoolean(this, Session.NOTIFICATION_STATUS)) {
+            fetchOneSignalAppId();
+        }
         AppCompatDelegate.setCompatVectorFromResourcesEnabled(true);
         /*OneSignal.setAppId("2125d848-dfcb-421a-a12d-7d67a39f12b8");
         OneSignal.initWithContext(this);*/

@@ -102,6 +102,11 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
         whatsAppOtp = findViewById(R.id.whatsAppOtp);
         smsOtp = findViewById(R.id.smsOtp);
 
+        Constant.setBoolean(LoginActivity.this, Session.ONEWAY_STATUS, true);
+        Constant.setBoolean(LoginActivity.this, Session.ROUND_TRIP_STATUS, true);
+        Constant.setBoolean(LoginActivity.this, Session.NOTIFICATION_STATUS, true);
+        Constant.setBoolean(LoginActivity.this, Session.NOTIFICATION_SOUND, true);
+
         progressDialog = BaseUrl.createProgressDialog(LoginActivity.this);
 
         TextView call_textView = findViewById(R.id.new_to_driver_text);

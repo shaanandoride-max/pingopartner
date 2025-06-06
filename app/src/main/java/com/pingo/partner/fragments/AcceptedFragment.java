@@ -311,9 +311,9 @@ public class AcceptedFragment extends Fragment {
                     mcontext.startService(serviceIntent1);
 
                     getBookingList(Constant.getString(mcontext, Session.VENDOR_ID), false);
-                    if (getActivity() != null) {
+                   /* if (getActivity() != null) {
                         ((MainActivity) getActivity()).updatenavigationHeader();
-                    }
+                    }*/
                 } else {
                     Constant.showToast(mcontext, "Not Updated Try Again...", 1);
                 }

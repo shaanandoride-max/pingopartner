@@ -48,7 +48,11 @@ public class ReferAndEarn extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+        try {
+            UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
+        } catch (Exception e) {
+//            throw new RuntimeException(e);
+        }
     }
 
     @Override

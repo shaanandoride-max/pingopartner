@@ -11,6 +11,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.RelativeLayout;
 
 import androidx.fragment.app.Fragment;
@@ -58,7 +60,11 @@ public class NewFragment extends Fragment {
 
     String TAG = "NewFragmentData";
 
+    RadioButton allBooking, leadsBooking;
     int listCount = 0;
+    int selectedTab = 0;
+
+    RadioGroup radio;
 
     public NewFragment() {
         // Required empty public constructor
@@ -86,6 +92,10 @@ public class NewFragment extends Fragment {
         pendingText = view.findViewById(R.id.pending_text);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
         listLayout = view.findViewById(R.id.listLayout);
+        radio = view.findViewById(R.id.radio);
+        allBooking = view.findViewById(R.id.allBooking);
+        leadsBooking = view.findViewById(R.id.leadsBooking);
+
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);
         recyclerView.setAdapter(bookingAdapter);
@@ -93,6 +103,28 @@ public class NewFragment extends Fragment {
         refreshLayout.setOnRefreshListener(() -> {
             getBookingList(Constant.getString(activity, Session.VENDOR_ID));
         });
+
+        radio.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @SuppressLint("UseCompatLoadingForDrawables")
+            @Override
+            public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
+//                BaseUrl.hideKeyboard(requireContext(), view);
+                if (checkedId == R.id.allBooking) {
+                    allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
+                    leadsBooking.setBackground(null);
+                    selectedTab = 0;
+                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+                } else {
+                    leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
+                    allBooking.setBackground(null);
+                    selectedTab = 1;
+                    getLeadsBookingList();
+                }
+                Constant.setString(getContext(), Session.SELECTED_TAB_CHAT_FRAGMENT, String.valueOf(selectedTab));
+//                getVendorList();
+            }
+        });
+
         getBookingList(Constant.getString(activity, Session.VENDOR_ID));
         return view;
     }
@@ -102,7 +134,6 @@ public class NewFragment extends Fragment {
         bookingModels.clear();
         listCount = 0;
         getCabZ4youBookingLiat();
-        getLeadsBookingList();
         String tag_json_obj = "json_login_req";
        /* pendingText.setVisibility(View.GONE);
         recyclerView.setVisibility(View.GONE);*/
@@ -191,6 +222,8 @@ public class NewFragment extends Fragment {
                     }
 
                 }
+
+                BaseUrl.hideProgressDialog(progressDialog);
             } catch (JSONException e) {
                 e.printStackTrace();
             }
@@ -320,16 +353,23 @@ public class NewFragment extends Fragment {
 
 
     private void getLeadsBookingList() {
+        BaseUrl.showProgressDialog(progressDialog);
+        bookingModels.clear();
+        listCount = 0;
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_lead", "fetch");
-        Log.e("TAG", "getLeadsBookingList: " + params);
+        Log.e(TAG, "getLeadsBookingList: " + params);
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.Leads, params, response -> {
-            Log.d("TAG", response.toString());
+            Log.d(TAG, response.toString());
 
             try {
+                if (refreshLayout != null) {
+                    refreshLayout.setRefreshing(false);
+                }
+
                 // Check if the status is true
                 if (response.getBoolean("status")) {
                     // Get the msg array from the response
@@ -362,6 +402,8 @@ public class NewFragment extends Fragment {
                 } else {
                     Log.e("TAG", "Status is false: " + response.getString("msg"));
                 }
+
+                BaseUrl.hideProgressDialog(progressDialog);
             } catch (JSONException e) {
                 e.printStackTrace();
                 Log.e("TAG", "JSON Parsing error: " + e.getMessage());

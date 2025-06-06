@@ -16,6 +16,9 @@ public class Session {
     public static final String LAST_BOOKING_SEEN = "LAST_BOOKING_SEEN";
     public static final String LAST_NOTI_SEEN = "LAST_NOTI_SEEN";
 
+    public static final String ONEWAY_STATUS = "oneway_status";
+    public static final String ROUND_TRIP_STATUS = "roundTrip_status";
+    public static final String NOTIFICATION_STATUS = "notification_status";
     public static final String NOTIFICATION_SOUND = "notification_sound";
     public static final String NOTIFICATION_TYPE = "notification_type";
     public static final String IS_FIRST_TIME = "first_time";

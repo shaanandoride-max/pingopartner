@@ -203,6 +203,7 @@ public class PostNewRide extends BaseActivity {
         Button button = findViewById(R.id.submit_btn);
         this.et_pickup_time = findViewById(R.id.et_pick_time);
         this.et_drop_time = findViewById(R.id.et_drop_time);
+
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {

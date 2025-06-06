@@ -91,6 +91,7 @@ public class BaseUrl {
     public static final String ADD_WALLET_AMOUNT = BASE_URL + "wallet.php";
     public static final String SETTINGS = BASE_URL + "settings.php";
     public static final String CAB_LIST = BASE_URL + "cab_list.php";
+    public static final String VENDOR_NOTIFICATION = BASE_URL + "vendor_notification.php";
     public static final String DRIVER_LIST_API = BASE_URL + "add_driver.php";
     public static final String BOOKING_API = BASE_URL + "booking.php";
     public static final String HOME_ICONS = BASE_URL + "home_icon.php";
@@ -106,6 +107,7 @@ public class BaseUrl {
     public static final String POST_BOOKING = BASE_URL + "post_booking.php";
     public static final String POST_BOOKING_EDIT = BASE_URL + "post_booking_edit.php";
     public static final String MEMBERSHIP = BASE_URL + "get_membership.php";
+    public static final String ITEM_MEMBERSHIP = BASE_URL + "get_items_membership.php";
     public static final String SUPPORT_DETAILS =  BASE_URL + "vendor_support.php";
     public static final String COMPLETE_RIDE = BASE_URL + "complete_ride.php";
     public static final String LOGOUT_USER = BASE_URL + "logout.php";
