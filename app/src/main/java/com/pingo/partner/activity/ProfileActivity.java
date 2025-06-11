@@ -376,6 +376,7 @@ public class ProfileActivity extends BaseActivity {
         }
     }
 
+
     private void setUptextEditText() {
 
         try {
@@ -386,7 +387,7 @@ public class ProfileActivity extends BaseActivity {
             toolbar.setNavigationOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    onBackPressed();
+                    BaseUrl.nextPage(ProfileActivity.this, ProfileDetails.class);
                 }
             });
         } catch (Exception e) {
@@ -588,7 +589,9 @@ public class ProfileActivity extends BaseActivity {
                                 , full_name, contact, timestamp, w_amount, security, membership, company_name, pincode, alternate_contact,
                                 address1, city1, status1, state1, account_no, benificiary_name, bank_name, bank_branch, ifsc_code, upi_id, adhaar_front, adhaar_back,
                                 acc_type, pan_no, pan_on_name, dob, profile_status, vendor_id, gst_number, jsonArray);
-                        onBackPressed();
+
+                        checkOtherPages();
+
                     } else {
                         Log.e("TAG", "onResponse: errooooooooorrrr");
                     }
@@ -620,6 +623,16 @@ public class ProfileActivity extends BaseActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
+    private void checkOtherPages() {
+        if (!BaseUrl.checkProfileStages(ProfileActivity.this, "2")){
+            BaseUrl.nextPage(ProfileActivity.this, CompanyDetails.class);
+        }else if (!BaseUrl.checkProfileStages(ProfileActivity.this, "3")){
+            BaseUrl.nextPage(ProfileActivity.this, BankDetailsPage.class);
+        }else if (!BaseUrl.checkProfileStages(ProfileActivity.this, "4")){
+            BaseUrl.nextPage(ProfileActivity.this, UserDocumentPage.class);
+        }else BaseUrl.nextPage(ProfileActivity.this, ProfileDetails.class);
+    }
+
     private boolean isEmailValid(String email) {
         //TODO: Replace this with your own logic
         return email.contains("@");
@@ -636,7 +649,7 @@ public class ProfileActivity extends BaseActivity {
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        finish();
+        BaseUrl.nextPage(ProfileActivity.this, ProfileDetails.class);
     }
 
 

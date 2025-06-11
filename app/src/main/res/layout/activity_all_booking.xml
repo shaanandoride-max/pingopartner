@@ -62,7 +62,7 @@
                 android:fontFamily="@font/roboto_slab_bold"
                 android:gravity="center"
                 android:maxLines="1"
-                android:text="My Bookings"
+                android:text="Received"
                 android:textColor="@color/radiobuttoncolor2"
                 android:textSize="14sp" />
 

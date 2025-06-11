@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
+
     <include layout="@layout/toolbar" />
 
     <LinearLayout
@@ -358,10 +359,10 @@
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/cabList"
-                        android:padding="5dp"
-                        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"/>
+                        android:layout_height="match_parent"
+                        android:padding="5dp"
+                        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
                 </androidx.cardview.widget.CardView>
 

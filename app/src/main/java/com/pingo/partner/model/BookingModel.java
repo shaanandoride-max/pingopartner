@@ -126,6 +126,22 @@ public class BookingModel implements Serializable {
     public BookingModel() {
     }
 
+    public String getFull_name() {
+        return full_name;
+    }
+
+    public void setFull_name(String full_name) {
+        this.full_name = full_name;
+    }
+
+    public String getVendor_name() {
+        return vendor_name;
+    }
+
+    public void setVendor_name(String vendor_name) {
+        this.vendor_name = vendor_name;
+    }
+
     public String getCall_btn() {
         return call_btn;
     }

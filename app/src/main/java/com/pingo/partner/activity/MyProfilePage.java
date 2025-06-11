@@ -339,11 +339,7 @@ public class MyProfilePage extends AppCompatActivity {
             moveToMainPage("");
             onPause();
         } else if (getResources().getString(R.string.profile).equals(id)) {
-            overridePendingTransition(R.anim.enter, R.anim.exit);
-            Constant.goToNextActivity(activity, ProfileDetails.class);
-            onPause();
-
-//            moveToNextPage(ProfileDetails.class);
+            BaseUrl.nextPage(MyProfilePage.this, ProfileDetails.class);
         } else if (getResources().getString(R.string.pending1).equals(id)) {
             moveToMainPage("new");
             onPause();

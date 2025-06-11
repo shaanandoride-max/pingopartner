@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
@@ -19,6 +20,7 @@ import com.google.android.material.button.MaterialButton;
 import com.pingo.partner.R;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
+import com.pingo.partner.model.BookingModel;
 import com.pingo.partner.model.ChatItemModel;
 import com.pingo.partner.util.BaseUrl;
 
@@ -35,6 +37,7 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
     ImageView viewImage, viewImageCrossIcon;
 
     private OnPayButtonClickListener listener;
+    BookingModel bookingModel;
 
     public ChatListAdapter(Context context, ArrayList<ChatItemModel> list, OnPayButtonClickListener listener, ImageView viewImage, ImageView viewImageCrossIcon) {
         this.context = context;
@@ -42,6 +45,10 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
         this.listener = listener;
         this.viewImage = viewImage;
         this.viewImageCrossIcon = viewImageCrossIcon;
+    }
+
+    public void updateAdapter(BookingModel bookingModel){
+        this.bookingModel = bookingModel;
     }
 
     @NonNull
@@ -77,10 +84,22 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
         if (chatItem.getSender_id().equalsIgnoreCase(Constant.getString(context, Session.VENDOR_ID))){
             holder.senderLayout.setVisibility(View.VISIBLE);
             holder.receiverLayout.setVisibility(View.GONE);
-            if (!chatItem.getAssign_price().isEmpty() && !chatItem.getAssign_price().equalsIgnoreCase("0")){
-                holder.senderMessage.setText(chatItem.getMsg() + " : "+chatItem.getAssign_price());
+            try {
+                holder.senderPaidText.setVisibility(View.GONE);
+            } catch (Exception e) {
+//                throw new RuntimeException(e);
             }
-            else {
+            if (!chatItem.getAssign_price().isEmpty() && !chatItem.getAssign_price().equalsIgnoreCase("0")) {
+                holder.senderMessage.setText(chatItem.getMsg() + " : " + chatItem.getAssign_price());
+
+                if (bookingModel == null || !bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
+                    holder.senderMessage.setText(chatItem.getMsg() +" Paid "+ " : " + chatItem.getAssign_price());
+                    if (bookingModel.getVendor_name() != null && !bookingModel.getVendor_name().isEmpty() && !bookingModel.getVendor_name().equalsIgnoreCase("null")) {
+                        holder.senderPaidText.setVisibility(View.VISIBLE);
+                        holder.senderPaidText.setText("Booking posted by: " + bookingModel.getVendor_name());
+                    }
+                }
+            } else {
                 holder.senderMessage.setText(chatItem.getMsg());
             }
             holder.senderTime.setText(BaseUrl.getDayAndTimeOnly(chatItem.getCreated_at()));
@@ -93,20 +112,67 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
             ChatImageAdapter adapter = new ChatImageAdapter(context, paths, viewImage, viewImageCrossIcon);
             holder.senderRecyclerView.setAdapter(adapter);
 
+            if (!paths.isEmpty()){
+                holder.shareImageButton.setVisibility(View.VISIBLE);
+                holder.shareImageButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+
+                        BaseUrl.shareImagesOnly(context, paths);
+
+                    }
+                });
+
+                holder.shareContentButton.setVisibility(View.VISIBLE);
+                holder.shareContentButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+
+                        BaseUrl.shareTextOnly(context, chatItem.getMsg());
+
+                    }
+                });
+
+            }else {
+                holder.shareImageButton.setVisibility(View.GONE);
+                holder.shareContentButton.setVisibility(View.GONE);
+            }
+
         }else {
             holder.receiverLayout.setVisibility(View.VISIBLE);
             holder.senderLayout.setVisibility(View.GONE);
-            if (!chatItem.getAssign_price().isEmpty() && !chatItem.getAssign_price().equalsIgnoreCase("0")){
-                holder.receiverMessage.setText(chatItem.getMsg() + " : "+chatItem.getAssign_price());
-                holder.payButton.setVisibility(View.VISIBLE);
+            try {
+                holder.receiverPaidText.setVisibility(View.GONE);
+            } catch (Exception e) {
+//                throw new RuntimeException(e);
+            }
+
+
+            if (!chatItem.getAssign_price().isEmpty() && !chatItem.getAssign_price().equalsIgnoreCase("0")) {
+                holder.receiverMessage.setText(chatItem.getMsg() + " : " + chatItem.getAssign_price());
+                if (bookingModel == null || !bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
+                    holder.receiverMessage.setText(chatItem.getMsg() +" Paid "+ " : " + chatItem.getAssign_price());
+                    holder.payButton.setVisibility(View.GONE);
+                    if (bookingModel != null && bookingModel.getVendor_id().equalsIgnoreCase(Constant.getString(context, Session.VENDOR_ID))
+                            && bookingModel.getFull_name() != null && !bookingModel.getFull_name().isEmpty() && !bookingModel.getFull_name().equalsIgnoreCase("null")){
+                        holder.receiverPaidText.setVisibility(View.VISIBLE);
+                        holder.receiverPaidText.setText("Booking accepted by: " + bookingModel.getFull_name());
+                    }
+                }else {
+                    holder.payButton.setVisibility(View.VISIBLE);
+                }
                 // Handle payButton click
                 holder.payButton.setOnClickListener(v -> {
-                    if (listener != null) {
-                        listener.onPayButtonClick(chatItem);
+                    if (bookingModel == null || !bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
+                        Toast.makeText(context, "This Booking is Already Assign to Another Vendor", Toast.LENGTH_SHORT).show();
+                    }
+                    else {
+                        if (listener != null) {
+                            listener.onPayButtonClick(chatItem);
+                        }
                     }
                 });
-            }
-            else {
+            } else {
                 holder.receiverMessage.setText(chatItem.getMsg());
                 holder.payButton.setVisibility(View.GONE);
             }
@@ -129,22 +195,26 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
     }
 
     public static class ChatViewHolder extends RecyclerView.ViewHolder {
-        TextView senderMessage, senderTime, receiverMessage,receiverTime;
+        TextView senderMessage, senderTime, receiverMessage, receiverTime, receiverPaidText,senderPaidText;
         LinearLayout senderLayout, receiverLayout;
         RecyclerView senderRecyclerView, receiverRecyclerView;
-        MaterialButton payButton;
+        MaterialButton payButton, shareImageButton, shareContentButton;
         public ChatViewHolder(@NonNull View itemView) {
             super(itemView);
 
             senderLayout = itemView.findViewById(R.id.senderLayout);
             senderMessage = itemView.findViewById(R.id.senderMessage);
             senderTime = itemView.findViewById(R.id.senderTime);
+            shareImageButton = itemView.findViewById(R.id.shareImageButton);
+            shareContentButton = itemView.findViewById(R.id.shareContentButton);
 
             receiverLayout = itemView.findViewById(R.id.receiverLayout);
             receiverMessage = itemView.findViewById(R.id.receiverMessage);
             receiverTime = itemView.findViewById(R.id.receiverTime);
 
             payButton = itemView.findViewById(R.id.payButton);
+            receiverPaidText = itemView.findViewById(R.id.receiverPaidText);
+            senderPaidText = itemView.findViewById(R.id.senderPaidText);
 
             senderRecyclerView = itemView.findViewById(R.id.senderRecyclerView);
             receiverRecyclerView = itemView.findViewById(R.id.receiverRecyclerView);

@@ -73,10 +73,12 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.play.core.review.ReviewInfo;
 import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
@@ -141,7 +143,7 @@ public class MainActivity extends AppCompatActivity {
     private final Handler timerHandler = new Handler();
     private MainActivity activity;
     private DrawerLayout drawer;
-    private FloatingActionButton speed_dial_main_activity;
+    private ExtendedFloatingActionButton speed_dial_main_activity;
     private int Last_Unseen = 0;
     private int Last_Noti_Unseen = 0;
     private TextView tvLocation;
@@ -149,13 +151,12 @@ public class MainActivity extends AppCompatActivity {
     private LocationCallback locationCallback;
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 1;
     String notificationNewBookingId = "";
-    boolean soundStatus = true;
     ArrayList<String> blockVendorsForRating;
     String TAG = "MainActivityData";
 
-    ImageView callList;
+    ImageView callList, profilePage;
 
-    boolean appOpen;
+    boolean appOpen, notificationStatus = true;
 
     private final Runnable timerRunnable = new Runnable() {
         @Override
@@ -171,9 +172,12 @@ public class MainActivity extends AppCompatActivity {
     private final BottomNavigationView.OnNavigationItemSelectedListener navListner = new BottomNavigationView.OnNavigationItemSelectedListener() {
         @Override
         public boolean onNavigationItemSelected(@NonNull MenuItem menuItem) {
-            speed_dial_main_activity.setVisibility(View.VISIBLE);
+            speed_dial_main_activity.setVisibility(View.GONE);
+//            profilePage.setVisibility(View.GONE);
             switch (menuItem.getItemId()) {
                 case R.id.home_menu:
+//                    profilePage.setVisibility(View.VISIBLE);
+                    speed_dial_main_activity.setVisibility(View.VISIBLE);
                     if (!homeClicked) {
                         fm.beginTransaction().add(R.id.content_frame, homeFragment).show(homeFragment).hide(active).commit();
                         homeClicked = true;
@@ -206,7 +210,6 @@ public class MainActivity extends AppCompatActivity {
                     return true;
 
                 case R.id.chat:
-                    speed_dial_main_activity.setVisibility(View.GONE);
 //                    menuItem.setChecked(true);
                     loadFragment("Chat");
                     if (!chatClicked) {
@@ -279,10 +282,14 @@ public class MainActivity extends AppCompatActivity {
 //            throw new RuntimeException(e);
         }
 
+        notificationStatus = Constant.getBoolean(MainActivity.this, Session.NOTIFICATION_STATUS);
+        Log.d(TAG, "notificationStatus: " + notificationStatus);
+
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
         checkProfile();
 
         check();
+        setVendorActiveState();
         getActive();
         setVendorAppVersion();
         BaseUrl.checkAppVersion(MainActivity.this);
@@ -323,20 +330,67 @@ public class MainActivity extends AppCompatActivity {
 //        bottomNavigationView.setOnNavigationItemSelectedListener(navListner);
 
         fm = getSupportFragmentManager();
-        homeFragment = new HomeFragment();
+        homeFragment = new HomeFragment(speed_dial_main_activity);
 
 
         // manage city option in action bar
         ImageView manageCity = findViewById(R.id.manageCity);
-        manageCity.setVisibility(View.VISIBLE);
+//        manageCity.setVisibility(View.VISIBLE);
         manageCity.setOnClickListener(view -> {
             Intent refundIntent = new Intent(MainActivity.this, CityActivity.class);
             startActivity(refundIntent);
             onPause();
         });
 
-        // manage city option in action bar
-        ImageView profilePage = findViewById(R.id.myProfilePage);
+        tvLocation.setOnClickListener(view -> {
+            Dialog dialog = new Dialog(this); // or use getContext() if in Fragment
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            dialog.setContentView(R.layout.dialog_user_location);
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.setCancelable(true);
+
+// Find views inside the dialog
+            TextInputEditText latitudeText = dialog.findViewById(R.id.latitude_text);
+            TextInputEditText longitudeText = dialog.findViewById(R.id.longitude_text);
+            AppCompatButton updateBtn = dialog.findViewById(R.id.updateUserLocation);
+            AppCompatButton currentBtn = dialog.findViewById(R.id.updateUserCurrentLocation);
+
+// Update location using entered latitude and longitude
+            updateBtn.setOnClickListener(v -> {
+                String lat = latitudeText.getText().toString().trim();
+                String lng = longitudeText.getText().toString().trim();
+                if (!lat.isEmpty() && !lng.isEmpty()) {
+                    String userLocationString = BaseUrl.getAddressFromLatLng(MainActivity.this,
+                            Double.parseDouble(lat), Double.parseDouble(lng));
+                    tvLocation.setText(userLocationString);
+
+                    Constant.setString(MainActivity.this, Session.USER_LOCATION, userLocationString);
+                    Constant.setString(MainActivity.this, Session.USER_LOCATION_LATITUDE, lat);
+                    Constant.setString(MainActivity.this, Session.USER_LOCATION_LONGITUDE, lng);
+
+                    dialog.dismiss();
+                } else {
+                    Toast.makeText(this, "Please enter both values", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+// Set location using current location
+            currentBtn.setOnClickListener(view1 -> {
+                requestLocationUpdates();
+                dialog.dismiss();
+            });
+
+// Show dialog and set proper dimensions
+            dialog.show();
+            Window window = dialog.getWindow();
+            if (window != null) {
+                window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+
+        });
+
+        // open profile option in action bar
+        profilePage = findViewById(R.id.myProfilePage);
         profilePage.setVisibility(View.VISIBLE);
         profilePage.setOnClickListener(view -> {
             Intent intent = new Intent(MainActivity.this, MyProfilePage.class);
@@ -345,21 +399,35 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // notification sound
-        /*LinearLayout soundButton = findViewById(R.id.soundLayout);
+        LinearLayout soundButton = findViewById(R.id.soundLayout);
         TextView button_on = findViewById(R.id.button_on);
         TextView button_off = findViewById(R.id.button_off);
         FrameLayout button_off_layout = findViewById(R.id.button_off_layout);
         FrameLayout button_on_Layout = findViewById(R.id.button_on_Layout);
         ImageView onIcon = findViewById(R.id.onIcon);
-        ImageView offIcon = findViewById(R.id.offIcon);*/
+        ImageView offIcon = findViewById(R.id.offIcon);
 
-//        soundButton.setVisibility(View.VISIBLE);
+        soundButton.setVisibility(View.VISIBLE);
+
+        if (notificationStatus){
+            button_off_layout.setBackgroundResource(R.drawable.btn_null2);
+            button_on_Layout.setBackgroundResource(R.drawable.btn_on);
+        }else {
+            button_off_layout.setBackgroundResource(R.drawable.btn_off);
+            button_on_Layout.setBackgroundResource(R.drawable.btn_null1);
+        }
+
+        soundButton.setOnClickListener(view -> {
+            Intent refundIntent = new Intent(MainActivity.this, CityActivity.class);
+            startActivity(refundIntent);
+            finish();
+        });
 
 
-        /*// Handle the intent when the activity is first created
+        // Handle the intent when the activity is first created
         if (getIntent() != null && getIntent().hasExtra("open_notification")) {
             openNotification();
-        }*/
+        }
 
         /*// Set up OneSignal notification click handler (you can move this setup to Application class if needed)
         OneSignal.setNotificationOpenedHandler(new OneSignal.OSNotificationOpenedHandler() {
@@ -444,6 +512,7 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = getIntent();
         try {
             if (intent != null && intent.getStringExtra("open_notification") != null) {
+                Log.d(TAG, "open_notification: "+intent.getStringExtra("open_notification"));
                 if (Objects.requireNonNull(intent.getStringExtra("open_notification")).equalsIgnoreCase("leads")) {
 //                    Toast.makeText(activity, "New Booking", Toast.LENGTH_SHORT).show();
                     try {
@@ -455,7 +524,7 @@ public class MainActivity extends AppCompatActivity {
 //                        throw new RuntimeException(e);
 //                        openNotification();
                     }
-                    Log.d("LeadsNewBookingId", "Received data: " + notificationNewBookingId);
+                    Log.d(TAG, "LeadsNewBookingId Received data: " + notificationNewBookingId);
 //                    openNewBookingsFragment();
                 } else if (Objects.requireNonNull(intent.getStringExtra("open_notification")).equalsIgnoreCase("chat")) {
 //                    Toast.makeText(activity, "New Booking", Toast.LENGTH_SHORT).show();
@@ -474,10 +543,12 @@ public class MainActivity extends AppCompatActivity {
                     openNotification();
                 }
             } else if (intent != null && intent.getStringExtra("fragmentName") != null) {
+                speed_dial_main_activity.setVisibility(View.GONE);
                 String fragmentName = intent.getStringExtra("fragmentName");
                 Log.d(TAG, "fragmentName: "+fragmentName);
                 if (fragmentName != null) {
                     if (fragmentName.equalsIgnoreCase("new")) {
+                        speed_dial_main_activity.setVisibility(View.VISIBLE);
                         loadFragment("New Bookings");
                         if (!newClicked) {
                             fm.beginTransaction().add(R.id.content_frame, newFragment).show(newFragment).hide(active).commit();
@@ -492,8 +563,8 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }
                         active = newFragment;
+                        bottomNavigationView.getMenu().findItem(R.id.new_menu).setChecked(true);
                     } else if (fragmentName.equalsIgnoreCase("chat")) {
-                        speed_dial_main_activity.setVisibility(View.GONE);
 //                    menuItem.setChecked(true);
                         loadFragment("Chat");
                         if (!chatClicked) {
@@ -505,6 +576,7 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }
                         active = chatFragment;
+                        bottomNavigationView.getMenu().findItem(R.id.chat).setChecked(true);
                     } else if (fragmentName.equalsIgnoreCase("accept")) {
                         loadFragment("Accept Bookings");
                         if (!accecptClicked) {
@@ -516,6 +588,7 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }
                         active = accecptFragment;
+                        bottomNavigationView.getMenu().findItem(R.id.accept_menu).setChecked(true);
                     } else if (fragmentName.equalsIgnoreCase("complete")) {
                         loadFragment("Complete Bookings");
                         if (!completeClicked) {
@@ -643,6 +716,10 @@ public class MainActivity extends AppCompatActivity {
                 for (Location location : locationResult.getLocations()) {
                     String cityName = getCityNameFromLocation(MainActivity.this, location.getLatitude(), location.getLongitude());
                     tvLocation.setText(cityName);
+
+                    Constant.setString(MainActivity.this, Session.USER_LOCATION, cityName);
+                    Constant.setString(MainActivity.this, Session.USER_LOCATION_LATITUDE, String.valueOf(location.getLatitude()));
+                    Constant.setString(MainActivity.this, Session.USER_LOCATION_LONGITUDE, String.valueOf(location.getLongitude()));
                 }
             }
         };
@@ -666,13 +743,13 @@ public class MainActivity extends AppCompatActivity {
         return "Unknown";
     }
 
-    @Override
+    /*@Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             requestLocationUpdates();
         }
-    }
+    }*/
 
     @Override
     protected void onResume() {
@@ -714,9 +791,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        /*if (drawer.isDrawerOpen(GravityCompat.START)) {
-            drawer.closeDrawer(GravityCompat.START);
-        } else*/
+        if (active != homeFragment) {
+            bottomNavigationView.setSelectedItemId(R.id.home_menu);
+        } else
         if (reviewInfo != null) {
             Task<Void> flow = manager.launchReviewFlow(MainActivity.this, reviewInfo);
             flow.addOnCompleteListener(task1 -> super.onBackPressed());
@@ -873,13 +950,12 @@ public class MainActivity extends AppCompatActivity {
             finish();
             return;
         }
-        String profile_staus = Constant.getString(activity, Session.PROFILE_STATUS);
-        Log.e("TAG", "checkProfile: " + profile_staus);
+
+        String profile_status = Constant.getString(activity, Session.PROFILE_STATUS);
+        Log.e(TAG, "checkProfile: " + profile_status);
 
 
-        if (checkLocationPermission()) {
-            requestLocationUpdates();
-        } else {
+        if (!checkLocationPermission()) {
             OneSignal.promptForPushNotifications();
             requestLocationPermission();
             return;
@@ -1217,6 +1293,40 @@ public class MainActivity extends AppCompatActivity {
         } catch (Exception e) {
 //            visibleStart();
         }
+    }
+
+    private void setVendorActiveState() {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("vendor_activity", "anything");
+        params.put("vendor_id", Constant.getString(MainActivity.this, Session.VENDOR_ID));
+        Log.e(TAG, "setVendorActiveState params : " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.VENDOR_ACTIVITY, params,
+                response -> {
+                    Log.e(TAG, "setVendorActiveState response: " + response);
+                    /*try {
+                        boolean status = response.getBoolean("status");
+                        if (status) {
+                            JSONArray jsonArray2 = response.getJSONArray("0");
+                            JSONObject jsonObject = jsonArray2.getJSONObject(0);
+                            Constant.setString(MainActivity.this, Session.MEMBERSHIP_DAYS_LEFT, MessageFormat.format("{0}", Constant.getTimeDiff(jsonObject.getString("end"))));
+//                            updatenavigationHeader();
+                        } *//*else {
+                            active_lyt.setVisibility(View.GONE);
+                        }*//*
+                    } catch (JSONException e) {
+                        e.printStackTrace();
+                    }*/
+
+                }, error -> {
+            Log.e("Volley", "" + error);
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
     private void getActive() {

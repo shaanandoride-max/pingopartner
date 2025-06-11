@@ -21,6 +21,9 @@ public class Session {
     public static final String NOTIFICATION_STATUS = "notification_status";
     public static final String NOTIFICATION_SOUND = "notification_sound";
     public static final String NOTIFICATION_TYPE = "notification_type";
+    public static final String USER_LOCATION = "UserLocation";
+    public static final String USER_LOCATION_LATITUDE = "UserLocationLatitude";
+    public static final String USER_LOCATION_LONGITUDE = "UserLocationLongitude";
     public static final String IS_FIRST_TIME = "first_time";
     public static final String USER_ID = "id";
     public static final String CONTACT = "contact";

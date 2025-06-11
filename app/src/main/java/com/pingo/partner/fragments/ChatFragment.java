@@ -106,7 +106,7 @@ public class ChatFragment extends Fragment {
                     selectedTab = 1;
                 }
                 Constant.setString(getContext(), Session.SELECTED_TAB_CHAT_FRAGMENT, String.valueOf(selectedTab));
-                getVendorList();
+                getVendorList(true);
             }
         });
 
@@ -134,7 +134,7 @@ public class ChatFragment extends Fragment {
             @Override
             public void run() {
                 try {
-                    getVendorList();
+                    getVendorList(false);
                     handler.postDelayed(this, 3000); // 3000 milliseconds = 3 seconds
                 } catch (Exception e) {
 //                    throw new RuntimeException(e);
@@ -145,6 +145,9 @@ public class ChatFragment extends Fragment {
         // Start the runnable task initially
         handler.post(runnable);
 
+        binding.swipeRefreshLayout.setOnRefreshListener(() -> {
+            getVendorList(true);
+        });
 
         /*// Set listener for tab selection
         binding.tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
@@ -175,6 +178,7 @@ public class ChatFragment extends Fragment {
 
             }
 
+            @SuppressLint("NotifyDataSetChanged")
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
                 if (!String.valueOf(charSequence).isEmpty()){
@@ -199,7 +203,11 @@ public class ChatFragment extends Fragment {
         return binding.getRoot();
     }
 
-    private void getVendorList() {
+    private void getVendorList(boolean refresh) {
+        if (refresh){
+            binding.swipeRefreshLayout.setRefreshing(true);
+        }
+
         String tag_json_obj = "json_VendorList_req";
         Map<String, String> params = new HashMap<>();
         if (selectedTab == 0) {
@@ -211,6 +219,9 @@ public class ChatFragment extends Fragment {
         }
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.VENDOR_CHAT, params, response -> {
+            if (refresh) {
+                binding.swipeRefreshLayout.setRefreshing(false);
+            }
             try {
                 ArrayList<VendorListItemModel> tempVendorListData = new ArrayList<>();
 
@@ -257,7 +268,7 @@ public class ChatFragment extends Fragment {
                     }
 
                 }
-                if (tempVendorListData.size() != vendorListData.size()) {
+                if (tempVendorListData.size() != vendorListData.size() || refresh) {
                     totalVendorListData = tempVendorListData;
                     vendorListData.clear();
                     vendorListData.addAll(tempVendorListData);
@@ -269,6 +280,9 @@ public class ChatFragment extends Fragment {
                 Toast.makeText(getContext(), "Parsing error", Toast.LENGTH_SHORT).show();
             }
         }, error -> {
+            if (refresh) {
+                binding.swipeRefreshLayout.setRefreshing(false);
+            }
             checkListStatus();
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());

@@ -77,9 +77,9 @@ public class SplashActivity extends BaseActivity {
             Map<String, String> params = new HashMap<>();
             params.put("settings", "settings");
             params.put("get_maintenance", "get_maintenance");
-            Log.e("SPLASHgetMaintenance", "getMaintenance params : " + params);
+            Log.e(TAG, "getMaintenance params : " + params);
             CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.SETTINGS, params, response -> {
-                Log.e("SPLASHgetMaintenance", "getMaintenance Response : " + response.toString());
+                Log.e(TAG, "getMaintenance Response : " + response.toString());
                 try {
                     boolean status = response.getBoolean("status");
                     if (status) {
@@ -93,12 +93,12 @@ public class SplashActivity extends BaseActivity {
                         showMaintenanceDialog();
                     }
                 } catch (JSONException e) {
-                    Log.e("SPLASH", "JSONException Error: " + e);
+                    Log.e(TAG, "JSONException Error: " + e);
                     e.printStackTrace();
                     showMaintenanceDialog();
                 }
             }, error -> {
-                VolleyLog.e("SPLASH", "Error: " + error.getMessage());
+                Log.e(TAG, "Volley Error: " + error.getMessage());
                 if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                 }
@@ -174,11 +174,11 @@ public class SplashActivity extends BaseActivity {
         params.put("onesignalid", oneSignalPlayerID);
         params.put("status", "1");
 
-        Log.e(TAG, "getProfileData: " + params);
+        Log.e(TAG, "getDetails params: " + params);
         //progressDialog.show();
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.LOGIN_API, params, response -> {
-            Log.d("SPLASHSC12", response.toString());
+            Log.d(TAG, "getDetails response: " + response.toString());
 
             try {
                 boolean status = response.getBoolean("status");
@@ -238,17 +238,18 @@ public class SplashActivity extends BaseActivity {
                                     acc_type, pan_no, pan_on_name, dob, profile_status, vendor_id, gstNumber, jsonArray);
                             gotoNextActivity();
                         } else {
-                            Log.e("SPLASH", "onResponse: errooooooooorrrr");
+                            Log.e(TAG, "onResponse: errooooooooorrrr");
                         }
                     }
-                }
+                }else {Constant.goToNextActivity(activity, LoginActivity.class);
+                finish();}
             } catch (JSONException e) {
                 gotoNextActivity();
                 e.printStackTrace();
             }
         }, error -> {
             gotoNextActivity();
-            VolleyLog.d("SPLASH", "Error: " + error.getMessage());
+            Log.d(TAG, "Volley Error: " + error.getMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }

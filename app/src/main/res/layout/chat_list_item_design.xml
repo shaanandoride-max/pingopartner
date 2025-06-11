@@ -39,6 +39,15 @@
                 android:textSize="16dp" />
 
             <TextView
+                android:id="@+id/receiverPaidText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Paid"
+                android:visibility="gone"
+                android:layout_marginBottom="5dp"
+                android:textSize="12dp" />
+
+            <TextView
                 android:id="@+id/receiverTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -101,12 +110,49 @@
                 android:textSize="16dp" />
 
             <TextView
+                android:id="@+id/senderPaidText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Paid"
+                android:visibility="gone"
+                android:layout_marginBottom="5dp"
+                android:textSize="12dp" />
+
+            <TextView
                 android:id="@+id/senderTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start"
                 android:text="TextView"
                 android:textSize="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/shareImageButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="@font/roboto_slab_bold"
+                android:text="Share Images"
+                android:textAllCaps="false"
+                android:textSize="11dp"
+                android:visibility="gone"
+                app:backgroundTint="@color/dot_dark_screen4"
+                app:cornerRadius="24dp"
+                app:elevation="@dimen/_8sdp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/shareContentButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="@font/roboto_slab_bold"
+                android:text="Share Content"
+                android:textAllCaps="false"
+                android:textSize="11dp"
+                android:visibility="gone"
+                app:backgroundTint="@color/dot_dark_screen4"
+                app:cornerRadius="24dp"
+                app:elevation="@dimen/_8sdp" />
         </LinearLayout>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

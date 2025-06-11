@@ -73,7 +73,7 @@ public class BankDetailsPage extends AppCompatActivity {
             toolbar.setNavigationOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    onBackPressed();
+                    BaseUrl.nextPage(BankDetailsPage.this, ProfileDetails.class);
                 }
             });
         } catch (Exception e) {
@@ -149,7 +149,8 @@ public class BankDetailsPage extends AppCompatActivity {
 
                     Session session = new Session(BankDetailsPage.this);
                     session.updateBankDetails(account_no, benificiary_name, bank_name, bank_branch, ifsc_code, upi_id);
-                    onBackPressed();
+
+                    checkOtherPages();
                 } else {
                     Constant.showToast(BankDetailsPage.this, "Something Went Wrong...", 1);
                 }
@@ -176,5 +177,21 @@ public class BankDetailsPage extends AppCompatActivity {
 
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void checkOtherPages() {
+        /*if (!BaseUrl.checkProfileStages(BankDetailsPage.this, "1")){
+            BaseUrl.nextPage(BankDetailsPage.this, ProfileActivity.class);
+        } else*/ if (!BaseUrl.checkProfileStages(BankDetailsPage.this, "2")){
+            BaseUrl.nextPage(BankDetailsPage.this, CompanyDetails.class);
+        }else if (!BaseUrl.checkProfileStages(BankDetailsPage.this, "4")){
+            BaseUrl.nextPage(BankDetailsPage.this, UserDocumentPage.class);
+        }else BaseUrl.nextPage(BankDetailsPage.this, ProfileDetails.class);
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        BaseUrl.nextPage(BankDetailsPage.this, ProfileDetails.class);
     }
 }

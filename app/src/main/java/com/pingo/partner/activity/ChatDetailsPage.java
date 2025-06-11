@@ -88,6 +88,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
 
     boolean isPosted;
     ChatItemModel chatItemForPayment;
+    BookingModel bookingModel;
 
 
     @Override
@@ -159,7 +160,6 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             receiverId = getIntent().getStringExtra("receiverId");
             bookingId = getIntent().getStringExtra("bookingId");
             isPosted = getIntent().getBooleanExtra("isPosted", false);
-            getChatList(senderId, receiverId, bookingId);
 
             getBookingList(bookingId);
 
@@ -199,7 +199,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             @Override
             public void run() {
                 try {
-                    getChatList(senderId, receiverId, bookingId);
+                    getChatList(senderId, receiverId, bookingId, false);
                     handler.postDelayed(this, 1000); // Re-run every 3 seconds
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -210,7 +210,116 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
     }
 
 
-    private void getChatList(String senderId, String receiverId, String bookingId) {
+    private void getChatList(String senderId, String receiverId, String bookingId, boolean isReset) {
+        if (isReset) {
+            showProgressDialog();
+        }
+
+        String tag_json_obj = "json_ChatList_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("get_chat", "get_chat");
+        params.put("sender_id", senderId);
+        params.put("reciver_id", receiverId);
+        params.put("booking_id", bookingId);
+
+        Log.d(TAG, "getChatList params: " + String.valueOf(params));
+
+        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.VENDOR_CHAT, params, response -> {
+            try {
+                // Check the "status" key in response
+                Log.d(TAG, "getChatList response: " + String.valueOf(response));
+                boolean status = response.getBoolean("status");
+                boolean bookingStatus = false;
+                if (response.has("booking_status")) {
+                    bookingStatus = response.getBoolean("booking_status");
+                }
+
+                Log.d(TAG, "getChatList response: " + String.valueOf(response));
+                if( bookingStatus && (bookingModel != null && !bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) && !Constant.getString(ChatDetailsPage.this, Session.VENDOR_ID).equalsIgnoreCase(bookingModel.getPost_by_id()) &&
+                        !Constant.getString(ChatDetailsPage.this, Session.VENDOR_ID).equalsIgnoreCase(bookingModel.getVendor_id())){
+                    bookingStatus = false;
+                }
+
+
+                if (bookingStatus) {
+                    binding.sendMessageLayout.setVisibility(View.VISIBLE);
+                    binding.chatStatus.setVisibility(View.GONE);
+                } else {
+                    binding.chatStatus.setVisibility(View.VISIBLE);
+                    binding.sendMessageLayout.setVisibility(View.GONE);
+                    binding.shareDetailsButton.setVisibility(View.GONE);
+                    binding.assignPaymentLayout.setVisibility(View.GONE);
+                }
+
+                if (status) {
+                    // Parse the JSON array under the key "0"
+                    Gson gson = new Gson();
+                    Type listType = new TypeToken<ArrayList<ChatItemModel>>() {
+                    }.getType();
+                    ArrayList<ChatItemModel> tempList = gson.fromJson(response.getJSONArray("0").toString(), listType);
+
+                    for (ChatItemModel chatItemModel : tempList) {
+                        if (chatItemModel.getFile() != null && !chatItemModel.getFile().isEmpty() && !chatItemModel.getFile().equalsIgnoreCase("[]")) {
+                            showDetailsPage = false;
+                            break;
+                        }
+                    }
+
+                    Log.d(TAG, "showDetailsPage:- " + String.valueOf(showDetailsPage) + " isPosted:- " + String.valueOf(isPosted) + " bookingStatus:- " + String.valueOf(bookingStatus));
+
+                    if (showDetailsPage && !isPosted && bookingStatus) {
+                        binding.shareDetailsButton.setVisibility(View.VISIBLE);
+                    } else if (!showDetailsPage && !isPosted && bookingStatus) {
+                        binding.shareDetailsButton.setVisibility(View.GONE);
+                    }
+
+                    if (isReset) {
+                        chatList.clear(); // Clear old data
+                        chatList.addAll(tempList); // Add new data
+                        try {
+                            chatListAdapter.notifyDataSetChanged(); // Notify adapter
+                            binding.vendorRecyclerView.scrollToPosition(chatList.size() - 1);
+                        } catch (Exception e) {
+//                            throw new RuntimeException(e);
+                        }
+                    } else {
+                        if (chatList.size() != tempList.size()) {
+                            getChatList(senderId, receiverId, bookingId, true);
+                        }
+                    }
+                    // Now `vendorList` contains the parsed data
+                    // You can use `vendorList` in your ArrayList<VendorListItemModel> as needed
+                } else {
+                    binding.sendMessageLayout.setVisibility(View.VISIBLE);
+                    binding.chatStatus.setVisibility(View.GONE);
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+                Toast.makeText(ChatDetailsPage.this, "Parsing error", Toast.LENGTH_SHORT).show();
+//                throw new RuntimeException(e);
+            }
+
+            hideProgressDialog();
+        }, error -> {
+            hideProgressDialog();
+            error.printStackTrace();
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    /*private void getChatList(String senderId, String receiverId, String bookingId) {
         String tag_json_obj = "json_ChatList_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_chat", "get_chat");
@@ -269,10 +378,10 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                     }
                     // Now `vendorList` contains the parsed data
                     // You can use `vendorList` in your ArrayList<VendorListItemModel> as needed
-                } /*else {
+                } *//*else {
                     // Handle the case where status is false
                     Toast.makeText(ChatDetailsPage.this, "Failed to fetch data", Toast.LENGTH_SHORT).show();
-                }*/
+                }*//*
             } catch (JSONException e) {
                 e.printStackTrace();
                 Toast.makeText(ChatDetailsPage.this, "Parsing error", Toast.LENGTH_SHORT).show();
@@ -293,7 +402,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
 
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
-    }
+    }*/
 
     private void addMessage(String senderId, String receiverId, String bookingId, String message, String assignPrice) {
         String tag_json_obj = "json_addMessage_req";
@@ -531,7 +640,9 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                                 model.setCustomer_contact(jsonObject.getString("user_contact"));
 
                             setData(model);
-                            Log.d("getBookingListData", "working");
+                            bookingModel = model;
+                            chatListAdapter.updateAdapter(model);
+                            getChatList(senderId, receiverId, bookingId, true);
                             break;
                         }
                     }
@@ -594,15 +705,24 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         if (bookingModel.getCab_type() != null) {
             binding.bookingCabType.setText(bookingModel.getCab_type());
         }
-        if (bookingModel.getPrice() != null) {
+
+        if (bookingModel.getPrice() != null && !bookingModel.getPrice().equalsIgnoreCase("0")) {
             binding.bookingPrice.setText(getResources().getString(R.string.currency) + bookingModel.getPrice());
+        } else {
+            binding.bookingPriceLayout.setVisibility(View.GONE);
         }
 
         int vendorAmount = (Integer.parseInt(bookingModel.getPrice()) - Integer.parseInt(bookingModel.getAdmin_commission()));
         binding.vendorPrice.setText(getResources().getString(R.string.currency) + vendorAmount);
 
-        if (bookingModel.getAdmin_commission() != null) {
+        if (vendorAmount <= 0) {
+            binding.vendorPriceLayout.setVisibility(View.GONE);
+        }
+
+        if (bookingModel.getAdmin_commission() != null && !bookingModel.getAdmin_commission().equalsIgnoreCase("0")) {
             binding.vendorCommission.setText(getResources().getString(R.string.currency) + bookingModel.getAdmin_commission());
+        } else {
+            binding.commissionLayout.setVisibility(View.GONE);
         }
 
         if (isPosted) {
@@ -889,7 +1009,8 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                 if (responseObject.getJSONObject("orders").has("error")){
                     Log.d(TAG, "attemptWallet response error");
                     Constant.showToast(ChatDetailsPage.this, "Server not responding, please try after some time", 1);
-                    BaseUrl.transactionFailed(TAG, ChatDetailsPage.this, chatItem.getAssign_price(), "Cab Payment",  "razorpay key not working");
+                    BaseUrl.transactionFailed(TAG, ChatDetailsPage.this, chatItem.getAssign_price(), "Cab Payment",
+                            "razorpay key not working");
                     return;
                 }
 

@@ -77,7 +77,7 @@ public class UserDocumentPage extends AppCompatActivity {
             toolbar.setNavigationOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    onBackPressed();
+                    BaseUrl.nextPage(UserDocumentPage.this, ProfileDetails.class);
                 }
             });
         } catch (Exception e) {
@@ -226,7 +226,8 @@ public class UserDocumentPage extends AppCompatActivity {
 
                     Session session = new Session(UserDocumentPage.this);
                     session.updateUserDocument(adhaar_front, adhaar_back);
-                    onBackPressed();
+
+                    checkOtherPages();
                 } else {
                     Constant.showToast(UserDocumentPage.this, "Something Went Wrong...", 1);
                 }
@@ -253,5 +254,21 @@ public class UserDocumentPage extends AppCompatActivity {
 
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void checkOtherPages() {
+        /*if (!BaseUrl.checkProfileStages(UserDocumentPage.this, "1")){
+            BaseUrl.nextPage(UserDocumentPage.this, ProfileActivity.class);
+        } else*/ if (!BaseUrl.checkProfileStages(UserDocumentPage.this, "2")){
+            BaseUrl.nextPage(UserDocumentPage.this, CompanyDetails.class);
+        }else if (!BaseUrl.checkProfileStages(UserDocumentPage.this, "3")){
+            BaseUrl.nextPage(UserDocumentPage.this, BankDetailsPage.class);
+        }else BaseUrl.nextPage(UserDocumentPage.this, ProfileDetails.class);
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        BaseUrl.nextPage(UserDocumentPage.this, ProfileDetails.class);
     }
 }

@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -24,6 +25,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.cardview.widget.CardView;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -44,11 +46,15 @@ import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.gson.Gson;
+import com.onesignal.OneSignal;
 import com.pingo.partner.App;
 import com.pingo.partner.R;
+import com.pingo.partner.activity.BankDetailsPage;
 import com.pingo.partner.activity.CallListPage;
 import com.pingo.partner.activity.CityActivity;
+import com.pingo.partner.activity.CompanyDetails;
 import com.pingo.partner.activity.DonationPage;
 import com.pingo.partner.activity.DriverJobActivity;
 import com.pingo.partner.activity.ForSalePage;
@@ -57,6 +63,8 @@ import com.pingo.partner.activity.LeadsBookingDetail;
 import com.pingo.partner.activity.MainActivity;
 import com.pingo.partner.activity.Membership;
 import com.pingo.partner.activity.MyDriversAndCabs;
+import com.pingo.partner.activity.ProfileActivity;
+import com.pingo.partner.activity.UserDocumentPage;
 import com.pingo.partner.activity.availablecars.AllAvailCars;
 import com.pingo.partner.activity.postbookings.AllPostBookings;
 import com.pingo.partner.activity.postbookings.PostNewRide;
@@ -94,7 +102,7 @@ public class HomeFragment extends Fragment {
     private Context activity;
     private ProgressDialog progressDialog;
     private HomeFragment fragment;
-    private TextView pendingText;
+    private TextView pendingText, profileSteps;
 
     private ViewPager mPager;
     private ArrayList<Slider> sliderArrayList;
@@ -105,7 +113,8 @@ public class HomeFragment extends Fragment {
     private int currentPage = 0;
     private Timer swipeTimer;
 
-    LinearLayout listLayout;
+    LinearLayout listLayout, profileProgressStages;
+    FrameLayout profileProgress;
 
     String notificationBookingId = "";
 
@@ -121,8 +130,17 @@ public class HomeFragment extends Fragment {
     ImageView postBookingButtonImage, freeVehicleButtonImage, memberShipButtonImage, temp,
             driverJobButtonImage, cabDriverButtonImage, InvoiceButtonImage, forSaleButtonImage;
 
+    ExtendedFloatingActionButton extendedFloatingActionButton;
+    Session session;
+    CardView profileProgressStagesCard;
+
     public HomeFragment() {
         // Required empty public constructor
+    }
+
+    public HomeFragment(ExtendedFloatingActionButton extendedFloatingActionButton) {
+        // Required empty public constructor
+        this.extendedFloatingActionButton = extendedFloatingActionButton;
     }
 
     @SuppressLint("MissingInflatedId")
@@ -132,6 +150,8 @@ public class HomeFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_home, container, false);
         activity = getActivity();
+
+        session = new Session(getActivity());
 
         if (getArguments() != null) {
             try {
@@ -161,6 +181,7 @@ public class HomeFragment extends Fragment {
         forSaleButtonImage = view.findViewById(R.id.forSaleButtonImage);
         allBooking = view.findViewById(R.id.allBooking);
         leadsBooking = view.findViewById(R.id.leadsBooking);
+        profileProgressStagesCard = view.findViewById(R.id.profileProgressStagesCard);
 
 
         fragment = this;
@@ -169,6 +190,9 @@ public class HomeFragment extends Fragment {
         pendingText = view.findViewById(R.id.pending_text);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
         listLayout = view.findViewById(R.id.listLayout);
+        profileProgressStages = view.findViewById(R.id.profileProgressStages);
+        profileProgress = view.findViewById(R.id.profileProgress);
+        profileSteps = view.findViewById(R.id.profileSteps);
         radio = view.findViewById(R.id.radio);
 
         radio.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
@@ -190,14 +214,38 @@ public class HomeFragment extends Fragment {
             }
         });
 
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                super.onScrolled(recyclerView, dx, dy);
+
+                if (extendedFloatingActionButton != null) {
+                    // Shrink on scroll down
+                    if (dy > 12 && extendedFloatingActionButton.isExtended()) {
+                        extendedFloatingActionButton.shrink();
+                    }
+
+                    // Extend on scroll up
+                    if (dy < -12 && !extendedFloatingActionButton.isExtended()) {
+                        extendedFloatingActionButton.extend();
+                    }
+
+                    // Extend when completely at the top
+                    if (!recyclerView.canScrollVertically(-1)) {
+                        extendedFloatingActionButton.extend();
+                    }
+                }
+            }
+        });
+
         View topLayout = view.findViewById(R.id.topLayout);
         TextView viewMore = view.findViewById(R.id.viewMore);
 
         viewMore.setOnClickListener(view1 -> {
-            if (topLayout.getVisibility() == View.VISIBLE){
+            if (topLayout.getVisibility() == View.VISIBLE) {
                 topLayout.setVisibility(View.GONE);
                 viewMore.setText("View More");
-            }else {
+            } else {
                 topLayout.setVisibility(View.VISIBLE);
                 viewMore.setText("View Less");
             }
@@ -245,9 +293,6 @@ public class HomeFragment extends Fragment {
         });*/
 
 
-
-
-
         LinearLayout lvl_itemclick = view.findViewById(R.id.lvl_itemclick);
         lvl_itemclick.setOnClickListener(view1 -> {
             getActivity().overridePendingTransition(R.anim.enter, R.anim.exit);
@@ -292,25 +337,104 @@ public class HomeFragment extends Fragment {
         });
 
 
-
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);
         recyclerView.setAdapter(bookingAdapter);
         refreshLayout.setRefreshing(true);
         refreshLayout.setOnRefreshListener(() -> {
-            Log.d(TAG, "selectedTab: "+selectedTab);
+            Log.d(TAG, "selectedTab: " + selectedTab);
             setHomeIcons();
             HomeFragment.this.GetSlider(view);
             if (selectedTab == 0) {
                 getBookingList(Constant.getString(activity, Session.VENDOR_ID));
-            }else {
+            } else {
                 getLeadsBookingList(notificationBookingId);
             }
         });
         setHomeIcons();
         GetSlider(view);
         getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+        setProfileStages();
         return view;
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void setProfileStages(){
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("get_profile_complete_status", "get_profile_complete_status");
+        Log.d(TAG, "setProfileStages params: "+params);
+        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.APP_SETTINGS, params, response -> {
+            Log.d(TAG, "setProfileStages response: " + response.toString());
+            try {
+                if (response.getBoolean("status") && response.getJSONObject("msg").getBoolean("vendor_profile_complete_status")) {
+
+                    int profileCompleteFieldCount = 0;
+                    // set basic details filed complete count
+                    String profileFieldCount = "/4";
+
+                    if (BaseUrl.checkProfileStages(getContext(), "1")){
+                        profileCompleteFieldCount ++;
+                    }
+
+                    if (BaseUrl.checkProfileStages(getContext(), "2")){
+                        profileCompleteFieldCount ++;
+                    }
+
+                    if (BaseUrl.checkProfileStages(getContext(), "3")){
+                        profileCompleteFieldCount ++;
+                    }
+
+                    if (BaseUrl.checkProfileStages(getContext(), "4")){
+                        profileCompleteFieldCount ++;
+                    }
+
+
+                    if (profileCompleteFieldCount != 4){
+                        // Get current layout params and cast to LinearLayout.LayoutParams
+                        LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) profileProgress.getLayoutParams();
+
+// Set the new weight (e.g., 2 out of 4 total weightSum)
+                        layoutParams.weight = profileCompleteFieldCount;  // Set this to whatever proportion you want
+
+// Re-apply the updated layout params
+                        profileProgress.setLayoutParams(layoutParams);
+
+                        profileSteps.setText(profileCompleteFieldCount+profileFieldCount);
+                        profileProgressStagesCard.setVisibility(View.VISIBLE);
+                    }else profileProgressStagesCard.setVisibility(View.GONE);
+
+                    profileProgressStagesCard.setOnClickListener(view -> {
+                        if (!BaseUrl.checkProfileStages(getContext(), "1")){
+                            BaseUrl.nextPage(getActivity(), ProfileActivity.class);
+                        }else if (!BaseUrl.checkProfileStages(getContext(), "2")){
+                            BaseUrl.nextPage(getActivity(), CompanyDetails.class);
+                        }else if (!BaseUrl.checkProfileStages(getContext(), "3")){
+                            BaseUrl.nextPage(getActivity(), BankDetailsPage.class);
+                        }else if (!BaseUrl.checkProfileStages(getContext(), "4")){
+                            BaseUrl.nextPage(getActivity(), UserDocumentPage.class);
+                        }
+                    });
+                } else {
+                    Log.e(TAG, "Failed to set Profile Stages");
+                }
+            } catch (JSONException e) {
+                Log.e(TAG, "Failed to set Profile Stages");
+//                throw new RuntimeException(e);
+            }
+        }, error -> {
+            error.printStackTrace();
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+            BaseUrl.hideProgressDialog(progressDialog);
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
     private void GetSlider(View view) {
@@ -363,7 +487,8 @@ public class HomeFragment extends Fragment {
 
                             mPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
                                 @Override
-                                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {}
+                                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                                }
 
                                 @Override
                                 public void onPageSelected(int position) {
@@ -373,7 +498,8 @@ public class HomeFragment extends Fragment {
                                 }
 
                                 @Override
-                                public void onPageScrollStateChanged(int state) {}
+                                public void onPageScrollStateChanged(int state) {
+                                }
                             });
                         }
                     } catch (JSONException e) {
@@ -410,7 +536,7 @@ public class HomeFragment extends Fragment {
         Log.e(TAG, "getBookingList: " + params);
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
-            Log.d(TAG, " getBookingList:- "+response.toString());
+            Log.d(TAG, " getBookingList:- " + response.toString());
             try {
                 if (refreshLayout != null) {
                     refreshLayout.setRefreshing(false);
@@ -478,7 +604,7 @@ public class HomeFragment extends Fragment {
                         if (jsonObject.has("extra_price"))
                             model.setExtra_price(jsonObject.getString("extra_price"));*/
 
-                        if (model.getStatus().equalsIgnoreCase("confirmed")|| model.getStatus().equalsIgnoreCase("vendor_pass")){
+                        if (model.getStatus().equalsIgnoreCase("confirmed") || model.getStatus().equalsIgnoreCase("vendor_pass")) {
                             Log.e("json_filter", "onSuccess: " + jsonObject);
 
                             model.setBookingOwnerType("Pingo");
@@ -486,7 +612,7 @@ public class HomeFragment extends Fragment {
                         }
                     }
 
-                    if (bookingModels.isEmpty() || bookingModels.size() > listCount){
+                    if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
                         setListAdapter();
                     }
 
@@ -614,7 +740,7 @@ public class HomeFragment extends Fragment {
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.OTHER_API, params, response -> {
-            Log.d(TAG, " RESPONSE:- "+response.toString());
+            Log.d(TAG, " RESPONSE:- " + response.toString());
 
             try {
                 boolean status = response.getBoolean("status");
@@ -633,7 +759,7 @@ public class HomeFragment extends Fragment {
                             }
                         }
                     }
-                }else {
+                } else {
                     Constant.showToast(getActivity(), response.getString("message"), 1);
                 }
             } catch (JSONException e) {
@@ -655,7 +781,7 @@ public class HomeFragment extends Fragment {
 
     }
 
-    public void getOthersAppBookings(String baseUrl,String bookingUrl){
+    public void getOthersAppBookings(String baseUrl, String bookingUrl) {
         String tag_json_obj1 = "json_other_api_req";
         Map<String, String> params1 = new HashMap<String, String>();
         params1.put("get_booking", "fetch");
@@ -679,7 +805,7 @@ public class HomeFragment extends Fragment {
                                 jsonObject.getString("status").equalsIgnoreCase("confirmed")) {
                             BookingModel model = new Gson().fromJson(jsonObject.toString().replaceAll("\\n", ""), BookingModel.class);
                             model.setBookingOwnerType("CabZ");
-                            model.setImage(baseUrl+model.getImage());
+                            model.setImage(baseUrl + model.getImage());
                             bookingModels.add(model);
                         }
                     }
@@ -719,7 +845,7 @@ public class HomeFragment extends Fragment {
 
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.Leads, params, response -> {
-            Log.d(TAG,"getLeadsBookingList: "+ response.toString());
+            Log.d(TAG, "getLeadsBookingList: " + response.toString());
 
             try {
                 // Check if the status is true
@@ -743,10 +869,10 @@ public class HomeFragment extends Fragment {
                         model.setCreated_at(leadJson.getString("created_at"));
 
 
-                        if (!id.isEmpty() && id.equalsIgnoreCase(leadJson.getString("id"))){
-                            Log.d(TAG,"LeadsNewBookingId: "+"id:- "+ leadJson.getString("id") + " notificationBookingId:- "+id);
-                            Log.d(TAG,"LeadsNewBookingId: "+ "Received data: " + " id:- "+model.getId()+ " pickup_address:- "+
-                                    model.getBooking_from()+" drop_address:- "+model.getBooking_to()+" message:- "+model.getMessage());
+                        if (!id.isEmpty() && id.equalsIgnoreCase(leadJson.getString("id"))) {
+                            Log.d(TAG, "LeadsNewBookingId: " + "id:- " + leadJson.getString("id") + " notificationBookingId:- " + id);
+                            Log.d(TAG, "LeadsNewBookingId: " + "Received data: " + " id:- " + model.getId() + " pickup_address:- " +
+                                    model.getBooking_from() + " drop_address:- " + model.getBooking_to() + " message:- " + model.getMessage());
                             Intent serviceIntent = new Intent(getContext(), LeadsBookingDetail.class);
                             serviceIntent.putExtra("bookingData", model);
                             activity.startActivity(serviceIntent);
@@ -758,7 +884,7 @@ public class HomeFragment extends Fragment {
 
                     }
 
-                    if (bookingModels.isEmpty() || bookingModels.size() > listCount){
+                    if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
                         setListAdapter();
                     }
                     // Now you can use the leadBookings ArrayList as needed
@@ -788,7 +914,7 @@ public class HomeFragment extends Fragment {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    public void setListAdapter(){
+    public void setListAdapter() {
         if (refreshLayout != null) {
             refreshLayout.setRefreshing(false);
         }
@@ -816,7 +942,7 @@ public class HomeFragment extends Fragment {
                 BaseUrl.HOME_ICONS, params, new Response.Listener<JSONObject>() {
             @Override
             public void onResponse(JSONObject response) {
-                Log.d("TAG", "setHomeIcons :- " +response.toString());
+                Log.d("TAG", "setHomeIcons :- " + response.toString());
                 try {
                     boolean status = response.getBoolean("status");
                     if (status) {
@@ -824,42 +950,42 @@ public class HomeFragment extends Fragment {
 
                         for (int i = 0; i < iconsObjectList.length(); i++) {
                             JSONObject iconObject = iconsObjectList.getJSONObject(i);
-                            if (iconObject.getString("title").equalsIgnoreCase("0")){
+                            if (iconObject.getString("title").equalsIgnoreCase("0")) {
                                 Glide.with(requireContext())
                                         .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
                                         .placeholder(R.drawable.arm_up) // Placeholder image
                                         .into(postBookingButtonImage);
-                            }else if (iconObject.getString("title").equalsIgnoreCase("1")){
+                            } else if (iconObject.getString("title").equalsIgnoreCase("1")) {
                                 Glide.with(requireContext())
                                         .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
                                         .placeholder(R.drawable.car) // Placeholder image
                                         .into(freeVehicleButtonImage);
-                            }else if (iconObject.getString("title").equalsIgnoreCase("2")){
+                            } else if (iconObject.getString("title").equalsIgnoreCase("2")) {
                                 Glide.with(requireContext())
                                         .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
                                         .placeholder(R.drawable.membership_icon) // Placeholder image
                                         .into(memberShipButtonImage);
-                            }else if (iconObject.getString("title").equalsIgnoreCase("3")){
+                            } else if (iconObject.getString("title").equalsIgnoreCase("3")) {
                                 Glide.with(requireContext())
                                         .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
                                         .placeholder(R.drawable.membership_icon) // Placeholder image
                                         .into(temp);
-                            }else if (iconObject.getString("title").equalsIgnoreCase("4")){
+                            } else if (iconObject.getString("title").equalsIgnoreCase("4")) {
                                 Glide.with(requireContext())
                                         .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
                                         .placeholder(R.drawable.driver) // Placeholder image
                                         .into(driverJobButtonImage);
-                            }else if (iconObject.getString("title").equalsIgnoreCase("5")){
+                            } else if (iconObject.getString("title").equalsIgnoreCase("5")) {
                                 Glide.with(requireContext())
                                         .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
                                         .placeholder(R.drawable.group) // Placeholder image
                                         .into(cabDriverButtonImage);
-                            }else if (iconObject.getString("title").equalsIgnoreCase("6")){
+                            } else if (iconObject.getString("title").equalsIgnoreCase("6")) {
                                 Glide.with(requireContext())
                                         .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
                                         .placeholder(R.drawable.invoice_icon) // Placeholder image
                                         .into(InvoiceButtonImage);
-                            }else if (iconObject.getString("title").equalsIgnoreCase("7")){
+                            } else if (iconObject.getString("title").equalsIgnoreCase("7")) {
                                 Glide.with(requireContext())
                                         .load(BaseUrl.BASE_URL + iconObject.getString("icon")) // Load first icon
                                         .placeholder(R.drawable.car) // Placeholder image

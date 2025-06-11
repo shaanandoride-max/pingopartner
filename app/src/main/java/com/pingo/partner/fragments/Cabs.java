@@ -14,6 +14,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
@@ -30,6 +31,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import android.os.Environment;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.util.Log;
@@ -51,6 +53,10 @@ import com.android.volley.Request;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyLog;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
 import com.pingo.partner.R;
@@ -76,6 +82,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -85,15 +93,13 @@ public class Cabs extends Fragment {
     Activity activity;
     View view;
 
-    String rcImagePath,path_back;
+    String rcImagePath, path_back;
     String path_cf;
     String path_cb;
     ImageView ivRcPhoto, cabRcbackImage;
     private RecyclerView recyclerView;
     private MaterialButton floatingActionButton;
-    private File file_back;
-    private File file_cf;
-    private File file_cb;
+    private File rcFile, file_back, file_cf, file_cb;
     private CabListAdapter cabListAdapter;
     private ProgressDialog progressDialog;
     private final List<CabListModel> cabListModelsList = new ArrayList<>();
@@ -111,8 +117,7 @@ public class Cabs extends Fragment {
     int CABBACK_IMAGE_REQUEST_CODE = 104;
 
 
-
-    public Cabs (Activity activity){
+    public Cabs(Activity activity) {
         this.activity = activity;
     }
 
@@ -337,43 +342,35 @@ public class Cabs extends Fragment {
         }
         BaseUrl.showProgressDialog(progressDialog);
         MultipartBody.Builder multipartBody = new MultipartBody.Builder().setType(MultipartBody.FORM);
-        if (isUpdate) {
-            if (file_back != null) {
-                RequestBody requestFileback = RequestBody.create(file_back, MediaType.parse(path_back.substring(path_back.lastIndexOf(".") + 1)));
-                multipartBody.addFormDataPart("rc_img_back", path_back.substring(path_back.lastIndexOf("/") + 1), requestFileback);
-            }
-            if (file_cf != null) {
-                RequestBody requestFile2 = RequestBody.create(file_cf, MediaType.parse(path_cf.substring(path_cf.lastIndexOf(".") + 1)));
-                multipartBody.addFormDataPart("cab_image", path_cf.substring(path_cf.lastIndexOf("/") + 1), requestFile2);
-            }
 
-            if (file_cb != null) {
-                RequestBody requestFile3 = RequestBody.create(file_cb, MediaType.parse(path_cb.substring(path_cb.lastIndexOf(".") + 1)));
-                multipartBody.addFormDataPart("cab_back_img", path_cb.substring(path_cb.lastIndexOf("/") + 1), requestFile3);
-            }
-            multipartBody.addFormDataPart("update_cab", "anything")
-                    .addFormDataPart("id", vendorId)
-                    .addFormDataPart("cab_id", cabId)
-                    .addFormDataPart("cab_model", cabModel)
-                    .addFormDataPart("rc_no", rc_number);
-        } else {
-            if (rcImagePath != null) {
-                RequestBody requestFile = RequestBody.create(file_back, MediaType.parse(rcImagePath.substring(rcImagePath.lastIndexOf(".") + 1)));
-                RequestBody requestFileback = RequestBody.create(file_back, MediaType.parse(path_back.substring(path_back.lastIndexOf(".") + 1)));
-                RequestBody requestFile2 = RequestBody.create(file_cf, MediaType.parse(path_cf.substring(path_cf.lastIndexOf(".") + 1)));
-                RequestBody requestFile3 = RequestBody.create(file_cb, MediaType.parse(path_cb.substring(path_cb.lastIndexOf(".") + 1)));
-                multipartBody
-                        .addFormDataPart("rc_img", rcImagePath.substring(rcImagePath.lastIndexOf("/") + 1), requestFile)
-                        .addFormDataPart("rc_img_back", path_back.substring(path_back.lastIndexOf("/") + 1), requestFileback)
-                        .addFormDataPart("cab_img", path_cf.substring(path_cf.lastIndexOf("/") + 1), requestFile2)
-                        .addFormDataPart("cab_back_img", path_cb.substring(path_cb.lastIndexOf("/") + 1), requestFile3)
-                        .addFormDataPart("add_cab", "anything")
-                        .addFormDataPart("vendor_id", vendorId)
-                        .addFormDataPart("cab_id", cabId)
-                        .addFormDataPart("cab_model", cabModel)
-                        .addFormDataPart("rc_no", rc_number);
-            }
+        if (file_back != null) {
+            RequestBody requestFile1 = RequestBody.create(rcFile, MediaType.parse(rcImagePath.substring(rcImagePath.lastIndexOf(".") + 1)));
+            multipartBody.addFormDataPart("rc_img", rcImagePath.substring(rcImagePath.lastIndexOf("/") + 1), requestFile1);
+        }if (file_back != null) {
+            RequestBody requestFile2 = RequestBody.create(file_back, MediaType.parse(path_back.substring(path_back.lastIndexOf(".") + 1)));
+            multipartBody.addFormDataPart("rc_img_back", path_back.substring(path_back.lastIndexOf("/") + 1), requestFile2);
         }
+        if (file_cf != null) {
+            RequestBody requestFile3 = RequestBody.create(file_cf, MediaType.parse(path_cf.substring(path_cf.lastIndexOf(".") + 1)));
+            multipartBody.addFormDataPart("cab_image", path_cf.substring(path_cf.lastIndexOf("/") + 1), requestFile3);
+        }
+
+        if (file_cb != null) {
+            RequestBody requestFile4 = RequestBody.create(file_cb, MediaType.parse(path_cb.substring(path_cb.lastIndexOf(".") + 1)));
+            multipartBody.addFormDataPart("cab_back_img", path_cb.substring(path_cb.lastIndexOf("/") + 1), requestFile4);
+        }
+
+        if (isUpdate) {
+            multipartBody.addFormDataPart("update_cab", "anything")
+                    .addFormDataPart("id", vendorId);
+        } else {
+            multipartBody.addFormDataPart("add_cab", "anything")
+                    .addFormDataPart("vendor_id", vendorId);
+        }
+
+        multipartBody.addFormDataPart("cab_id", cabId);
+        multipartBody.addFormDataPart("cab_model", cabModel);
+        multipartBody.addFormDataPart("rc_no", rc_number);
         MultipartBody requestBody = multipartBody.build();
         attemptPost(requestBody);
     }
@@ -518,6 +515,41 @@ public class Cabs extends Fragment {
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == RCFRONT_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+            handleImagePick(data, isCamera, getImagePath(), getActivity(), ivRcPhoto, new Driver.FileCallback() {
+                @Override
+                public void onFileReady(File readyFile, String readyPath) {
+                    rcFile = readyFile;
+                    rcImagePath = readyPath;
+                }
+            });
+        } else if (requestCode == RCBACK_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+            handleImagePick(data, isCamera, getImagePath(), getActivity(), cabRcbackImage, new Driver.FileCallback() {
+                @Override
+                public void onFileReady(File readyFile, String readyPath) {
+                    file_back = readyFile;
+                    path_back = readyPath;
+                }
+            });
+        } else if (requestCode == CABFRONT_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+            handleImagePick(data, isCamera, getImagePath(), getActivity(), cabfront, new Driver.FileCallback() {
+                @Override
+                public void onFileReady(File readyFile, String readyPath) {
+                    file_cf = readyFile;
+                    path_cf = readyPath;
+                }
+            });
+        } else if (requestCode == CABBACK_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+            handleImagePick(data, isCamera, getImagePath(), getActivity(), cabback, new Driver.FileCallback() {
+                @Override
+                public void onFileReady(File readyFile, String readyPath) {
+                    file_cb = readyFile;
+                    path_cb = readyPath;
+                }
+            });
+        }
+
+
+        /*if (requestCode == RCFRONT_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
             if (isCamera) {
                 rcImagePath = getImagePath();
                 ivRcPhoto.setImageBitmap(decodeFile(rcImagePath));
@@ -549,7 +581,8 @@ public class Cabs extends Fragment {
             CompressFileData rcBackCompressedImageData = BaseUrl.compressImage(new File(path_back),1024);
             file_back = rcBackCompressedImageData.getFileFormat();
 
-        }else if (requestCode == CABFRONT_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+        }
+        else if (requestCode == CABFRONT_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
             if (isCamera) {
                 path_cf = getImagePath();
                 cabfront.setImageBitmap(decodeFile(path_cf));
@@ -563,10 +596,11 @@ public class Cabs extends Fragment {
             }
             Log.e("PATH", "onActivityResult: " + path_cf);
 
-            CompressFileData CBFrontCompressedImageData = BaseUrl.compressImage(new File(path_cf),1024);
+            CompressFileData CBFrontCompressedImageData = BaseUrl.compressImage(new File(path_cf), 1024);
             file_cf = CBFrontCompressedImageData.getFileFormat();
 
-        }else if (requestCode == CABBACK_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+        }
+        else if (requestCode == CABBACK_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
             if (isCamera) {
                 path_cb = getImagePath();
                 cabback.setImageBitmap(decodeFile(path_cb));
@@ -580,10 +614,72 @@ public class Cabs extends Fragment {
             }
             Log.e("PATH", "onActivityResult: " + path_cb);
 
-            CompressFileData CBBackCompressedImageData = BaseUrl.compressImage(new File(path_cb),1024);
+            CompressFileData CBBackCompressedImageData = BaseUrl.compressImage(new File(path_cb), 1024);
             file_cb = CBBackCompressedImageData.getFileFormat();
+        }*/
+    }
 
-        }
+    private void handleImagePick(Intent data, boolean isCamera, String cameraPath, Activity activity,
+                                 ImageView imageView, Driver.FileCallback callback) {
+        // Show progress dialog
+        progressDialog = new ProgressDialog(activity);
+        progressDialog.setMessage("Loading image...");
+        progressDialog.setCancelable(false);
+        progressDialog.show();
+
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Handler handler = new Handler(Looper.getMainLooper());
+
+        executor.execute(() -> {
+            String path;
+            if (isCamera) {
+                path = cameraPath;
+            } else {
+                path = getAbsolutePath(data.getData());
+            }
+
+            File imageFile = new File(path);
+
+            if (imageFile.length() > 1024 * 1024) {
+                imageFile = BaseUrl.compressImage(imageFile, 1024 * 1024).getFileFormat();
+            }
+
+            File finalFile = imageFile;
+            String finalPath = path;
+
+            handler.post(() -> {
+                // Load image with Glide and handle progress dialog dismissal
+                Glide.with(activity)
+                        .load(finalFile)
+                        .listener(new RequestListener<Drawable>() {
+                            @Override
+                            public boolean onLoadFailed(@Nullable GlideException e, Object model,
+                                                        Target<Drawable> target, boolean isFirstResource) {
+                                if (progressDialog.isShowing()) progressDialog.dismiss();
+                                Toast.makeText(activity, "Failed to load image", Toast.LENGTH_SHORT).show();
+                                return false;
+                            }
+
+                            @Override
+                            public boolean onResourceReady(Drawable resource, Object model,
+                                                           Target<Drawable> target,
+                                                           DataSource dataSource, boolean isFirstResource) {
+                                if (progressDialog.isShowing()) progressDialog.dismiss();
+                                return false;
+                            }
+                        })
+                        .into(imageView);
+
+                if (callback != null) {
+                    callback.onFileReady(finalFile, finalPath);
+                }
+            });
+        });
+    }
+
+
+    interface FileCallback {
+        void onFileReady(File readyFile, String readyPath);
     }
 
     public String getImagePath() {

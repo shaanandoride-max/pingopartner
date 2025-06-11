@@ -1,5 +1,6 @@
 package com.pingo.partner.activity;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -54,7 +55,7 @@ public class ProfileDetails extends AppCompatActivity {
             toolbar.setNavigationOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    onBackPressed();
+                    back();
                 }
             });
         } catch (Exception e) {
@@ -81,12 +82,107 @@ public class ProfileDetails extends AppCompatActivity {
             String ulr = BaseUrl.BASE_URL+session.getUserDetails().get(Session.PROFILE_IMAGE);
             Glide.with(this).load(ulr).into(binding.ProfilePic);
         }
+
+        setProfileFieldsInfo();
     }
 
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        back();
+    }
+
+    public void back(){
+        Intent mainPage = new Intent(ProfileDetails.this, MyProfilePage.class);
+        startActivity(mainPage);
+        finish();
+    }
 
     public void nextPage(Class nextActivityClass){
         Intent nextPage = new Intent(ProfileDetails.this, nextActivityClass);
         finish();
         startActivity(nextPage);
+    }
+
+    @SuppressLint("SetTextI18n")
+    public void setProfileFieldsInfo(){
+        // set basic details filed complete count
+        String basicDetailsFieldCount = "/8";
+        int basicDetailsCompleteFieldCount = 0;
+
+        basicDetailsCompleteFieldCount = checkField(basicDetailsCompleteFieldCount, Session.PROFILE_IMAGE);
+        basicDetailsCompleteFieldCount = checkField(basicDetailsCompleteFieldCount, Session.FULL_NAME);
+        basicDetailsCompleteFieldCount = checkField(basicDetailsCompleteFieldCount, Session.EMAIL);
+        basicDetailsCompleteFieldCount = checkField(basicDetailsCompleteFieldCount, Session.CONTACT);
+        basicDetailsCompleteFieldCount = checkField(basicDetailsCompleteFieldCount, Session.PINCODE);
+        basicDetailsCompleteFieldCount = checkField(basicDetailsCompleteFieldCount, Session.ADDRESS);
+        basicDetailsCompleteFieldCount = checkField(basicDetailsCompleteFieldCount, Session.CITY);
+        basicDetailsCompleteFieldCount = checkField(basicDetailsCompleteFieldCount, Session.STATE);
+
+
+        if (basicDetailsCompleteFieldCount == 8){
+            binding.basicDetailsComplete.setVisibility(View.VISIBLE);
+        }else {
+            binding.basicDetailsComplete.setVisibility(View.GONE);
+            binding.basicDetailsFields.setText(basicDetailsCompleteFieldCount+basicDetailsFieldCount);
+        }
+
+        // set company details filed complete count
+        String companyDetailsFieldCount = "/2";
+        int companyDetailsCompleteFieldCount = 0;
+
+        companyDetailsCompleteFieldCount = checkField(companyDetailsCompleteFieldCount, Session.COMPANY_NAME);
+        companyDetailsCompleteFieldCount = checkField(companyDetailsCompleteFieldCount, Session.GST_NUMBER);
+
+
+        if (companyDetailsCompleteFieldCount == 2){
+            binding.companyDetailsComplete.setVisibility(View.VISIBLE);
+        }else {
+            binding.companyDetailsComplete.setVisibility(View.GONE);
+            binding.companyDetailsFields.setText(companyDetailsCompleteFieldCount+companyDetailsFieldCount);
+        }
+
+        // set bank details filed complete count
+        String bankDetailsFieldCount = "/5";
+        int bankDetailsCompleteFieldCount = 0;
+
+        bankDetailsCompleteFieldCount = checkField(bankDetailsCompleteFieldCount, Session.BANK_NAME);
+        bankDetailsCompleteFieldCount = checkField(bankDetailsCompleteFieldCount, Session.BENIFICIARY_NAME);
+        bankDetailsCompleteFieldCount = checkField(bankDetailsCompleteFieldCount, Session.ACCOUNT_NUMBER);
+        bankDetailsCompleteFieldCount = checkField(bankDetailsCompleteFieldCount, Session.IFSC_CODE);
+        bankDetailsCompleteFieldCount = checkField(bankDetailsCompleteFieldCount, Session.UPIID);
+
+
+        if (bankDetailsCompleteFieldCount == 5){
+            binding.bankDetailsComplete.setVisibility(View.VISIBLE);
+        }else {
+            binding.bankDetailsComplete.setVisibility(View.GONE);
+            binding.bankDetailsFields.setText(bankDetailsCompleteFieldCount+bankDetailsFieldCount);
+        }
+
+        // set bank details filed complete count
+        String userDetailsFieldCount = "/2";
+        int userDetailsCompleteFieldCount = 0;
+
+        userDetailsCompleteFieldCount = checkField(userDetailsCompleteFieldCount, Session.Adhaar_front);
+        userDetailsCompleteFieldCount = checkField(userDetailsCompleteFieldCount, Session.Adhaar_back);
+
+
+        if (userDetailsCompleteFieldCount == 2){
+            binding.userDocumentComplete.setVisibility(View.VISIBLE);
+        }else {
+            binding.userDocumentComplete.setVisibility(View.GONE);
+            binding.userDocumentFields.setText(userDetailsCompleteFieldCount+userDetailsFieldCount);
+        }
+    }
+
+    public int checkField(int count, String value){
+        if (session.getUserDetails().get(value) != null &&
+                !(Objects.requireNonNull(session.getUserDetails().get(value)).isEmpty() &&
+                                !Objects.requireNonNull(session.getUserDetails().get(value)).equalsIgnoreCase("null"))){
+            count++;
+        }
+
+        return count;
     }
 }

@@ -1,11 +1,17 @@
 package com.pingo.partner.activity;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Application;
 import android.app.DatePickerDialog;
+import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -13,17 +19,22 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CompoundButton;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
 import com.android.volley.DefaultRetryPolicy;
@@ -41,6 +52,7 @@ import com.google.android.libraries.places.api.model.Place;
 import com.google.android.libraries.places.widget.Autocomplete;
 import com.google.android.libraries.places.widget.AutocompleteActivity;
 import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
+import com.google.android.material.button.MaterialButton;
 import com.pingo.partner.R;
 import com.pingo.partner.ads.AdsHelper;
 import com.pingo.partner.ads.OpenAds;
@@ -48,6 +60,7 @@ import com.pingo.partner.databinding.ActivityInvoiceBinding;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Pref;
 import com.pingo.partner.helper.Session;
+import com.pingo.partner.model.BookingModel;
 import com.pingo.partner.model.CabTypeModel;
 import com.pingo.partner.model.InvoiceHistoryModel;
 import com.pingo.partner.util.BaseUrl;
@@ -107,6 +120,7 @@ public class InvoiceActivity extends AppCompatActivity {
 
     String selectedCabType = "";
 
+    ProgressDialog progressDialog;
 
     private final List<CabTypeModel> cab_type_list = new ArrayList<>();
 
@@ -129,6 +143,11 @@ public class InvoiceActivity extends AppCompatActivity {
         binding = ActivityInvoiceBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         binding.invoiceTaxStatusGroup.check(R.id.withoutGst);
+
+        progressDialog = new ProgressDialog(this);
+        progressDialog.setMessage("Loading Data...");
+        progressDialog.setCancelable(false);
+
         try {
             editInvoiceData = (InvoiceHistoryModel) getIntent().getSerializableExtra("invoiceData");
             Log.d(TAG, "driverName:- "+ editInvoiceData.getDriver_name() + " vehivcleN:- "+ editInvoiceData.getVehicle_number());
@@ -386,6 +405,7 @@ public class InvoiceActivity extends AppCompatActivity {
                     binding.customerNumber.setError("Please add correct Number");
                     return;
                 }
+
                 driverName = binding.driverNameFiled.getText().toString().trim();
                 if (driverName.isEmpty()) {
                     driverName = "------";
@@ -422,7 +442,8 @@ public class InvoiceActivity extends AppCompatActivity {
                     finish();
                     startActivity(profile);
                     return;
-                }else if (invoiceGstStatus.equalsIgnoreCase("1") && (Constant.getString(InvoiceActivity.this, Session.GST_NUMBER) == null || Constant.getString(InvoiceActivity.this, Session.GST_NUMBER).isEmpty())){
+                }
+                else if (invoiceGstStatus.equalsIgnoreCase("1") && (Constant.getString(InvoiceActivity.this, Session.GST_NUMBER) == null || Constant.getString(InvoiceActivity.this, Session.GST_NUMBER).isEmpty())){
                     Toast.makeText(InvoiceActivity.this, "You have to add your GST Number to create an tax invoice", Toast.LENGTH_SHORT).show();
                     Intent profile = new Intent(InvoiceActivity.this, ProfileActivity.class);
                     profile.putExtra("emptyFiled", "gst");
@@ -629,6 +650,7 @@ public class InvoiceActivity extends AppCompatActivity {
     }*/
 
     private void showSaveOrShareDialog(final File invoiceFile) {
+        hideProgressDialog();
 //        boolean pdfStatus = saveInvoiceToMobile(invoiceFile);
         // Create an AlertDialog to show the options
 
@@ -853,6 +875,7 @@ public class InvoiceActivity extends AppCompatActivity {
     }
 
     public void saveInvoiceToDataBase() {
+        showProgressDialog();
         LocalDateTime currentDateTime = LocalDateTime.now();
 
         // Define a formatter for the date and time
@@ -933,22 +956,24 @@ public class InvoiceActivity extends AppCompatActivity {
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.InvoiceData, params, response -> {
-            Log.d("TAG", response.toString());
+            Log.d(TAG, response.toString());
 
             try {
                 boolean status = response.getBoolean("status");
                 if (status) {
                     Log.d(TAG, response.optString("invoice"));
-                    openOrDownloadInvoice(BaseUrl.BASE_URL + response.optString("invoice"), response.optString("file_name"));
-                }
+                    checkMemberShipStatus(BaseUrl.BASE_URL + response.optString("invoice"), response.optString("file_name"));
+                }else {hideProgressDialog();}
             } catch (JSONException e) {
+                hideProgressDialog();
                 e.printStackTrace();
             }
         }
         , error -> {
+            hideProgressDialog();
             error.printStackTrace();
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
-            VolleyLog.d("TAG", "Error: " + error.getLocalizedMessage());
+            VolleyLog.d(TAG, "Error: " + error.getMessage());
+            VolleyLog.d(TAG, "Error: " + error.getLocalizedMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(InvoiceActivity.this, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -958,7 +983,7 @@ public class InvoiceActivity extends AppCompatActivity {
             if (error instanceof ParseError) {
                 VolleyLog.d("TAG", "Error: ParseError Error");
             }
-            throw new RuntimeException(error.getMessage());
+//            throw new RuntimeException(error.getMessage());
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -967,6 +992,142 @@ public class InvoiceActivity extends AppCompatActivity {
 
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void hideProgressDialog() {
+        if (progressDialog != null && progressDialog.isShowing()) {
+            progressDialog.dismiss();
+        }
+    }
+
+    private void showProgressDialog() {
+        if (progressDialog != null && !progressDialog.isShowing()) {
+            progressDialog.show();
+        }
+    }
+
+    private void checkMemberShipStatus(String pdfUrl, String invoiceFileName) {
+        // 0 for chat, 1 for call
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("get_items_membership", "get_items_membership");
+//        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+        Log.e(TAG, "checkMemberShipStatus params: " + params);
+
+        @SuppressLint("NotifyDataSetChanged")
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.ITEM_MEMBERSHIP, params,
+                response -> {
+                    Log.e(TAG, "checkMemberShipStatus response: " + response);
+                    try {
+                        boolean status = response.getBoolean("status");
+                        boolean ismMemberShipAvailable = false;
+                        if (status) {
+                            JSONArray jsonArray = response.getJSONArray("0");
+                            for (int i = 0; i < jsonArray.length(); i++) {
+                                JSONObject jsonObject = jsonArray.getJSONObject(i);
+                                if (jsonObject.getString("name").equalsIgnoreCase("Invoice") && jsonObject.getString("status").equalsIgnoreCase("1")) {
+                                    ismMemberShipAvailable = true;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (ismMemberShipAvailable) {
+                            checkActiveMemberShipStatus(pdfUrl, invoiceFileName);
+                        } else {
+                            openOrDownloadInvoice(pdfUrl, invoiceFileName);
+                        }
+                    } catch (JSONException e) {
+                        Toast.makeText(InvoiceActivity.this, "Service is not available", Toast.LENGTH_SHORT).show();
+                        Log.e(TAG, "checkMemberShipStatus error" + e);
+                        hideProgressDialog();
+                        e.printStackTrace();
+                    }
+                }, error -> {
+            Toast.makeText(InvoiceActivity.this, "Service is not available", Toast.LENGTH_SHORT).show();
+            hideProgressDialog();
+            Log.e(TAG, "Volley error: " + error);
+            hideProgressDialog();
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void checkActiveMemberShipStatus(String pdfUrl, String invoiceFileName) {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_active", "fetch");
+        params.put("vendor_id", Constant.getString(InvoiceActivity.this, Session.VENDOR_ID));
+        Log.e(TAG, "acceptBtn membership check: " + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.MEMBERSHIP, params, response -> {
+            Log.d(TAG, response.toString());
+            try {
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    Log.d(TAG, response.optString("invoice"));
+                    openOrDownloadInvoice(pdfUrl, invoiceFileName);
+                } else {
+                    hideProgressDialog();
+                    showSecurityDialog();
+                }
+            } catch (JSONException e) {
+                hideProgressDialog();
+                Toast.makeText(InvoiceActivity.this, "Server not responding", Toast.LENGTH_SHORT).show();
+                hideProgressDialog();
+                e.printStackTrace();
+            }
+        }, error -> {
+            hideProgressDialog();
+            error.printStackTrace();
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+            Toast.makeText(InvoiceActivity.this, "Server not responding", Toast.LENGTH_SHORT).show();
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(InvoiceActivity.this, getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void showSecurityDialog() {
+        hideProgressDialog();
+        final Dialog dialog = new Dialog(InvoiceActivity.this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.block_dialog);
+        Window window = dialog.getWindow();
+
+        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        dialog.setCancelable(false);
+
+        MaterialButton button = dialog.findViewById(R.id.exit_btn);
+        MaterialButton membership_btn = dialog.findViewById(R.id.membership_btn);
+        button.setVisibility(View.GONE);
+        membership_btn.setVisibility(View.VISIBLE);
+        TextView titleView = dialog.findViewById(R.id.title_text);
+        TextView descView = dialog.findViewById(R.id.desc_text);
+
+        titleView.setText("Buy a Membership Plan");
+        descView.setText("Invoice Created, Add membership to view or edit it.");
+
+        membership_btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Constant.goToNextActivity(InvoiceActivity.this, Membership.class);
+                dialog.dismiss();
+            }
+        });
+
+
+        dialog.show();
     }
 
 
@@ -1019,6 +1180,7 @@ public class InvoiceActivity extends AppCompatActivity {
                 }*/
 
             } catch (Exception e) {
+                hideProgressDialog();
                 e.printStackTrace();
                 Log.e("Download Error", "Error downloading PDF: " + e.getMessage());
             }

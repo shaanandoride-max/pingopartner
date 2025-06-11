@@ -3,6 +3,9 @@ package com.pingo.partner.activity;
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.content.Context;
+import android.content.Intent;
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -16,9 +19,12 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.Switch;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.Toolbar;
+import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.volley.DefaultRetryPolicy;
@@ -48,9 +54,11 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class CityActivity extends BaseActivity {
@@ -75,6 +83,7 @@ public class CityActivity extends BaseActivity {
     String selectedCabs = "";
 
     RecyclerView cabList;
+
 
     @Override
     protected void onResume() {
@@ -114,6 +123,7 @@ public class CityActivity extends BaseActivity {
         oneWaySwitchBtn = findViewById(R.id.oneWaySwitchBtn);
         roundTripSwitchBtn = findViewById(R.id.roundTripSwitchBtn);
 
+
         cab_type_list = new ArrayList<>();
         notificationCabListAdapter = new NotificationCabListAdapter(CityActivity.this, cab_type_list);
         cabList.setAdapter(notificationCabListAdapter);
@@ -126,20 +136,22 @@ public class CityActivity extends BaseActivity {
         selectAllCities.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
-                if (b){
+                if (b) {
                     setAllCitiesStatus("1");
-                }
-                else {
+                } else {
                     setAllCitiesStatus("0");
                 }
             }
         });
 
         try {
-            soundStatus = Constant.getBoolean(CityActivity.this, Session.NOTIFICATION_SOUND);
             notificationStatus = Constant.getBoolean(CityActivity.this, Session.NOTIFICATION_STATUS);
-            oneWayStatus = Constant.getBoolean(CityActivity.this, Session.ONEWAY_STATUS);
-            roundTripStatus = Constant.getBoolean(CityActivity.this, Session.ROUND_TRIP_STATUS);
+
+            soundStatus = Constant.getBoolean(CityActivity.this, Session.NOTIFICATION_SOUND) && notificationStatus;
+
+            notificationCabListAdapter.setAllCabsStatus(notificationStatus);
+            oneWayStatus = Constant.getBoolean(CityActivity.this, Session.ONEWAY_STATUS) && notificationStatus;
+            roundTripStatus = Constant.getBoolean(CityActivity.this, Session.ROUND_TRIP_STATUS) && notificationStatus;
         } catch (Exception e) {
             Constant.setBoolean(CityActivity.this, Session.NOTIFICATION_SOUND, soundStatus);
             soundStatus = Constant.getBoolean(CityActivity.this, Session.NOTIFICATION_SOUND);
@@ -149,6 +161,7 @@ public class CityActivity extends BaseActivity {
         notificationStatusSwitch.setChecked(notificationStatus);
         oneWaySwitchBtn.setChecked(oneWayStatus);
         roundTripSwitchBtn.setChecked(roundTripStatus);
+
 
         soundButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -164,12 +177,14 @@ public class CityActivity extends BaseActivity {
             public void onClick(View view) {
                 notificationStatus = !notificationStatus;
                 notificationStatusSwitch.setChecked(notificationStatus);
-                Constant.setBoolean(CityActivity.this, Session.NOTIFICATION_STATUS, soundStatus);
-                if (notificationStatus){
+                Constant.setBoolean(CityActivity.this, Session.NOTIFICATION_STATUS, notificationStatus);
+                Log.d(TAG, "notificationStatus: " + notificationStatus);
+                if (notificationStatus) {
+                    notificationCabListAdapter.setAllCabsStatus(notificationStatus);
+                    getNotificationData();
                     fetchOneSignalAppId();
-                }
-                else {
-                    OneSignal.setAppId("");
+                } else {
+                    blockNotification();
                 }
             }
         });
@@ -191,6 +206,22 @@ public class CityActivity extends BaseActivity {
                 saveNotificationData("1", String.valueOf(roundTripStatus));
             }
         });
+    }
+
+    private void blockNotification() {
+        OneSignal.setAppId("");
+        boolean statusValue = false;
+
+        soundSwitchBtn.setChecked(statusValue);
+        Constant.setBoolean(CityActivity.this, Session.NOTIFICATION_SOUND, statusValue);
+
+        oneWaySwitchBtn.setChecked(statusValue);
+        saveNotificationData("0", String.valueOf(statusValue));
+
+        roundTripSwitchBtn.setChecked(statusValue);
+        saveNotificationData("1", String.valueOf(statusValue));
+
+        notificationCabListAdapter.setAllCabsStatus(statusValue);
     }
 
     private void fetchOneSignalAppId() {
@@ -269,8 +300,12 @@ public class CityActivity extends BaseActivity {
 
             try {
                 boolean status = response.getBoolean("status");
-                if (status){
+                if (status) {
                     selectedCabs = response.getJSONObject("data").getString("cabtype");
+                    oneWayStatus = response.getJSONObject("data").getBoolean("one_way");
+                    roundTripStatus = response.getJSONObject("data").getBoolean("round_trip");
+                    oneWaySwitchBtn.setChecked(oneWayStatus);
+                    roundTripSwitchBtn.setChecked(roundTripStatus);
                     Log.d(TAG, "selectedCabs: " + selectedCabs);
                 }
             } catch (JSONException e) {
@@ -313,10 +348,10 @@ public class CityActivity extends BaseActivity {
                         cabTypeModel.setId(jsonObject.getString("id"));
                         cabTypeModel.setType(jsonObject.getString("type"));
                         cabTypeModel.setImg(jsonObject.getString("img"));
-                        if (selectedCabs.contains(jsonObject.getString("type"))){
+                        if (selectedCabs.contains(jsonObject.getString("type"))) {
                             cabTypeModel.setChecked(true);
                         }
-                        Log.e(TAG, "onResponse: " + jsonObject.getString("id") + " type: "+ jsonObject.getString("type"));
+                        Log.e(TAG, "onResponse: " + jsonObject.getString("id") + " type: " + jsonObject.getString("type"));
                         cab_type_list.add(cabTypeModel);
                         notificationCabListAdapter.notifyDataSetChanged();
                     }
@@ -341,7 +376,7 @@ public class CityActivity extends BaseActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    public void setAllCitiesStatus(String cityStatus){
+    public void setAllCitiesStatus(String cityStatus) {
         String tag_json_obj = "json_setAllCitiesStatus_req";
         Map<String, String> params = new HashMap<String, String>();
         Session session = new Session(CityActivity.this);
@@ -368,7 +403,7 @@ public class CityActivity extends BaseActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    public void getAllCitiesStatus(){
+    public void getAllCitiesStatus() {
         String tag_json_obj = "json_setAllCitiesStatus_req";
         Map<String, String> params = new HashMap<String, String>();
         Session session = new Session(CityActivity.this);
@@ -573,10 +608,22 @@ public class CityActivity extends BaseActivity {
             getSupportActionBar().setDisplayShowTitleEnabled(true);
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setTitle("Manage Cities");
-            toolbar.setNavigationOnClickListener(v -> onBackPressed());
+            toolbar.setNavigationOnClickListener(v -> back());
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        back();
+    }
+
+    private void back() {
+        Intent mainPage = new Intent(CityActivity.this, MainActivity.class);
+        startActivity(mainPage);
+        finish();
     }
 
     public void setCategoryChips(ArrayList<String> categorys) {

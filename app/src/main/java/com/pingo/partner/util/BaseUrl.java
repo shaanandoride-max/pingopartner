@@ -7,6 +7,7 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -17,6 +18,8 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.drawable.ColorDrawable;
+import android.location.Address;
+import android.location.Geocoder;
 import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
@@ -35,6 +38,8 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -65,10 +70,16 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
@@ -90,6 +101,8 @@ public class BaseUrl {
     public static final String UPDATE_PROFILE = BASE_URL + "update_profile.php";
     public static final String ADD_WALLET_AMOUNT = BASE_URL + "wallet.php";
     public static final String SETTINGS = BASE_URL + "settings.php";
+    public static final String APP_SETTINGS = BASE_URL + "app_setting.php";
+    public static final String BOOKING_CLICK_COUNT = BASE_URL + "booking_click_count.php";
     public static final String CAB_LIST = BASE_URL + "cab_list.php";
     public static final String VENDOR_NOTIFICATION = BASE_URL + "vendor_notification.php";
     public static final String DRIVER_LIST_API = BASE_URL + "add_driver.php";
@@ -107,6 +120,7 @@ public class BaseUrl {
     public static final String POST_BOOKING = BASE_URL + "post_booking.php";
     public static final String POST_BOOKING_EDIT = BASE_URL + "post_booking_edit.php";
     public static final String MEMBERSHIP = BASE_URL + "get_membership.php";
+    public static final String VENDOR_ACTIVITY = BASE_URL + "vendor_activity.php";
     public static final String ITEM_MEMBERSHIP = BASE_URL + "get_items_membership.php";
     public static final String SUPPORT_DETAILS =  BASE_URL + "vendor_support.php";
     public static final String COMPLETE_RIDE = BASE_URL + "complete_ride.php";
@@ -414,6 +428,55 @@ public class BaseUrl {
             }
         }
         return inSampleSize;
+    }
+
+    public static File compressImage(File originalFile) {
+        try {
+            // Decode the image
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            Bitmap bitmap = BitmapFactory.decodeFile(originalFile.getAbsolutePath(), options);
+
+            // Check the image's orientation
+            ExifInterface exif = new ExifInterface(originalFile.getAbsolutePath());
+            int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            int rotationAngle = 0;
+
+            switch (orientation) {
+                case ExifInterface.ORIENTATION_ROTATE_90:
+                    rotationAngle = 90;
+                    break;
+                case ExifInterface.ORIENTATION_ROTATE_180:
+                    rotationAngle = 180;
+                    break;
+                case ExifInterface.ORIENTATION_ROTATE_270:
+                    rotationAngle = 270;
+                    break;
+                default:
+                    rotationAngle = 0;
+                    break;
+            }
+
+            // Rotate the bitmap if needed
+            if (rotationAngle != 0) {
+                Matrix matrix = new Matrix();
+                matrix.postRotate(rotationAngle);
+                bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+            }
+
+            // Create a compressed image file
+            File compressedFile = new File(originalFile.getParent(), "compressed_" + originalFile.getName());
+            FileOutputStream fos = new FileOutputStream(compressedFile);
+
+            // Compress the bitmap and save to the new file (adjust quality as needed)
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 80, fos);
+            fos.close();
+
+            // Return the new compressed file
+            return compressedFile;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return originalFile;
     }
 
     public static String getAbsolutePath(Activity activity, Uri uri) {
@@ -872,5 +935,369 @@ public class BaseUrl {
         context.finish();
         context.startActivity(mainPage);
     }
+
+
+    public static void shareImagesOnly(Context context, ArrayList<String> imageUrls) {
+        ProgressDialog progressDialog = new ProgressDialog(context);
+        progressDialog.setMessage("Preparing images to share...");
+        progressDialog.setCancelable(false);
+        ((Activity) context).runOnUiThread(progressDialog::show);
+
+        new Thread(() -> {
+            try {
+                ArrayList<Uri> imageUris = new ArrayList<>();
+                File imageDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "RydeApp");
+                if (!imageDir.exists()) imageDir.mkdirs();
+
+                for (String Url : imageUrls) {
+                    String imageUrl = BaseUrl.BASE_URL + Url;
+                    String fileName = imageUrl.substring(imageUrl.lastIndexOf('/') + 1);
+                    File imageFile = new File(imageDir, fileName);
+
+                    if (!imageFile.exists()) {
+                        Log.d("ShareImages", "Downloading: " + fileName);
+                        URL url = new URL(imageUrl);
+                        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                        connection.connect();
+
+                        InputStream inputStream = connection.getInputStream();
+                        FileOutputStream fos = new FileOutputStream(imageFile);
+                        byte[] buffer = new byte[4096];
+                        int len;
+
+                        while ((len = inputStream.read(buffer)) != -1) {
+                            fos.write(buffer, 0, len);
+                        }
+
+                        fos.close();
+                        inputStream.close();
+                    } else {
+                        Log.d("ShareImages", "Already exists: " + fileName);
+                    }
+
+                    Uri uri = FileProvider.getUriForFile(
+                            context,
+                            context.getPackageName() + ".fileprovider",
+                            imageFile
+                    );
+                    imageUris.add(uri);
+                }
+
+                ((Activity) context).runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    try {
+                        Intent imageIntent = new Intent(Intent.ACTION_SEND_MULTIPLE);
+                        imageIntent.setType("image/*");
+                        imageIntent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, imageUris);
+                        imageIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        /*
+                         for only whats app
+                        imageIntent.setPackage("com.whatsapp");
+                        context.startActivity(imageIntent);
+                        */
+
+                        // for all apps
+                        Intent chooser = Intent.createChooser(imageIntent, "Share images via");
+                        context.startActivity(chooser);
+                    } catch (Exception e) {
+                        Log.e("ShareImages", "Error sharing images", e);
+                        Toast.makeText(context, "Image share failed 😢", Toast.LENGTH_SHORT).show();
+                    }
+                });
+
+            } catch (Exception e) {
+                Log.e("ShareImages", "Error downloading or preparing images", e);
+                ((Activity) context).runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    Toast.makeText(context, "Failed to prepare images 🥲", Toast.LENGTH_SHORT).show();
+                });
+            }
+        }).start();
+    }
+
+    // 🔹 3. Shares text message only
+    public static void shareTextOnly(Context context, String shareMessage) {
+        try {
+            Intent textIntent = new Intent(Intent.ACTION_SEND);
+            textIntent.setType("text/plain");
+            textIntent.putExtra(Intent.EXTRA_TEXT, shareMessage);
+
+            /*
+            for only whats app
+            textIntent.setPackage("com.whatsapp");
+            context.startActivity(textIntent);
+            */
+
+            // for all apps
+            context.startActivity(Intent.createChooser(textIntent, "Share message via"));
+        } catch (Exception e) {
+            Log.e("ShareJob", "Error sharing text", e);
+            Toast.makeText(context, "Message share failed", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public static void downloadImageIfNotExists(String TAG, Context context, String imageUrl, ImageView imageView, ImageView viewImageCrossIcon) {
+        ProgressDialog progressDialog = null;
+
+        if (imageView != null) {
+            progressDialog = new ProgressDialog(context);
+            progressDialog.setMessage("Loading image...");
+            progressDialog.setCancelable(false);
+            progressDialog.show();
+        }
+
+        ProgressDialog finalProgressDialog = progressDialog;
+
+        new Thread(() -> {
+            try {
+                String fileName = imageUrl.substring(imageUrl.lastIndexOf('/') + 1);
+                String relativePath = Environment.DIRECTORY_PICTURES + "/RydeApp";
+                File directory = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "RydeApp");
+                File imageFile = new File(directory, fileName);
+
+                // If image exists, load from file
+                if (imageFile.exists()) {
+                    if (imageView != null) {
+                        Bitmap bitmap = decodeBitmapWithFallback(imageFile.getAbsolutePath(), imageView);
+                        ((Activity) context).runOnUiThread(() -> {
+                            imageView.setImageBitmap(bitmap);
+                            imageView.setVisibility(View.VISIBLE);
+                            viewImageCrossIcon.setVisibility(View.VISIBLE);
+                            if (finalProgressDialog != null) finalProgressDialog.dismiss();
+                        });
+                    }
+                    return;
+                }
+
+                // Download from URL
+                URL url = new URL(imageUrl);
+                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                connection.connect();
+
+                InputStream inputStream = connection.getInputStream();
+                byte[] buffer = new byte[4096];
+                int bytesRead;
+
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, relativePath);
+
+                Uri imageUri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+
+                if (imageUri == null) {
+                    Log.e(TAG, "Failed to create image URI in MediaStore");
+                    if (finalProgressDialog != null)
+                        ((Activity) context).runOnUiThread(finalProgressDialog::dismiss);
+                    return;
+                }
+
+                OutputStream outputStream = context.getContentResolver().openOutputStream(imageUri);
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+                while ((bytesRead = inputStream.read(buffer)) != -1) {
+                    outputStream.write(buffer, 0, bytesRead);
+                    baos.write(buffer, 0, bytesRead);
+                }
+
+                outputStream.flush();
+                outputStream.close();
+                inputStream.close();
+
+                if (imageView != null) {
+                    byte[] imageBytes = baos.toByteArray();
+                    Bitmap bitmap = decodeBitmapWithFallback(imageBytes, imageView);
+                    ((Activity) context).runOnUiThread(() -> {
+                        imageView.setImageBitmap(bitmap);
+                        imageView.setVisibility(View.VISIBLE);
+                        viewImageCrossIcon.setVisibility(View.VISIBLE);
+                        if (finalProgressDialog != null) finalProgressDialog.dismiss();
+                    });
+                }
+
+                Log.d(TAG, "Image saved in RydeApp");
+
+            } catch (Exception e) {
+                Log.e(TAG, "Download failed: " + e.getMessage(), e);
+                ((Activity) context).runOnUiThread(() -> {
+                    if (finalProgressDialog != null) finalProgressDialog.dismiss();
+                });
+            }
+        }).start();
+    }
+
+    static Bitmap decodeBitmapWithFallback(String path, ImageView imageView) {
+        int reqWidth = imageView.getWidth() > 0 ? imageView.getWidth() : 800;
+        int reqHeight = imageView.getHeight() > 0 ? imageView.getHeight() : 800;
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(path, options);
+
+        options.inSampleSize = calculateInSampleSize(options, reqWidth, reqHeight);
+        options.inJustDecodeBounds = false;
+        Bitmap bitmap = BitmapFactory.decodeFile(path, options);
+
+        // Fix orientation
+        try {
+            ExifInterface exif = new ExifInterface(path);
+            int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            bitmap = rotateBitmap(bitmap, orientation);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return bitmap;
+    }
+
+    static Bitmap rotateBitmap(Bitmap bitmap, int orientation) {
+        Matrix matrix = new Matrix();
+        switch (orientation) {
+            case ExifInterface.ORIENTATION_ROTATE_90:
+                matrix.postRotate(90);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_180:
+                matrix.postRotate(180);
+                break;
+            case ExifInterface.ORIENTATION_ROTATE_270:
+                matrix.postRotate(270);
+                break;
+            default:
+                return bitmap;
+        }
+
+        try {
+            Bitmap rotatedBitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+            bitmap.recycle();
+            return rotatedBitmap;
+        } catch (OutOfMemoryError e) {
+            e.printStackTrace();
+            return bitmap;
+        }
+    }
+
+    // Helper for decoding from byte[]
+    static Bitmap decodeBitmapWithFallback(byte[] data, ImageView imageView) {
+        int reqWidth = imageView.getWidth() > 0 ? imageView.getWidth() : 800;
+        int reqHeight = imageView.getHeight() > 0 ? imageView.getHeight() : 800;
+
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(data, 0, data.length, options);
+
+        options.inSampleSize = calculateInSampleSize(options, reqWidth, reqHeight);
+        options.inJustDecodeBounds = false;
+        return BitmapFactory.decodeByteArray(data, 0, data.length, options);
+    }
+
+    @SuppressLint("SetTextI18n")
+    public static boolean checkProfileStages(Context context, String page){
+        // true for complete, false for incomplete.
+        boolean pageStatus = false;
+
+        int basicDetailsCompleteFieldCount = 0;
+
+        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.PROFILE_IMAGE);
+        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.FULL_NAME);
+        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.EMAIL);
+        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.CONTACT);
+        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.PINCODE);
+        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.ADDRESS);
+        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.CITY);
+        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.STATE);
+
+
+        if (page.equalsIgnoreCase("1")){
+            if (basicDetailsCompleteFieldCount == 8){
+                pageStatus = true;
+            }
+            return pageStatus;
+        }
+
+        // set company details filed complete count
+        int companyDetailsCompleteFieldCount = 0;
+
+        companyDetailsCompleteFieldCount = checkField(context, companyDetailsCompleteFieldCount, Session.COMPANY_NAME);
+        companyDetailsCompleteFieldCount = checkField(context, companyDetailsCompleteFieldCount, Session.GST_NUMBER);
+
+        if (page.equalsIgnoreCase("2")){
+            if (companyDetailsCompleteFieldCount == 2){
+                pageStatus = true;
+            }
+            return pageStatus;
+        }
+
+        // set bank details filed complete count
+        int bankDetailsCompleteFieldCount = 0;
+
+        bankDetailsCompleteFieldCount = checkField(context, bankDetailsCompleteFieldCount, Session.BANK_NAME);
+        bankDetailsCompleteFieldCount = checkField(context, bankDetailsCompleteFieldCount, Session.BENIFICIARY_NAME);
+        bankDetailsCompleteFieldCount = checkField(context, bankDetailsCompleteFieldCount, Session.ACCOUNT_NUMBER);
+        bankDetailsCompleteFieldCount = checkField(context, bankDetailsCompleteFieldCount, Session.IFSC_CODE);
+        bankDetailsCompleteFieldCount = checkField(context, bankDetailsCompleteFieldCount, Session.UPIID);
+
+
+        if (page.equalsIgnoreCase("3")){
+            if (bankDetailsCompleteFieldCount == 5){
+                pageStatus = true;
+            }
+            return pageStatus;
+        }
+
+        // set bank details filed complete count
+        int userDetailsCompleteFieldCount = 0;
+
+        userDetailsCompleteFieldCount = checkField(context, userDetailsCompleteFieldCount, Session.Adhaar_front);
+        userDetailsCompleteFieldCount = checkField(context, userDetailsCompleteFieldCount, Session.Adhaar_back);
+
+
+        if (page.equalsIgnoreCase("4")){
+            if (userDetailsCompleteFieldCount == 2){
+                pageStatus = true;
+            }
+            return pageStatus;
+        }
+
+        return pageStatus;
+    }
+
+    public static int checkField(Context context, int count, String value){
+        Session session = new Session(context);
+        if (session.getUserDetails().get(value) != null &&
+                !(Objects.requireNonNull(session.getUserDetails().get(value)).isEmpty() &&
+                        !Objects.requireNonNull(session.getUserDetails().get(value)).equalsIgnoreCase("null"))){
+            count++;
+        }
+
+        return count;
+    }
+
+    public static String getAddressFromLatLng(Context context, double latitude, double longitude) {
+        Geocoder geocoder = new Geocoder(context, Locale.getDefault());
+        try {
+            List<Address> addresses = geocoder.getFromLocation(latitude, longitude, 1);
+            if (addresses != null && !addresses.isEmpty()) {
+                Address address = addresses.get(0);
+
+                String city = address.getLocality(); // City
+                String state = address.getAdminArea(); // State
+                String fullAddress = address.getAddressLine(0); // Full Address
+
+                if (city != null && !city.isEmpty()) {
+                    return city;
+                } else if (state != null && !state.isEmpty()) {
+                    return state;
+                } else {
+                    return fullAddress != null ? fullAddress : "Address not available";
+                }
+            } else {
+                return "Address not found";
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            return "Geocoder service not available";
+        }
+    }
+
 
 }

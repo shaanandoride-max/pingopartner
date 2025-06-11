@@ -64,6 +64,7 @@ public class AllBookingActivity extends AppCompatActivity {
         radio = findViewById(R.id.radio);
 
         bookingAdapter = new BookingAdapter(bookingModels, activity, null, null, null, true, true);
+        bookingAdapter.showStatus(true);
         recyclerView = findViewById(R.id.booking_recyclerview);
         emptyLayout = findViewById(R.id.emptyLayout);
         LinearLayoutManager manager = new LinearLayoutManager(activity);

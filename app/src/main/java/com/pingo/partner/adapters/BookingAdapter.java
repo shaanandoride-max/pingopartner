@@ -51,12 +51,16 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.AccountActivity;
+import com.pingo.partner.activity.BankDetailsPage;
 import com.pingo.partner.activity.BookingActivity;
 import com.pingo.partner.activity.BookingDetail;
 import com.pingo.partner.activity.CabZBookingDetails;
 import com.pingo.partner.activity.ChatDetailsPage;
+import com.pingo.partner.activity.CompanyDetails;
 import com.pingo.partner.activity.LeadsBookingDetail;
 import com.pingo.partner.activity.Membership;
+import com.pingo.partner.activity.ProfileActivity;
+import com.pingo.partner.activity.UserDocumentPage;
 import com.pingo.partner.activity.postbookings.PostBookingDetail;
 import com.pingo.partner.ads.AdsHelper;
 import com.pingo.partner.ads.OpenAds;
@@ -110,7 +114,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     boolean isCallClicked = true;
 
-    boolean setReportButton = false;
+    boolean setReportButton = false, showStatus = false;
 
 
     public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment, boolean post_booking, boolean show_status) {
@@ -122,6 +126,10 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         this.show_status = show_status;
 
         Log.d("NewFragmentData", " ListSize:- " + String.valueOf(bookingModels.size()));
+    }
+
+    public void showStatus(boolean showStatus){
+        this.showStatus = showStatus;
     }
 
     public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment, boolean post_booking, boolean show_status, boolean setReportButton) {
@@ -181,6 +189,17 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
         final ImageHolder holder1 = (ImageHolder) holder;
         final BookingModel bookingModel = bookingModels.get(position);
+
+        try {
+            if (showStatus){
+                holder1.booking_track_status.setVisibility(View.VISIBLE);
+            }else {
+                holder1.booking_track_status.setVisibility(View.GONE);
+            }
+        } catch (Exception e) {
+//            throw new RuntimeException(e);
+        }
+
 
         /*if (bookingModel.getBookingOwnerType().equalsIgnoreCase("CabZ")) {
 
@@ -628,7 +647,10 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 //  ______________________________________ condition to handel the Pingo Partner bookings__________________________________________________
         else {
             if (bookingModel.getStatus() != null) {
-                if (bookingModel.getStatus().equalsIgnoreCase("completed")) {
+                if (bookingModel.getStatus().equalsIgnoreCase("Expired")) {
+                    holder1.booking_track_status.setText("Expired");
+                    holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
+                }else if (bookingModel.getStatus().equalsIgnoreCase("completed")) {
                     holder1.booking_track_status.setText("Completed");
                     holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
                 } else if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
@@ -645,9 +667,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     holder1.booking_track_status.setText("Pending");
                     holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_yellow));
                 }
-                if (bookingModel.getCab_type() != null) {
-                    holder1.booking_cab_type.setText(bookingModel.getCab_type());
-                } else if (bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
+                 else if (bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
 
                     holder1.img_status.setVisibility(View.VISIBLE);
                     if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
@@ -666,6 +686,10 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 } else if (bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
                     holder1.booking_track_status.setText("Reject");
                     holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
+                }
+
+                if (bookingModel.getCab_type() != null) {
+                    holder1.booking_cab_type.setText(bookingModel.getCab_type());
                 }
             }
 
@@ -815,6 +839,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 }
             });
 
+
             holder1.main_lyt.setOnClickListener(view -> {
                 Intent serviceIntent;
                 if (post_booking) {
@@ -828,6 +853,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 //                    serviceIntent.putExtra("bookingOwnerType", "CabZ");
                 } else {
                     serviceIntent = new Intent(context, BookingDetail.class);
+                    SetBookingClickCount(bookingModel.getId());
 
                     //To pass:
                 }
@@ -1791,5 +1817,39 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
 
         dialog.show();
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void SetBookingClickCount(String id){
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+        params.put("booking_id", id);
+        Log.d(TAG, "SetBookingClickCount params: "+params);
+        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.APP_SETTINGS, params, response -> {
+            Log.d(TAG, "SetBookingClickCount response: " + response.toString());
+            /*try {
+                if (response.getBoolean("status") && response.getJSONObject("msg").getBoolean("vendor_profile_complete_status")) {
+
+                } else {
+                    Log.e(TAG, "Failed to set Profile Stages");
+                }
+            } catch (JSONException e) {
+                Log.e(TAG, "Failed to set Profile Stages");
+//                throw new RuntimeException(e);
+            }*/
+        }, error -> {
+            error.printStackTrace();
+            Log.d(TAG, "SetBookingClickCount Volley Error: " + error.getMessage());
+            BaseUrl.hideProgressDialog(progressDialog);
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 }

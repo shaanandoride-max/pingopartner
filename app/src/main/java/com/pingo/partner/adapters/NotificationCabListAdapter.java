@@ -35,10 +35,22 @@ public class NotificationCabListAdapter extends RecyclerView.Adapter<Notificatio
     String TAG = "NotificationCabListAdapterData";
     Context context;
     ArrayList<NotificationCabListItem> list;
+    boolean notificationStatus = true;
 
     public NotificationCabListAdapter(Context context, ArrayList<NotificationCabListItem> list) {
         this.context = context;
         this.list = list;
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    public void setAllCabsStatus(boolean value){
+        notificationStatus = value;
+        if (list != null && !list.isEmpty()){
+            for (NotificationCabListItem item : list){
+                item.setChecked(value);
+            }
+            notifyDataSetChanged();
+        }
     }
 
     @NonNull
@@ -53,7 +65,7 @@ public class NotificationCabListAdapter extends RecyclerView.Adapter<Notificatio
     public void onBindViewHolder(@NonNull NotificationCabListAdapter.NCViewHolder holder, int position) {
         NotificationCabListItem data = list.get(position);
         holder.cabName.setText(data.getType());
-        holder.switchBtn.setChecked(data.isChecked());
+        holder.switchBtn.setChecked(data.isChecked() && notificationStatus);
 
         Picasso.get().load(BaseUrl.ADMIN_URL + data.getImg()).placeholder(R.drawable.cab).into(holder.cabImage);
 

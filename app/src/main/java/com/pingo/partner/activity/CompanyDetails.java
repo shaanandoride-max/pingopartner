@@ -122,7 +122,8 @@ public class CompanyDetails extends AppCompatActivity {
 
                     Session session = new Session(CompanyDetails.this);
                     session.updateCompanyDetails(company_name, gst_number);
-                    onBackPressed();
+
+                    checkOtherPages();
                 } else {
                     Constant.showToast(CompanyDetails.this, "Something Went Wrong...", 1);
                 }
@@ -146,6 +147,16 @@ public class CompanyDetails extends AppCompatActivity {
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void checkOtherPages() {
+        /*if (!BaseUrl.checkProfileStages(CompanyDetails.this, "1")){
+            BaseUrl.nextPage(CompanyDetails.this, ProfileActivity.class);
+        } else*/ if (!BaseUrl.checkProfileStages(CompanyDetails.this, "3")){
+            BaseUrl.nextPage(CompanyDetails.this, BankDetailsPage.class);
+        }else if (!BaseUrl.checkProfileStages(CompanyDetails.this, "4")){
+            BaseUrl.nextPage(CompanyDetails.this, UserDocumentPage.class);
+        }else onBackPressed();
     }
 
 

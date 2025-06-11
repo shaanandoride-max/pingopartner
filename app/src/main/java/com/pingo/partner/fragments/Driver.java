@@ -17,6 +17,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
@@ -33,6 +34,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import android.os.Environment;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.util.Log;
@@ -43,6 +45,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
@@ -52,6 +55,10 @@ import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
 import com.pingo.partner.R;
@@ -76,6 +83,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -115,7 +124,7 @@ public class Driver extends Fragment {
         view = inflater.inflate(R.layout.fragment_driver, container, false);
 
         recyclerView = view.findViewById(R.id.recyclerViewCabList);
-        driverAdapter = new DriverAdapter(driverLists, getContext(),this);
+        driverAdapter = new DriverAdapter(driverLists, getContext(), this);
         LinearLayoutManager manager = new LinearLayoutManager(getContext());
         recyclerView.setLayoutManager(manager);
         recyclerView.setHasFixedSize(true);
@@ -137,7 +146,6 @@ public class Driver extends Fragment {
 
 
         getDriverData(Constant.getString(getContext(), Session.VENDOR_ID), true);
-
 
 
         return view;
@@ -209,16 +217,28 @@ public class Driver extends Fragment {
 
 
         if (!dlimage.trim().isEmpty()) {
-            Glide.with(getContext()).load(BaseUrl.BASE_URL + dlimage).placeholder(R.drawable.dl).fitCenter().into(dlPhoto);
+            Glide.with(getContext()).load(BaseUrl.BASE_URL + dlimage)
+                    .skipMemoryCache(false)
+                    .placeholder(getResources().getDrawable(R.drawable.dl))
+                    .into(dlPhoto);
         }
         if (!adharfimage.trim().isEmpty()) {
-            Glide.with(getContext()).load(BaseUrl.BASE_URL + adharfimage).placeholder(R.drawable.front).fitCenter().into(adharfront);
+            Glide.with(getContext()).load(BaseUrl.BASE_URL + adharfimage)
+                    .skipMemoryCache(false)
+                    .placeholder(getResources().getDrawable(R.drawable.front))
+                    .into(adharfront);
         }
         if (!adharbimage.trim().isEmpty()) {
-            Glide.with(getContext()).load(BaseUrl.BASE_URL + adharbimage).placeholder(R.drawable.back).fitCenter().into(adharback);
+            Glide.with(getContext()).load(BaseUrl.BASE_URL + adharbimage)
+                    .skipMemoryCache(false)
+                    .placeholder(getResources().getDrawable(R.drawable.back))
+                    .into(adharback);
         }
         if (!selfieimage.trim().isEmpty()) {
-            Glide.with(getContext()).load(BaseUrl.BASE_URL + selfieimage).placeholder(R.drawable.dp).fitCenter().into(selfie);
+            Glide.with(getContext()).load(BaseUrl.BASE_URL + selfieimage)
+                    .skipMemoryCache(false)
+                    .placeholder(getResources().getDrawable(R.drawable.dp))
+                    .into(selfie);
         }
 
         dlPhoto.setOnClickListener(new View.OnClickListener() {
@@ -301,10 +321,10 @@ public class Driver extends Fragment {
                     public void onClick(DialogInterface dialog, int which) {
                         switch (which) {
                             case 0:
-                                chooseVideoFromGallary(reqcode);
+                                chooseImageFromGallary(reqcode);
                                 break;
                             case 1:
-                                takeVideoFromCamera(reqcode);
+                                takeImageFromCamera(reqcode);
                                 break;
                         }
                     }
@@ -312,7 +332,7 @@ public class Driver extends Fragment {
         pictureDialog.show();
     }
 
-    public void chooseVideoFromGallary(int rescode) {
+    public void chooseImageFromGallary(int rescode) {
         isCamera = false;
         Intent galleryIntent = new Intent(Intent.ACTION_PICK);
         galleryIntent.setType("image/*");
@@ -320,7 +340,7 @@ public class Driver extends Fragment {
 
     }
 
-    private void takeVideoFromCamera(int reqcode) {
+    private void takeImageFromCamera(int reqcode) {
         isCamera = true;
         Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
         intent.putExtra(MediaStore.EXTRA_OUTPUT, setImageUri());
@@ -364,12 +384,12 @@ public class Driver extends Fragment {
         if (isUpdate) {
             multipartBody.addFormDataPart("update_driver", "anything");
             multipartBody.addFormDataPart("id", vendorId);
-            multipartBody.addFormDataPart("vendor_name", vendor_name);
+
         } else {
             multipartBody.addFormDataPart("add_driver", "anything");
             multipartBody.addFormDataPart("vendor_id", vendorId);
-            multipartBody.addFormDataPart("vendor_name", vendor_name);
         }
+        multipartBody.addFormDataPart("vendor_name", vendor_name);
         multipartBody.addFormDataPart("driver_name", name);
         multipartBody.addFormDataPart("contact", number);
         multipartBody.addFormDataPart("dl_no", dlNumber);
@@ -553,6 +573,41 @@ public class Driver extends Fragment {
         }
 
         if (requestCode == DL_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+            handleImagePick(data, isCamera, getImagePath(), getActivity(), dlPhoto, new FileCallback() {
+                @Override
+                public void onFileReady(File readyFile, String readyPath) {
+                    dlFile = readyFile;
+                    dlPhotoPath = readyPath;
+                }
+            });
+        } else if (requestCode == ADHARF_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+            handleImagePick(data, isCamera, getImagePath(), getActivity(), adharfront, new FileCallback() {
+                @Override
+                public void onFileReady(File readyFile, String readyPath) {
+                    adharf_file = readyFile;
+                    adharfPath = readyPath;
+                }
+            });
+
+        } else if (requestCode == ADHARB_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+            handleImagePick(data, isCamera, getImagePath(), getActivity(), adharback, new FileCallback() {
+                @Override
+                public void onFileReady(File readyFile, String readyPath) {
+                    adharb_file = readyFile;
+                    adharbPath = readyPath;
+                }
+            });
+        } else if (requestCode == SELFIE_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+            handleImagePick(data, isCamera, getImagePath(), getActivity(), selfie, new FileCallback() {
+                @Override
+                public void onFileReady(File readyFile, String readyPath) {
+                    selfie_file = readyFile;
+                    selfiePath = readyPath;
+                }
+            });
+        }
+
+        /*if (requestCode == DL_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
             if (isCamera) {
                 dlPhotoPath = getImagePath();
                 dlPhoto.setImageBitmap(decodeFile(dlPhotoPath));
@@ -569,7 +624,7 @@ public class Driver extends Fragment {
             dlFile = dlFrontCompressedImageData.getFileFormat();
 
 
-        } /*else if (requestCode == PAN_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+        }*/ /*else if (requestCode == PAN_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
             if (isCamera) {
                 panCardPhotoPath = getImagePath();
                 panCardPhoto.setImageBitmap(decodeFile(panCardPhotoPath));
@@ -584,7 +639,9 @@ public class Driver extends Fragment {
             Log.e("PATH", "onActivityResult: " + panCardPhotoPath);
             CompressFileData panCompressedImageData = BaseUrl.compressImage(new File(panCardPhotoPath),1024);
             panCardFile = panCompressedImageData.getFileFormat();
-        } */else if (requestCode == ADHARF_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+        } */
+
+        /*else if (requestCode == ADHARF_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
             if (isCamera) {
                 adharfPath = getImagePath();
                 adharfront.setImageBitmap(decodeFile(adharfPath));
@@ -600,7 +657,7 @@ public class Driver extends Fragment {
             CompressFileData adharFrontCompressedImageData = BaseUrl.compressImage(new File(adharfPath),1024);
             adharf_file = adharFrontCompressedImageData.getFileFormat();
 
-        } else if (requestCode == ADHARB_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+        }*/ /*else if (requestCode == ADHARB_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
             if (isCamera) {
                 adharbPath = getImagePath();
                 adharback.setImageBitmap(decodeFile(adharbPath));
@@ -615,7 +672,8 @@ public class Driver extends Fragment {
             Log.e("PATH", "onActivityResult: " + adharbPath);
             CompressFileData adharBackCompressedImageData = BaseUrl.compressImage(new File(adharbPath),1024);
             adharb_file = adharBackCompressedImageData.getFileFormat();
-        } else if (requestCode == SELFIE_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
+        }*/
+        /*else if (requestCode == SELFIE_IMAGE_REQUEST_CODE && resultCode == RESULT_OK) {
             if (isCamera) {
                 selfiePath = getImagePath();
                 selfie.setImageBitmap(decodeFile(selfiePath));
@@ -629,10 +687,73 @@ public class Driver extends Fragment {
             }
             Log.e("PATH", "onActivityResult: " + selfiePath);
             selfie_file = new File(selfiePath);
-            CompressFileData selfieCompressedImageData = BaseUrl.compressImage(new File(selfiePath),1024);
+            CompressFileData selfieCompressedImageData = BaseUrl.compressImage(new File(selfiePath), 1024);
             selfie_file = selfieCompressedImageData.getFileFormat();
-        }
+        }*/
 
+    }
+
+    private void handleImagePick(Intent data, boolean isCamera, String cameraPath, Activity activity,
+                                 ImageView imageView, FileCallback callback) {
+        // Show progress dialog
+        progressDialog = new ProgressDialog(activity);
+        progressDialog.setMessage("Loading image...");
+        progressDialog.setCancelable(false);
+        progressDialog.show();
+
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Handler handler = new Handler(Looper.getMainLooper());
+
+        executor.execute(() -> {
+            String path;
+            if (isCamera) {
+                path = cameraPath;
+            } else {
+                path = getAbsolutePath(data.getData());
+            }
+
+            File imageFile = new File(path);
+
+            if (imageFile.length() > 1024 * 1024) {
+                imageFile = BaseUrl.compressImage(imageFile, 1024 * 1024).getFileFormat();
+            }
+
+            File finalFile = imageFile;
+            String finalPath = path;
+
+            handler.post(() -> {
+                // Load image with Glide and handle progress dialog dismissal
+                Glide.with(activity)
+                        .load(finalFile)
+                        .listener(new RequestListener<Drawable>() {
+                            @Override
+                            public boolean onLoadFailed(@Nullable GlideException e, Object model,
+                                                        Target<Drawable> target, boolean isFirstResource) {
+                                if (progressDialog.isShowing()) progressDialog.dismiss();
+                                Toast.makeText(activity, "Failed to load image", Toast.LENGTH_SHORT).show();
+                                return false;
+                            }
+
+                            @Override
+                            public boolean onResourceReady(Drawable resource, Object model,
+                                                           Target<Drawable> target,
+                                                           DataSource dataSource, boolean isFirstResource) {
+                                if (progressDialog.isShowing()) progressDialog.dismiss();
+                                return false;
+                            }
+                        })
+                        .into(imageView);
+
+                if (callback != null) {
+                    callback.onFileReady(finalFile, finalPath);
+                }
+            });
+        });
+    }
+
+
+    interface FileCallback {
+        void onFileReady(File readyFile, String readyPath);
     }
 
     public Uri setImageUri() {
