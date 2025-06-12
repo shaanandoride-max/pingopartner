@@ -126,6 +126,14 @@ public class BookingModel implements Serializable {
     public BookingModel() {
     }
 
+    public void setLatitude_from(String latitude_from) {
+        this.latitude_from = latitude_from;
+    }
+
+    public void setLongitude_from(String longitude_from) {
+        this.longitude_from = longitude_from;
+    }
+
     public String getFull_name() {
         return full_name;
     }

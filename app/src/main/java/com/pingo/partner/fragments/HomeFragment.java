@@ -5,6 +5,7 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
+import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -33,6 +34,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.viewpager.widget.ViewPager;
 
+import com.airbnb.lottie.animation.content.Content;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
 import com.android.volley.Request;
@@ -55,6 +57,7 @@ import com.pingo.partner.activity.BankDetailsPage;
 import com.pingo.partner.activity.CallListPage;
 import com.pingo.partner.activity.CityActivity;
 import com.pingo.partner.activity.CompanyDetails;
+import com.pingo.partner.activity.ContentListPage;
 import com.pingo.partner.activity.DonationPage;
 import com.pingo.partner.activity.DriverJobActivity;
 import com.pingo.partner.activity.ForSalePage;
@@ -85,6 +88,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -133,6 +137,7 @@ public class HomeFragment extends Fragment {
     ExtendedFloatingActionButton extendedFloatingActionButton;
     Session session;
     CardView profileProgressStagesCard;
+    ImageView closeProfileStagesBtn;
 
     public HomeFragment() {
         // Required empty public constructor
@@ -182,6 +187,7 @@ public class HomeFragment extends Fragment {
         allBooking = view.findViewById(R.id.allBooking);
         leadsBooking = view.findViewById(R.id.leadsBooking);
         profileProgressStagesCard = view.findViewById(R.id.profileProgressStagesCard);
+        closeProfileStagesBtn = view.findViewById(R.id.closeProfileStagesBtn);
 
 
         fragment = this;
@@ -336,10 +342,18 @@ public class HomeFragment extends Fragment {
             startActivity(invoiceClass);
         });
 
+        LinearLayout contentList = view.findViewById(R.id.contentList);
+        contentList.setOnClickListener(view1 -> {
+            Intent contentDataPage = new Intent(getActivity(), ContentListPage.class);
+            startActivity(contentDataPage);
+            requireActivity().finish();
+        });
+
 
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);
         recyclerView.setAdapter(bookingAdapter);
+
         refreshLayout.setRefreshing(true);
         refreshLayout.setOnRefreshListener(() -> {
             Log.d(TAG, "selectedTab: " + selectedTab);
@@ -351,6 +365,7 @@ public class HomeFragment extends Fragment {
                 getLeadsBookingList(notificationBookingId);
             }
         });
+
         setHomeIcons();
         GetSlider(view);
         getBookingList(Constant.getString(activity, Session.VENDOR_ID));
@@ -405,6 +420,10 @@ public class HomeFragment extends Fragment {
                         profileProgressStagesCard.setVisibility(View.VISIBLE);
                     }else profileProgressStagesCard.setVisibility(View.GONE);
 
+                    closeProfileStagesBtn.setOnClickListener(view -> {
+                        profileProgressStagesCard.setVisibility(View.GONE);
+                    });
+
                     profileProgressStagesCard.setOnClickListener(view -> {
                         if (!BaseUrl.checkProfileStages(getContext(), "1")){
                             BaseUrl.nextPage(getActivity(), ProfileActivity.class);
@@ -438,14 +457,35 @@ public class HomeFragment extends Fragment {
     }
 
     private void GetSlider(View view) {
+        // Step 1: Reset all previous data/views
+        if (swipeTimer != null) {
+            swipeTimer.cancel();
+            swipeTimer.purge();
+            swipeTimer = null;
+        }
+
+        if (handler != null && Update != null) {
+            handler.removeCallbacks(Update);
+        }
+
+        sliderArrayList = new ArrayList<>();
+
+        if (mMarkersLayout != null) {
+            mMarkersLayout.removeAllViews(); // clear markers
+        }
+
+        if (mPager != null && mPager.getAdapter() != null) {
+            mPager.setAdapter(null); // reset pager
+        }
+
         String url = BaseUrl.BASE_URL + "get_slider.php";
         StringRequest jsonObjReq = new StringRequest(Request.Method.POST, url,
                 response -> {
                     try {
-                        sliderArrayList = new ArrayList<>();
                         JSONObject json = new JSONObject(response);
                         JSONObject msg = json.getJSONObject("msg");
                         String etat = msg.getString("etat");
+
                         if (etat.equals("1")) {
                             for (int i = 0; i < msg.length() - 1; i++) {
                                 JSONObject jsonObject = msg.getJSONObject(String.valueOf(i));
@@ -462,16 +502,19 @@ public class HomeFragment extends Fragment {
 
                             mMarkersLayout = view.findViewById(R.id.layout_markers);
                             mPager = view.findViewById(R.id.pager);
+
                             SliderAdapter sliderAdapter = new SliderAdapter(sliderArrayList, getActivity(), R.layout.lyt_slider, "home");
                             mPager.setAdapter(sliderAdapter);
+
                             App.addMarkers(0, sliderArrayList, mMarkersLayout, getActivity());
 
-                            mPager.setPageTransformer(true, new DepthPageTransformer()); // smooth slide effect
+                            mPager.setPageTransformer(true, new DepthPageTransformer());
 
                             // Auto-scroll setup
                             handler = new Handler();
                             currentPage = 0;
                             size = sliderArrayList.size();
+
                             Update = () -> {
                                 if (currentPage == size) currentPage = 0;
                                 mPager.setCurrentItem(currentPage++, true);
@@ -483,25 +526,24 @@ public class HomeFragment extends Fragment {
                                 public void run() {
                                     handler.post(Update);
                                 }
-                            }, 3000, 3000); // change every 5 seconds
+                            }, 3000, 3000);
 
                             mPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
                                 @Override
-                                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-                                }
+                                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {}
 
                                 @Override
                                 public void onPageSelected(int position) {
                                     currentPage = position;
                                     handler.removeCallbacks(Update);
-                                    handler.postDelayed(Update, 3000); // reset timer after manual swipe
+                                    handler.postDelayed(Update, 3000);
                                 }
 
                                 @Override
-                                public void onPageScrollStateChanged(int state) {
-                                }
+                                public void onPageScrollStateChanged(int state) {}
                             });
                         }
+
                     } catch (JSONException e) {
                         e.printStackTrace();
                     }
@@ -522,126 +564,95 @@ public class HomeFragment extends Fragment {
     }
 
 
+
     private void getBookingList(String string) {
         bookingModels.clear();
         listCount = 0;
         BaseUrl.showProgressDialog(progressDialog);
         getOtherAppsUrlLiat();
+
         String tag_json_obj = "json_login_req";
-       /* pendingText.setVisibility(View.GONE);
-        recyclerView.setVisibility(View.GONE);*/
-        Map<String, String> params = new HashMap<String, String>();
+        Map<String, String> params = new HashMap<>();
         params.put("get_booking", "fetch");
         params.put("vendor_id", string);
         Log.e(TAG, "getBookingList: " + params);
-        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+
+        @SuppressLint("NotifyDataSetChanged")
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
             Log.d(TAG, " getBookingList:- " + response.toString());
             try {
                 if (refreshLayout != null) {
                     refreshLayout.setRefreshing(false);
                 }
+
                 boolean status = response.getBoolean("status");
                 if (status) {
                     bookingAdapter.notifyDataSetChanged();
                     JSONArray jsonArray = response.getJSONArray("0");
+
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
-//                        if (jsonObject.getString("status").equalsIgnoreCase("vendor_pass")) {
-//                                if (jsonObject.getString("status") != null) {
                         BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
-                        /*model.setId(jsonObject.getString("id"));
-                        model.setStatus(jsonObject.getString("status"));
-                        model.setBooking_from(jsonObject.getString("booking_from"));
-                        model.setBooking_to(jsonObject.getString("booking_to"));
-                        model.setPickup_date(jsonObject.getString("pickup_date"));
-                        model.setPickup_time(jsonObject.getString("pickup_time"));
-                        model.setPickup_address(jsonObject.getString("pickup_address"));
-                        model.setPrice(jsonObject.getString("price"));
-                        model.setCab_type(jsonObject.getString("cab_type"));
-                        model.setTrip_type(jsonObject.getString("trip_type"));
-                        model.setToll_tax(jsonObject.getString("toll_tax"));
-                        model.setDriver_id(jsonObject.getString("driver_id"));
-                        model.setCab_id(jsonObject.getString("cab_id"));
-                        model.setDrop_date(jsonObject.getString("drop_date"));
-                        model.setAdmin_commission(jsonObject.getString("admin_commission"));
-                        model.setTax(jsonObject.getString("tax"));
-
-//                        model.setLeadsBooking(false);
-
-//                        Log.e("12e4",jsonObject.getString("status"));
-//                        if (jsonObject.getString("status").equals("")){
-//
-//                        }
-                        if (jsonObject.has("image"))
-                            model.setImage(jsonObject.getString("image"));
-                        if (jsonObject.has("post_by_name"))
-                            model.setPost_by_name(jsonObject.getString("post_by_name"));
-                        if (jsonObject.has("accept_time"))
-                            model.setAccept_Time(jsonObject.getString("accept_time"));
-                        if (jsonObject.has("booking_days"))
-                            model.setNo_of_days(jsonObject.getString("booking_days"));
-                        if (jsonObject.has("number_of_passenger"))
-                            model.setNo_of_people(jsonObject.getString("number_of_passenger"));
-                        if (jsonObject.has("booking_hrs"))
-                            model.setBooking_hrs(jsonObject.getString("booking_hrs"));
-
-                        if (jsonObject.has("bidding_id")) {
-                            model.setBidding_id(jsonObject.getString("bidding_id"));
-                        }
-                        if (jsonObject.has("distance"))
-                            model.setDistance(jsonObject.getString("distance"));
-                        if (jsonObject.has("remark"))
-                            model.setRemark(jsonObject.getString("remark"));
-                        if (jsonObject.has("cab_image"))
-                            model.setCab_img(jsonObject.getString("cab_image"));
-                        if (jsonObject.has("luggage"))
-                            model.setLuggage(jsonObject.getString("luggage"));
-                        if (jsonObject.has("night_charge"))
-                            model.setNight_charge(jsonObject.getString("night_charge"));
-                        if (jsonObject.has("parking"))
-                            model.setParking(jsonObject.getString("parking"));
-                        if (jsonObject.has("extra_price"))
-                            model.setExtra_price(jsonObject.getString("extra_price"));*/
-
-                        if (model.getStatus().equalsIgnoreCase("confirmed") || model.getStatus().equalsIgnoreCase("vendor_pass")) {
-                            Log.e("json_filter", "onSuccess: " + jsonObject);
-
+                        if (model.getStatus().equalsIgnoreCase("confirmed") ||
+                                model.getStatus().equalsIgnoreCase("vendor_pass")) {
                             model.setBookingOwnerType("Pingo");
                             bookingModels.add(model);
                         }
                     }
 
+                    // Now sort based on user location proximity
+                    try {
+                        double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
+                        double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
+
+                        Collections.sort(bookingModels, (b1, b2) -> {
+                            double lat1 = Double.parseDouble(b1.getLatitude_from());
+                            double lng1 = Double.parseDouble(b1.getLongitude_from());
+                            double lat2 = Double.parseDouble(b2.getLatitude_from());
+                            double lng2 = Double.parseDouble(b2.getLongitude_from());
+
+                            float[] dist1 = new float[1];
+                            float[] dist2 = new float[1];
+
+                            Location.distanceBetween(userLat, userLng, lat1, lng1, dist1);
+                            Location.distanceBetween(userLat, userLng, lat2, lng2, dist2);
+
+                            boolean b1Exact = (lat1 == userLat && lng1 == userLng);
+                            boolean b2Exact = (lat2 == userLat && lng2 == userLng);
+
+                            if (b1Exact && !b2Exact) return -1;
+                            if (!b1Exact && b2Exact) return 1;
+
+                            return Float.compare(dist1[0], dist2[0]);
+                        });
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+
                     if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
                         setListAdapter();
                     }
-
                 }
             } catch (JSONException e) {
                 e.printStackTrace();
             }
-        }, new Response.ErrorListener() {
-
-            @Override
-            public void onErrorResponse(VolleyError error) {
-                error.printStackTrace();
-                if (refreshLayout != null) {
-                    refreshLayout.setRefreshing(false);
-                }
-
-                VolleyLog.d("TAG", "Error: " + error.getMessage());
-               /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-                }*/
+        }, error -> {
+            error.printStackTrace();
+            if (refreshLayout != null) {
+                refreshLayout.setRefreshing(false);
             }
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
         });
+
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-        // Adding request to request queue
+
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
+
 
     private void hideProgressDialog() {
         if (progressDialog != null && progressDialog.isShowing()) {
@@ -717,7 +728,7 @@ public class HomeFragment extends Fragment {
             @Override
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
-                VolleyLog.d("TAG", "Error: " + error.getMessage());
+                Log.d(TAG, "Volley Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
                /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
@@ -809,6 +820,36 @@ public class HomeFragment extends Fragment {
                             bookingModels.add(model);
                         }
                     }
+
+                    // Now sort based on user location proximity
+                    try {
+                        double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
+                        double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
+
+                        Collections.sort(bookingModels, (b1, b2) -> {
+                            double lat1 = Double.parseDouble(b1.getLatitude_from());
+                            double lng1 = Double.parseDouble(b1.getLongitude_from());
+                            double lat2 = Double.parseDouble(b2.getLatitude_from());
+                            double lng2 = Double.parseDouble(b2.getLongitude_from());
+
+                            float[] dist1 = new float[1];
+                            float[] dist2 = new float[1];
+
+                            Location.distanceBetween(userLat, userLng, lat1, lng1, dist1);
+                            Location.distanceBetween(userLat, userLng, lat2, lng2, dist2);
+
+                            boolean b1Exact = (lat1 == userLat && lng1 == userLng);
+                            boolean b2Exact = (lat2 == userLat && lng2 == userLng);
+
+                            if (b1Exact && !b2Exact) return -1;
+                            if (!b1Exact && b2Exact) return 1;
+
+                            return Float.compare(dist1[0], dist2[0]);
+                        });
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+
                     if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
                         setListAdapter();
                     }
@@ -833,6 +874,7 @@ public class HomeFragment extends Fragment {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq1, tag_json_obj1);
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private void getLeadsBookingList(String id) {
         BaseUrl.showProgressDialog(progressDialog);
         bookingModels.clear();
@@ -919,8 +961,7 @@ public class HomeFragment extends Fragment {
             refreshLayout.setRefreshing(false);
         }
         listCount = bookingModels.size();
-        bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false, true);
-        recyclerView.setAdapter(bookingAdapter);
+        bookingAdapter.notifyDataSetChanged();
 
         if (bookingModels.isEmpty()) {
             pendingText.setVisibility(View.VISIBLE);

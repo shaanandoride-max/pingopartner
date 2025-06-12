@@ -1,229 +1,278 @@
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="3dp"
     android:layout_marginVertical="3dp"
     android:elevation="4dp"
+    android:orientation="vertical"
     app:cardCornerRadius="8dp">
 
-    <LinearLayout
-        android:id="@+id/main_lyt"
+    <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#292929"
-        android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="2dp"
-        >
+        android:layout_marginHorizontal="3dp"
+        android:layout_marginVertical="3dp"
+        android:elevation="4dp"
+        app:cardCornerRadius="8dp">
 
-        <!-- Top row for Car Model and Created At -->
         <LinearLayout
+            android:id="@+id/main_lyt"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:background="#292929"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="2dp">
 
+            <!-- Top row for Car Model and Created At -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Car Type"
-                    android:textColor="@color/gray"
-                    android:textSize="12sp" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/carType"
-                    android:layout_width="wrap_content"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Car Type"
+                        android:textColor="@color/gray"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/carType"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="SUV"
+                        android:textColor="@color/white"
+                        android:textSize="16sp" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="SUV"
-                    android:textColor="@color/white"
-                    android:textSize="16sp" />
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:orientation="vertical">
 
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Created At"
+                        android:textColor="@color/gray"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/createdAt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="4 Nov 24, 06:24 pm"
+                        android:textColor="@color/white"
+                        android:textSize="14sp" />
+                </LinearLayout>
             </LinearLayout>
 
+            <!-- From and To section with location icons -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="end"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Created At"
-                    android:textColor="@color/gray"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/createdAt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="4 Nov 24, 06:24 pm"
-                    android:textColor="@color/white"
-                    android:textSize="14sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- From and To section with location icons -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
-            <!-- From Location -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_marginTop="8dp"
                 android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/location_pin"
-                    app:tint="@color/white" />
-
-                <TextView
-                    android:id="@+id/from"
+                <!-- From Location -->
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="From: New Delhi, Delhi"
-                    android:textColor="@color/white"
-                    android:textSize="14sp" />
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/location_pin"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:id="@+id/from"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="From: New Delhi, Delhi"
+                        android:textColor="@color/white"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <!-- To Location -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/location"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:id="@+id/to"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="To: New, Delhi"
+                        android:textColor="@color/white"
+                        android:textSize="14sp" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- To Location -->
-            <LinearLayout
-                android:layout_width="wrap_content"
+            <!-- Booking Details Text -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/location"
-                    app:tint="@color/white" />
+                android:layout_marginVertical="5dp"
+                android:backgroundTint="#3B3B3B"
+                android:elevation="4dp"
+                app:cardCornerRadius="8dp">
 
                 <TextView
-                    android:id="@+id/to"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="To: New, Delhi"
+                    android:id="@+id/message"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#3B3B3B"
+                    android:padding="8dp"
+                    android:text="Ricvarment booking 🚗जोडियो हे जोडीओ हे..."
                     android:textColor="@color/white"
                     android:textSize="14sp" />
-            </LinearLayout>
-        </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
-        <!-- Booking Details Text -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#3B3B3B"
-            android:elevation="4dp"
-            android:layout_marginVertical="5dp"
-            app:cardCornerRadius="8dp">
+            <!-- Bottom row for icons or actions -->
+            <LinearLayout
+                android:id="@+id/contactLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center_horizontal"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/chatBtn"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_margin="@dimen/_2sdp"
+                    android:src="@drawable/chat"
+                    android:padding="7dp"
+                    android:background="@drawable/booking_details_button_bg"
+                    app:tint="@color/white" />
+
+                <ImageView
+                    android:id="@+id/callBtn"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_margin="@dimen/_2sdp"
+                    android:src="@drawable/ic_call"
+                    android:padding="5dp"
+                    android:visibility="visible"
+                    android:background="@drawable/booking_details_button_bg"
+                    app:tint="@color/white" />
+
+                <!--<com.google.android.material.button.MaterialButton
+                    android:id="@+id/chat"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="Call Icon"
+                    android:padding="2dp"
+                    android:paddingStart="10dp"
+                    android:text="whats App"
+                    android:textAlignment="textStart"
+                    app:icon="@drawable/whatsapp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:tint="@color/white" />-->
+
+               <!-- &lt;!&ndash; Call Button &ndash;&gt;
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/call"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/blue"
+                    android:contentDescription="Call Icon"
+                    android:gravity="center"
+                    android:padding="2dp"
+                    android:text="Call"
+                    app:icon="@drawable/ic_call"
+                    app:iconGravity="textStart"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:tint="@color/white" />-->
+
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_weight="1"
+                android:backgroundTint="@color/blue"
+                android:contentDescription="Call Icon"
+                android:gravity="center"
+                android:padding="2dp"
+                android:text="Call"
+                app:iconGravity="textStart"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="@color/white" />
 
             <TextView
-                android:id="@+id/message"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="#3B3B3B"
-                android:padding="8dp"
-                android:text="Ricvarment booking 🚗जोडियो हे जोडीओ हे..."
+                android:id="@+id/reportButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_margin="5dp"
+                android:background="@drawable/bg_rounded_btn"
+                android:backgroundTint="@color/red"
+                android:drawableStart="@drawable/report_icon"
+                android:drawablePadding="5dp"
+                android:drawableTint="@color/white"
+                android:gravity="center_vertical"
+                android:padding="5dp"
+                android:text="Report"
                 android:textColor="@color/white"
-                android:textSize="14sp" />
-        </androidx.cardview.widget.CardView>
+                android:textStyle="bold"
+                android:visibility="visible" />
 
-        <!-- Bottom row for icons or actions -->
-        <LinearLayout
-            android:id="@+id/contactLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:visibility="gone"
-            android:gravity="center_horizontal"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/chat"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:contentDescription="Call Icon"
-                android:padding="2dp"
-                android:text="whats App"
-                android:layout_weight="1"
-                app:icon="@drawable/whatsapp"
-                android:paddingStart="10dp"
-                android:textAlignment="textStart"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:tint="@color/white" />
-
-            <!-- Call Button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/call"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:contentDescription="Call Icon"
-                android:padding="2dp"
-                android:layout_weight="1"
-                android:layout_marginStart="10dp"
-                android:gravity="center"
-                app:iconGravity="textStart"
-                android:backgroundTint="@color/blue"
-                android:text="Call"
-                app:icon="@drawable/ic_call"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:tint="@color/white" />
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/status"
+    </androidx.cardview.widget.CardView>
+
+    <FrameLayout
+        android:id="@+id/adContainer"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:layout_alignParentBottom="true"
+        android:visibility="gone"> <!-- Set visibility to GONE initially -->
+        <!-- Placeholder for ad when loading -->
+        <RelativeLayout
+            android:id="@+id/placeholder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:backgroundTint="@color/blue"
-            android:contentDescription="Call Icon"
-            android:gravity="center"
-            android:layout_gravity="center"
-            android:padding="2dp"
-            android:text="Call"
-            app:iconGravity="textStart"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/white" />
-
-        <TextView
-            android:id="@+id/reportButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableStart="@drawable/report_icon"
-            android:drawableTint="@color/white"
-            android:text="Report"
-            android:visibility="visible"
-            android:layout_margin="5dp"
-            android:layout_gravity="end"
-            android:textColor="@color/white"
-            android:background="@drawable/bg_rounded_btn"
-            android:backgroundTint="@color/red"
-            android:drawablePadding="5dp"
-            android:gravity="center_vertical"
-            android:textStyle="bold"
-            android:padding="5dp"/>
-
-    </LinearLayout>
-</androidx.cardview.widget.CardView>
+            android:background="@android:color/darker_gray"
+            android:visibility="visible">
+            <!-- Display a loading spinner or something else -->
+        </RelativeLayout>
+    </FrameLayout>
+</LinearLayout>

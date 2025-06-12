@@ -26,13 +26,16 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
@@ -62,7 +65,10 @@ import com.pingo.partner.activity.Membership;
 import com.pingo.partner.activity.ProfileActivity;
 import com.pingo.partner.activity.UserDocumentPage;
 import com.pingo.partner.activity.postbookings.PostBookingDetail;
+import com.pingo.partner.ads.Admob;
+import com.pingo.partner.ads.AdsConstants;
 import com.pingo.partner.ads.AdsHelper;
+import com.pingo.partner.ads.NativeCallBack;
 import com.pingo.partner.ads.OpenAds;
 import com.pingo.partner.fragments.AcceptedFragment;
 import com.pingo.partner.fragments.HomeFragment;
@@ -85,8 +91,10 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
@@ -105,9 +113,12 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private final static int MY_PERMISSIONS_REQUEST_CALL_PHONE = 23;
 
     // Values to identify and change the bookings design.
-    private static final int PINGO_PARTNER = 0;
-    private static final int LEADS = 1;
-    private static final int CABZ4YOU = 2;
+    private static final int ITEM_TYPE_AD = 0;
+    private static final int PINGO_PARTNER = 1;
+    private static final int LEADS = 2;
+    private static final int CABZ4YOU = 3;
+
+
     View view;
     Intent callIntent;
     String chatContact;
@@ -115,6 +126,10 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     boolean isCallClicked = true;
 
     boolean setReportButton = false, showStatus = false;
+
+    private int adsAfter = 2, AdPositionsGap = 2;
+
+    private Set<Integer> invalidAdPositions = new HashSet<>();
 
 
     public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment, boolean post_booking, boolean show_status) {
@@ -146,15 +161,33 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     @Override
     public int getItemViewType(int position) {
-        // Check condition here based on the data at this position
-        if (bookingModels.get(position).getBookingOwnerType().equalsIgnoreCase("CabZ")) {
+        /*if ((position + 1) % (adsAfter + 1) == 0 &&
+                AdsConstants.SHOW_ADMOB.equalsIgnoreCase("1") &&
+                !invalidAdPositions.contains(position)) {
+            return ITEM_TYPE_AD;
+        }*/
+
+//        int realPosition = getRealPosition(position);
+        if (position >= bookingModels.size()) {
+            return PINGO_PARTNER; // fallback or safe default
+        }
+
+        String type = bookingModels.get(position).getBookingOwnerType();
+        if (type.equalsIgnoreCase("CabZ")) {
             return CABZ4YOU;
-        } else if (bookingModels.get(position).getBookingOwnerType().equalsIgnoreCase("Leads")) {
+        } else if (type.equalsIgnoreCase("Leads")) {
             return LEADS;
         } else {
             return PINGO_PARTNER;
         }
     }
+
+
+    /*private int getRealPosition(int position) {
+        if (!AdsConstants.SHOW_ADMOB.equalsIgnoreCase("1")) return position;
+        int numberOfAdsBefore = (position + 1) / (adsAfter + 1);
+        return position - numberOfAdsBefore;
+    }*/
 
     @NonNull
     @Override
@@ -177,28 +210,78 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         return viewHolder;*/
     }
 
+
     @SuppressLint({"ResourceType", "SetTextI18n"})
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+
+        final ImageHolder holder1 = (ImageHolder) holder;
         /*
         Leads - For Leads Booking
         Pingo - For Pingo Partner Booking
         CabZ - For CabZ4You Booking
          */
 
-
-        final ImageHolder holder1 = (ImageHolder) holder;
-        final BookingModel bookingModel = bookingModels.get(position);
-
-        try {
-            if (showStatus){
-                holder1.booking_track_status.setVisibility(View.VISIBLE);
-            }else {
-                holder1.booking_track_status.setVisibility(View.GONE);
+        /*if (holder instanceof AdViewHolder) {
+            if (context instanceof Activity) {
+                Admob.loadNativeAd(
+                        ((AdViewHolder) holder).adContainer,
+                        ((AdViewHolder) holder).placeholder,
+                        (Activity) context,
+                        this, // adapter instance
+                        position,
+                        invalidAdPositions
+                );
             }
-        } catch (Exception e) {
-//            throw new RuntimeException(e);
+            return;
+        }*/
+
+        if (AdsConstants.SHOW_ADMOB.equalsIgnoreCase("1") && context instanceof Activity) {
+            int itemPosition = position + 1;
+            if (AdPositionsGap <= itemPosition && itemPosition%AdPositionsGap == 0) {
+                Admob.loadNativeAd(
+                        holder1.adContainer,
+                        holder1.placeholder,
+                        null,
+                        (Activity) context,
+                        false, new NativeCallBack() {
+                            @Override
+                            public void onLoaded() {
+                                holder1.adContainer.setVisibility(View.VISIBLE);
+                                holder1.placeholder.setVisibility(View.VISIBLE);
+                            }
+
+                            @Override
+                            public void onFailed() {
+                                holder1.adContainer.setVisibility(View.GONE);
+                                holder1.placeholder.setVisibility(View.GONE);
+                            }
+                        });
+            }
+            else {
+                holder1.adContainer.setVisibility(View.GONE);
+                holder1.placeholder.setVisibility(View.GONE);
+            }
         }
+
+
+        /*if (position >= bookingModels.size()) {
+            bookingModels.remove(bookingModels.size() - 1); // remove last data item
+            notifyItemRemoved(position); // notify adapter of removal
+            return;
+        }*/
+
+        if (position < bookingModels.size()) {
+            final BookingModel bookingModel = bookingModels.get(position);
+            try {
+                if (showStatus){
+                    holder1.booking_track_status.setVisibility(View.VISIBLE);
+                }else {
+                    holder1.booking_track_status.setVisibility(View.GONE);
+                }
+            } catch (Exception e) {
+//            throw new RuntimeException(e);
+            }
 
 
         /*if (bookingModel.getBookingOwnerType().equalsIgnoreCase("CabZ")) {
@@ -483,7 +566,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             });*//*
 
 
-         *//*holder1.start_ride.setOnClickListener(v -> {
+             *//*holder1.start_ride.setOnClickListener(v -> {
                 AlertDialog.Builder builder = new AlertDialog.Builder(context);
                 builder.setTitle("Confirm Booking !");
                 builder.setMessage("Are you sure to accept this booking? ");
@@ -499,7 +582,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
             });*//*
 
-         *//*holder1.complete_ride.setOnClickListener(v -> {
+             *//*holder1.complete_ride.setOnClickListener(v -> {
                 AlertDialog.Builder builder = new AlertDialog.Builder(context);
                 builder.setTitle("Confirm Booking !");
                 builder.setMessage("Are you sure to accept this booking? ");
@@ -516,7 +599,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 alert.show();
             });*//*
 
-         *//* holder1.cancel_ride.setOnClickListener(v -> {
+             *//* holder1.cancel_ride.setOnClickListener(v -> {
                 final AlertDialog.Builder builder1 = new AlertDialog.Builder(context);
                 builder1.setTitle("Are You Sure?");
                 long time_diff = bookingModel.getCancellationTime();
@@ -602,334 +685,335 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }*/
 
 //______________________________________ condition to handel the leads bookings _________________________________________________________
-        if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Leads")) {
-            holder1.carType.setText(bookingModel.getCab_type());
-            holder1.createdAt.setText(bookingModel.getCreated_at());
-            holder1.from.setText(bookingModel.getBooking_from());
-            holder1.to.setText(bookingModel.getBooking_to());
-            holder1.message.setText(bookingModel.getMessage());
+            if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Leads")) {
+                holder1.carType.setText(bookingModel.getCab_type());
+                holder1.createdAt.setText(bookingModel.getCreated_at());
+                holder1.from.setText(bookingModel.getBooking_from());
+                holder1.to.setText(bookingModel.getBooking_to());
+                holder1.message.setText(bookingModel.getMessage());
 
-            if (bookingModel.getStatus().equalsIgnoreCase("0")) {
-                holder1.contactLayout.setVisibility(View.VISIBLE);
-                holder1.status.setVisibility(View.GONE);
-                if (setReportButton) {
-                    checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId(), "1");
+                if (bookingModel.getStatus().equalsIgnoreCase("0")) {
+                    holder1.contactLayout.setVisibility(View.VISIBLE);
+                    holder1.status.setVisibility(View.GONE);
+                    if (setReportButton) {
+                        checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId(), "1");
+                    }
+                } else if (bookingModel.getStatus().equalsIgnoreCase("1")) {
+                    holder1.status.setText("Booked");
+                    holder1.status.setBackgroundColor(Color.parseColor(context.getString(R.color.green)));
+                    holder1.reportButton.setVisibility(View.GONE);
+                } else if (bookingModel.getStatus().equalsIgnoreCase("2")) {
+                    holder1.status.setBackgroundColor(Color.parseColor(context.getString(R.color.red)));
+                    holder1.status.setText("cancelled");
                 }
-            } else if (bookingModel.getStatus().equalsIgnoreCase("1")) {
-                holder1.status.setText("Booked");
-                holder1.status.setBackgroundColor(Color.parseColor(context.getString(R.color.green)));
-                holder1.reportButton.setVisibility(View.GONE);
-            } else if (bookingModel.getStatus().equalsIgnoreCase("2")) {
-                holder1.status.setBackgroundColor(Color.parseColor(context.getString(R.color.red)));
-                holder1.status.setText("cancelled");
+
+                holder1.call.setOnClickListener(view -> {
+                    checkMemberShipStatus(bookingModel, "1", false);
+                });
+
+                holder1.whatsapp_us.setOnClickListener(view -> {
+                    checkMemberShipStatus(bookingModel, "0", false);
+                });
+
+
+                holder1.main_lyt.setOnClickListener(view -> {
+                    Intent serviceIntent = new Intent(context, LeadsBookingDetail.class);
+                    serviceIntent.putExtra("bookingData", bookingModel);
+                    context.startActivity(serviceIntent);
+
+                });
+
+
             }
-
-            holder1.call.setOnClickListener(view -> {
-                checkMemberShipStatus(bookingModel, "1", false);
-            });
-
-            holder1.whatsapp_us.setOnClickListener(view -> {
-                checkMemberShipStatus(bookingModel, "0", false);
-            });
-
-
-            holder1.main_lyt.setOnClickListener(view -> {
-                Intent serviceIntent = new Intent(context, LeadsBookingDetail.class);
-                serviceIntent.putExtra("bookingData", bookingModel);
-                context.startActivity(serviceIntent);
-
-            });
-
-
-        }
 
 
 //  ______________________________________ condition to handel the Pingo Partner bookings__________________________________________________
-        else {
-            if (bookingModel.getStatus() != null) {
-                if (bookingModel.getStatus().equalsIgnoreCase("Expired")) {
-                    holder1.booking_track_status.setText("Expired");
-                    holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
-                }else if (bookingModel.getStatus().equalsIgnoreCase("completed")) {
-                    holder1.booking_track_status.setText("Completed");
-                    holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
-                } else if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
-                    if (setReportButton) {
-                        checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId(), "0");
+            else {
+                if (bookingModel.getStatus() != null) {
+                    if (bookingModel.getStatus().equalsIgnoreCase("Expired")) {
+                        holder1.booking_track_status.setText("Expired");
+                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
+                    }else if (bookingModel.getStatus().equalsIgnoreCase("completed")) {
+                        holder1.booking_track_status.setText("Completed");
+                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
+                    } else if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
+                        if (setReportButton) {
+                            checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId(), "0");
+                        }
+                        if (!Constant.getString(context, Session.VENDOR_ID).equalsIgnoreCase(bookingModel.getPost_by_id()) &&
+                                bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
+                            holder1.contactLayout.setVisibility(View.VISIBLE);
+                        }
+                        holder1.booking_track_status.setText(context.getResources().getString(R.string.pending1));
+                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.yellow));
+                    } else if (bookingModel.getStatus().equalsIgnoreCase("booked")) {
+                        holder1.booking_track_status.setText("Pending");
+                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_yellow));
                     }
-                    if (!Constant.getString(context, Session.VENDOR_ID).equalsIgnoreCase(bookingModel.getPost_by_id()) &&
-                            bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
-                        holder1.contactLayout.setVisibility(View.VISIBLE);
-                    }
-                    holder1.booking_track_status.setText(context.getResources().getString(R.string.pending1));
-                    holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.yellow));
-                } else if (bookingModel.getStatus().equalsIgnoreCase("booked")) {
-                    holder1.booking_track_status.setText("Pending");
-                    holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_yellow));
-                }
-                 else if (bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
+                    else if (bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
 
-                    holder1.img_status.setVisibility(View.VISIBLE);
+                        holder1.img_status.setVisibility(View.VISIBLE);
+                        if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
+                            Glide.with(context).load(BaseUrl.BASE_URL + bookingModel.getImage()).into(holder1.img_status);
+                        } else {
+                            Glide.with(context).load(bookingModel.getImage()).into(holder1.img_status);
+                        }
+
+                        if (bookingModel.getDriver_id().equalsIgnoreCase("0")) {
+                            holder1.booking_track_status.setText("Accepted");
+                            holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.blue));
+                        } else {
+                            holder1.booking_track_status.setText("Accepted & Assigned");
+                            holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_blue));
+                        }
+                    } else if (bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
+                        holder1.booking_track_status.setText("Reject");
+                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
+                    }
+
+                    if (bookingModel.getCab_type() != null) {
+                        holder1.booking_cab_type.setText(bookingModel.getCab_type());
+                    }
+                }
+
+                if (bookingModel.getCall_btn() != null && bookingModel.getCall_btn().equalsIgnoreCase("true")) {
+                    holder1.call.setVisibility(View.VISIBLE);
+                } else {
+                    holder1.call.setVisibility(View.GONE);
+                }
+
+                holder1.call.setOnClickListener(view -> {
+                    checkMemberShipStatus(bookingModel, "1", true);
+                });
+
+                if (bookingModel.getChat_btn() != null && bookingModel.getChat_btn().equalsIgnoreCase("true")) {
+                    holder1.whatsapp_us.setVisibility(View.VISIBLE);
+                } else {
+                    holder1.whatsapp_us.setVisibility(View.GONE);
+                }
+
+                holder1.whatsapp_us.setOnClickListener(view -> {
+                    checkMemberShipStatus(bookingModel, "0", true);
+                });
+
+                if (bookingModel.getCab_image() != null) {
                     if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
+                        Glide.with(context).load("https://www.pingotravels.in/admin/" + bookingModel.getCab_image())
+                                .into(holder1.car_img);
+                    } else {
+                        Glide.with(context).load("https://Cabz4you.com/admin/" + bookingModel.getCab_image())
+                                .into(holder1.car_img);
+                    }
+                }
+                if (bookingModel.getImage() == null || bookingModel.getImage().trim().isEmpty()) {
+                    holder1.img_status.setVisibility(View.GONE);
+                } else {
+                    if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
+                        holder1.img_status.setVisibility(View.VISIBLE);
                         Glide.with(context).load(BaseUrl.BASE_URL + bookingModel.getImage()).into(holder1.img_status);
                     } else {
                         Glide.with(context).load(bookingModel.getImage()).into(holder1.img_status);
                     }
 
-                    if (bookingModel.getDriver_id().equalsIgnoreCase("0")) {
-                        holder1.booking_track_status.setText("Accepted");
-                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.blue));
-                    } else {
-                        holder1.booking_track_status.setText("Accepted & Assigned");
-                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_blue));
-                    }
-                } else if (bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
-                    holder1.booking_track_status.setText("Reject");
-                    holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
-                }
-
-                if (bookingModel.getCab_type() != null) {
-                    holder1.booking_cab_type.setText(bookingModel.getCab_type());
-                }
-            }
-
-            if (bookingModel.getCall_btn() != null && bookingModel.getCall_btn().equalsIgnoreCase("true")) {
-                holder1.call.setVisibility(View.VISIBLE);
-            } else {
-                holder1.call.setVisibility(View.GONE);
-            }
-
-            holder1.call.setOnClickListener(view -> {
-                checkMemberShipStatus(bookingModel, "1", true);
-            });
-
-            if (bookingModel.getChat_btn() != null && bookingModel.getChat_btn().equalsIgnoreCase("true")) {
-                holder1.whatsapp_us.setVisibility(View.VISIBLE);
-            } else {
-                holder1.whatsapp_us.setVisibility(View.GONE);
-            }
-
-            holder1.whatsapp_us.setOnClickListener(view -> {
-                checkMemberShipStatus(bookingModel, "0", true);
-            });
-
-            if (bookingModel.getCab_image() != null) {
-                if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
-                    Glide.with(context).load("https://www.pingotravels.in/admin/" + bookingModel.getCab_image())
-                            .into(holder1.car_img);
-                } else {
-                    Glide.with(context).load("https://Cabz4you.com/admin/" + bookingModel.getCab_image())
-                            .into(holder1.car_img);
-                }
-            }
-            if (bookingModel.getImage() == null || bookingModel.getImage().trim().isEmpty()) {
-                holder1.img_status.setVisibility(View.GONE);
-            } else {
-                if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
-                    holder1.img_status.setVisibility(View.VISIBLE);
-                    Glide.with(context).load(BaseUrl.BASE_URL + bookingModel.getImage()).into(holder1.img_status);
-                } else {
-                    Glide.with(context).load(bookingModel.getImage()).into(holder1.img_status);
-                }
-
 //            Glide.with(context).load("https://pingotravels.in/pingovendor_api/uploads/booking_mark/1709015484pingo%20partner%20accepted_Mesa%20de%20trabajo%201.png").into(holder1.img_status);
-            }
-
-            if (bookingModel.getBooking_type() != null) {
-                if (bookingModel.getBooking_type().equalsIgnoreCase("Vendor App")) {
-                    holder1.tv_booking_type.setText("Post By: Vendor");
-                } else if (bookingModel.getBooking_type().equalsIgnoreCase("Admin")) {
-                    holder1.tv_booking_type.setText("Post By: Pingo");
-                } else {
-                    holder1.tv_booking_type.setText("Post By: " + bookingModel.getBooking_type());
                 }
-            }
 
-            if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
-                holder1.tv_booking_day.setText(convertToTodayOrTomorrow(bookingModel.getPickup_date()));
-            } else {
-                holder1.tv_booking_day.setText(convertToTodayOrTomorrow(AppUtils.convertDateFormat(bookingModel.getPickup_date(), "dd-MM-yyyy", "yyyy-MM-dd")));
-            }
-
-            if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
-                if (bookingModel.getPickup_date() != null) {
-                    holder1.date_text.setText(convertDateFormat(bookingModel.getPickup_date(), "yyyy-MM-dd", "dd-MM-yyyy"));
+                if (bookingModel.getBooking_type() != null) {
+                    if (bookingModel.getBooking_type().equalsIgnoreCase("Vendor App")) {
+                        holder1.tv_booking_type.setText("Post By: Vendor");
+                    } else if (bookingModel.getBooking_type().equalsIgnoreCase("Admin")) {
+                        holder1.tv_booking_type.setText("Post By: Pingo");
+                    } else {
+                        holder1.tv_booking_type.setText("Post By: " + bookingModel.getBooking_type());
+                    }
                 }
-            } else {
-                holder1.date_text.setText(bookingModel.getPickup_date());
-            }
 
-            if (bookingModel.getPickup_address() != null) {
-                holder1.pick_up_address_text.setText(bookingModel.getPickup_address());
-            }
-
-            if (bookingModel.getDriver_name() != null) {
-                holder1.booking_driver_id.setText(bookingModel.getDriver_name());
-            }
-            if (bookingModel.getCab_no() != null) {
-                holder1.booking_cab_id.setText(bookingModel.getCab_no());
-            }
-            if (bookingModel.getPickup_time() != null) {
-                holder1.time_text.setText(bookingModel.getPickup_time());
-            }
-            if (bookingModel.getBooking_from() != null) {
-                holder1.booking_from.setText(bookingModel.getBooking_from());
-            }
-            if (bookingModel.getBooking_to() != null) {
-                holder1.booking_to.setText(bookingModel.getBooking_to());
-            }
-
-            if (!bookingModel.getPrice().equals("0") && bookingModel.getPrice() != null) {
-                holder1.booking_price.setText(context.getResources().getString(R.string.currency) + bookingModel.getPrice());
-            }
-            if (bookingModel.getId() != null) {
                 if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
-                    holder1.bookingId.setText((bookingModel.getPickup_date().replace("-", "")) + bookingModel.getId());
+                    holder1.tv_booking_day.setText(convertToTodayOrTomorrow(bookingModel.getPickup_date()));
                 } else {
-                    holder1.bookingId.setText(bookingModel.getId());
-                }
-            } else {
-                holder1.bookingId.setText("No Booking Id");
-            }
-            if (bookingModel.getRemark() != null) {
-                holder1.booking_remark.setText(bookingModel.getRemark());
-            }
-            if (bookingModel.getTrip_type() != null) {
-                holder1.booking_trip_type.setText(bookingModel.getTrip_type());
-            }
-
-            if (bookingModel.getAdmin_commission() != null) {
-                holder1.booking_admin_commision.setText(bookingModel.getAdmin_commission());
-            }
-            if (bookingModel.getContact() != null) {
-                holder1.customer_number.setText(bookingModel.getContact());
-            }
-            if (bookingModel.getTax() != null) {
-                holder1.booking_tax.setText(bookingModel.getTax());
-            }
-
-            if (bookingModel.getToll_tax() != null) {
-                if (bookingModel.getToll_tax().equalsIgnoreCase("0")) {
-                    holder1.booking_toll_tax.setText("Including");
-                } else {
-                    holder1.booking_toll_tax.setText("Excluding");
+                    holder1.tv_booking_day.setText(convertToTodayOrTomorrow(AppUtils.convertDateFormat(bookingModel.getPickup_date(), "dd-MM-yyyy", "yyyy-MM-dd")));
                 }
 
-            }
-
-            holder1.booking_view_more.setOnClickListener(v -> {
-                if (holder1.booking_view_more.getText().toString().equalsIgnoreCase("View More")) {
-                    holder1.booking_toll_tax.setVisibility(View.VISIBLE);
-                    holder1.booking_tax.setVisibility(View.VISIBLE);
-                    holder1.booking_admin_commision.setVisibility(View.VISIBLE);
-                    holder1.admin_lyt.setVisibility(View.VISIBLE);
-                    holder1.tax_lyt.setVisibility(View.VISIBLE);
-                    holder1.toll_lyt.setVisibility(View.VISIBLE);
-                    holder1.remark_lyt.setVisibility(View.VISIBLE);
-                    holder1.booking_view_more.setText("Show Less");
+                if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
+                    if (bookingModel.getPickup_date() != null) {
+                        holder1.date_text.setText(convertDateFormat(bookingModel.getPickup_date(), "yyyy-MM-dd", "dd-MM-yyyy"));
+                    }
                 } else {
-                    holder1.booking_toll_tax.setVisibility(View.GONE);
-                    holder1.booking_tax.setVisibility(View.GONE);
-                    holder1.booking_admin_commision.setVisibility(View.GONE);
-                    holder1.admin_lyt.setVisibility(View.GONE);
-                    holder1.tax_lyt.setVisibility(View.GONE);
-                    holder1.toll_lyt.setVisibility(View.GONE);
-                    holder1.remark_lyt.setVisibility(View.GONE);
-                    holder1.booking_view_more.setText("View More");
+                    holder1.date_text.setText(bookingModel.getPickup_date());
                 }
-            });
+
+                if (bookingModel.getPickup_address() != null) {
+                    holder1.pick_up_address_text.setText(bookingModel.getPickup_address());
+                }
+
+                if (bookingModel.getDriver_name() != null) {
+                    holder1.booking_driver_id.setText(bookingModel.getDriver_name());
+                }
+                if (bookingModel.getCab_no() != null) {
+                    holder1.booking_cab_id.setText(bookingModel.getCab_no());
+                }
+                if (bookingModel.getPickup_time() != null) {
+                    holder1.time_text.setText(bookingModel.getPickup_time());
+                }
+                if (bookingModel.getBooking_from() != null) {
+                    holder1.booking_from.setText(bookingModel.getBooking_from());
+                }
+                if (bookingModel.getBooking_to() != null) {
+                    holder1.booking_to.setText(bookingModel.getBooking_to());
+                }
+
+                if (!bookingModel.getPrice().equals("0") && bookingModel.getPrice() != null) {
+                    holder1.booking_price.setText(context.getResources().getString(R.string.currency) + bookingModel.getPrice());
+                }
+                if (bookingModel.getId() != null) {
+                    if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
+                        holder1.bookingId.setText((bookingModel.getPickup_date().replace("-", "")) + bookingModel.getId());
+                    } else {
+                        holder1.bookingId.setText(bookingModel.getId());
+                    }
+                } else {
+                    holder1.bookingId.setText("No Booking Id");
+                }
+                if (bookingModel.getRemark() != null) {
+                    holder1.booking_remark.setText(bookingModel.getRemark());
+                }
+                if (bookingModel.getTrip_type() != null) {
+                    holder1.booking_trip_type.setText(bookingModel.getTrip_type());
+                }
+
+                if (bookingModel.getAdmin_commission() != null) {
+                    holder1.booking_admin_commision.setText(bookingModel.getAdmin_commission());
+                }
+                if (bookingModel.getContact() != null) {
+                    holder1.customer_number.setText(bookingModel.getContact());
+                }
+                if (bookingModel.getTax() != null) {
+                    holder1.booking_tax.setText(bookingModel.getTax());
+                }
+
+                if (bookingModel.getToll_tax() != null) {
+                    if (bookingModel.getToll_tax().equalsIgnoreCase("0")) {
+                        holder1.booking_toll_tax.setText("Including");
+                    } else {
+                        holder1.booking_toll_tax.setText("Excluding");
+                    }
+
+                }
+
+                holder1.booking_view_more.setOnClickListener(v -> {
+                    if (holder1.booking_view_more.getText().toString().equalsIgnoreCase("View More")) {
+                        holder1.booking_toll_tax.setVisibility(View.VISIBLE);
+                        holder1.booking_tax.setVisibility(View.VISIBLE);
+                        holder1.booking_admin_commision.setVisibility(View.VISIBLE);
+                        holder1.admin_lyt.setVisibility(View.VISIBLE);
+                        holder1.tax_lyt.setVisibility(View.VISIBLE);
+                        holder1.toll_lyt.setVisibility(View.VISIBLE);
+                        holder1.remark_lyt.setVisibility(View.VISIBLE);
+                        holder1.booking_view_more.setText("Show Less");
+                    } else {
+                        holder1.booking_toll_tax.setVisibility(View.GONE);
+                        holder1.booking_tax.setVisibility(View.GONE);
+                        holder1.booking_admin_commision.setVisibility(View.GONE);
+                        holder1.admin_lyt.setVisibility(View.GONE);
+                        holder1.tax_lyt.setVisibility(View.GONE);
+                        holder1.toll_lyt.setVisibility(View.GONE);
+                        holder1.remark_lyt.setVisibility(View.GONE);
+                        holder1.booking_view_more.setText("View More");
+                    }
+                });
 
 
-            holder1.main_lyt.setOnClickListener(view -> {
-                Intent serviceIntent;
-                if (post_booking) {
-                    serviceIntent = new Intent(context, PostBookingDetail.class);
-                    //To pass:
-                } else if (bookingModel.getBookingOwnerType().equalsIgnoreCase("CabZ")) {
-                    serviceIntent = new Intent(context, CabZBookingDetails.class);
+                holder1.main_lyt.setOnClickListener(view -> {
+                    Intent serviceIntent;
+                    if (post_booking) {
+                        serviceIntent = new Intent(context, PostBookingDetail.class);
+                        //To pass:
+                    } else if (bookingModel.getBookingOwnerType().equalsIgnoreCase("CabZ")) {
+                        serviceIntent = new Intent(context, CabZBookingDetails.class);
 //                //To pass:
 ////                serviceIntent.putExtra("BookingOwnerType", "CabZ");
-                    serviceIntent.putExtra("BookingData", bookingModel);
+                        serviceIntent.putExtra("BookingData", bookingModel);
 //                    serviceIntent.putExtra("bookingOwnerType", "CabZ");
-                } else {
-                    serviceIntent = new Intent(context, BookingDetail.class);
-                    SetBookingClickCount(bookingModel.getId());
+                    } else {
+                        serviceIntent = new Intent(context, BookingDetail.class);
+                        SetBookingClickCount(bookingModel.getId());
 
-                    //To pass:
-                }
-                serviceIntent.putExtra("booking_id", bookingModel.getId());
-                serviceIntent.putExtra("pickupdate", bookingModel.getPickup_date().replace("-", ""));
-                serviceIntent.putExtra("booking_type", bookingModel.getStatus());
-                context.startActivity(serviceIntent);
-
-            });
-
-            holder1.call_customer.setOnClickListener(view -> {
-                Intent callIntent = new Intent(Intent.ACTION_CALL);
-                callIntent.setData(Uri.parse("tel:" + bookingModel.getCust_mob()));
-                if (ContextCompat.checkSelfPermission(context,
-                        Manifest.permission.CALL_PHONE)
-                        != PackageManager.PERMISSION_GRANTED) {
-
-                    ActivityCompat.requestPermissions((Activity) context,
-                            new String[]{Manifest.permission.CALL_PHONE},
-                            MY_PERMISSIONS_REQUEST_CALL_PHONE);
-
-                    // MY_PERMISSIONS_REQUEST_CALL_PHONE is an
-                    // app-defined int constant. The callback method gets the
-                    // result of the request.
-                } else {
-                    //You already have permission
-                    try {
-                        context.startActivity(callIntent);
-                    } catch (SecurityException e) {
-                        e.printStackTrace();
+                        //To pass:
                     }
-                }
-            });
+                    serviceIntent.putExtra("booking_id", bookingModel.getId());
+                    serviceIntent.putExtra("pickupdate", bookingModel.getPickup_date().replace("-", ""));
+                    serviceIntent.putExtra("booking_type", bookingModel.getStatus());
+                    context.startActivity(serviceIntent);
 
-            holder1.cancel_ride.setOnClickListener(v -> {
-                final AlertDialog.Builder builder1 = new AlertDialog.Builder(context);
-                builder1.setTitle("Are You Sure?");
-                builder1.setMessage("Cancellation Charge 10% of the booking amount");
-                builder1.setCancelable(true);
-                builder1.setPositiveButton(
-                        "Ok",
-                        (dialog, id) -> {
-                            int perchantAmount = Integer.parseInt(bookingModel.getPrice()) * 10 / 100;
-                            Log.e("TAG", "onClick: perchantAmount" + perchantAmount);
-                            int UserAmount = Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT));
-                            Log.e("TAG", "onClick: UserAmount" + UserAmount);
-                            int lessAmount = perchantAmount - UserAmount;
-                            int balanceLeft = UserAmount - perchantAmount;
-                            Log.e("TAG", "onClick: balanceLeft" + balanceLeft);
-                            if (perchantAmount <= UserAmount) {
-                                dialog.dismiss();
-                                if (context instanceof BookingActivity) {
-                                    ((BookingActivity) context).CancelAssignBooking(bookingModel.getId(), String.valueOf(balanceLeft), bookingModel.getAdmin_commission(), String.valueOf(perchantAmount));
-                                } else {
-                                    if (acceptedFragment != null) {
-                                        Log.e("TAG", "onClick: Accept Booking");
-                                        acceptedFragment.CancelAssignBooking(bookingModel.getId(), String.valueOf(balanceLeft), bookingModel.getAdmin_commission(), String.valueOf(perchantAmount));
+                });
+
+                holder1.call_customer.setOnClickListener(view -> {
+                    Intent callIntent = new Intent(Intent.ACTION_CALL);
+                    callIntent.setData(Uri.parse("tel:" + bookingModel.getCust_mob()));
+                    if (ContextCompat.checkSelfPermission(context,
+                            Manifest.permission.CALL_PHONE)
+                            != PackageManager.PERMISSION_GRANTED) {
+
+                        ActivityCompat.requestPermissions((Activity) context,
+                                new String[]{Manifest.permission.CALL_PHONE},
+                                MY_PERMISSIONS_REQUEST_CALL_PHONE);
+
+                        // MY_PERMISSIONS_REQUEST_CALL_PHONE is an
+                        // app-defined int constant. The callback method gets the
+                        // result of the request.
+                    } else {
+                        //You already have permission
+                        try {
+                            context.startActivity(callIntent);
+                        } catch (SecurityException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+
+                holder1.cancel_ride.setOnClickListener(v -> {
+                    final AlertDialog.Builder builder1 = new AlertDialog.Builder(context);
+                    builder1.setTitle("Are You Sure?");
+                    builder1.setMessage("Cancellation Charge 10% of the booking amount");
+                    builder1.setCancelable(true);
+                    builder1.setPositiveButton(
+                            "Ok",
+                            (dialog, id) -> {
+                                int perchantAmount = Integer.parseInt(bookingModel.getPrice()) * 10 / 100;
+                                Log.e("TAG", "onClick: perchantAmount" + perchantAmount);
+                                int UserAmount = Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT));
+                                Log.e("TAG", "onClick: UserAmount" + UserAmount);
+                                int lessAmount = perchantAmount - UserAmount;
+                                int balanceLeft = UserAmount - perchantAmount;
+                                Log.e("TAG", "onClick: balanceLeft" + balanceLeft);
+                                if (perchantAmount <= UserAmount) {
+                                    dialog.dismiss();
+                                    if (context instanceof BookingActivity) {
+                                        ((BookingActivity) context).CancelAssignBooking(bookingModel.getId(), String.valueOf(balanceLeft), bookingModel.getAdmin_commission(), String.valueOf(perchantAmount));
+                                    } else {
+                                        if (acceptedFragment != null) {
+                                            Log.e("TAG", "onClick: Accept Booking");
+                                            acceptedFragment.CancelAssignBooking(bookingModel.getId(), String.valueOf(balanceLeft), bookingModel.getAdmin_commission(), String.valueOf(perchantAmount));
+                                        }
                                     }
+                                } else {
+                                    dialog.dismiss();
+                                    Constant.showToast(context, "Add " + lessAmount + " to wallet to Cancel this Booking", 1);
+                                    Constant.goToNextActivity(context, AccountActivity.class);
                                 }
-                            } else {
-                                dialog.dismiss();
-                                Constant.showToast(context, "Add " + lessAmount + " to wallet to Cancel this Booking", 1);
-                                Constant.goToNextActivity(context, AccountActivity.class);
-                            }
-                        });
-                builder1.setNegativeButton(
-                        "Cancel",
-                        (dialog, id) -> dialog.cancel());
-                AlertDialog alert11 = builder1.create();
-                alert11.show();
+                            });
+                    builder1.setNegativeButton(
+                            "Cancel",
+                            (dialog, id) -> dialog.cancel());
+                    AlertDialog alert11 = builder1.create();
+                    alert11.show();
 
-            });
-            holder1.assign_ride.setOnClickListener(v -> {
-                bookingId = bookingModel.getId();
-                assingToDriverDialog();
-            });
+                });
+                holder1.assign_ride.setOnClickListener(v -> {
+                    bookingId = bookingModel.getId();
+                    assingToDriverDialog();
+                });
+            }
         }
     }
 
@@ -942,9 +1026,8 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         Log.e(TAG, "checkReportButton: " + params);
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_REPORT, params, response -> {
-            Log.d(TAG, " checkReportButton:- " + response.toString());
+            Log.d(TAG, "checkReportButton:- " + response.toString());
             try {
-
                 boolean status = response.getBoolean("status");
                 if (status) {
                     reportButton.setVisibility(View.GONE);
@@ -1053,10 +1136,23 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     @Override
     public int getItemCount() {
+        /*if (AdsConstants.SHOW_ADMOB.equalsIgnoreCase("1")) {
+            if (bookingModels.size() < 2) {
+                adsAfter = 1;
+            }
+            int numberOfAds = bookingModels.size() / adsAfter;
+            return bookingModels.size() + numberOfAds;
+        } else {
+            return bookingModels.size();
+        }*/
+
         return bookingModels.size();
     }
 
     public static class ImageHolder extends RecyclerView.ViewHolder {
+
+        FrameLayout adContainer;
+        RelativeLayout placeholder;
         private final TextView booking_track_status;
         private final TextView date_text;
         private final TextView time_text;
@@ -1082,12 +1178,20 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
         // Leads Booking widgets
         TextView carType, createdAt, from, to, message;
-        MaterialButton whatsapp_us, call, status;
+        MaterialButton status;
+        ImageView whatsapp_us, call;
         LinearLayout contactLayout;
 
 
         public ImageHolder(View itemView) {
             super(itemView);
+
+
+
+            this.adContainer = itemView.findViewById(R.id.adContainer);
+            this.placeholder = itemView.findViewById(R.id.placeholder);
+
+
             this.car_img = itemView.findViewById(R.id.car_img);
             this.booking_track_status = itemView.findViewById(R.id.booking_track_status);
             this.date_text = itemView.findViewById(R.id.date_text);
@@ -1133,8 +1237,8 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             from = itemView.findViewById(R.id.from);
             to = itemView.findViewById(R.id.to);
             message = itemView.findViewById(R.id.message);
-            whatsapp_us = itemView.findViewById(R.id.chat);
-            call = itemView.findViewById(R.id.call);
+            whatsapp_us = itemView.findViewById(R.id.chatBtn);
+            call = itemView.findViewById(R.id.callBtn);
             status = itemView.findViewById(R.id.status);
             contactLayout = itemView.findViewById(R.id.contactLayout);
 

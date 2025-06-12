@@ -33,6 +33,7 @@ import com.onesignal.OSInAppMessageLifecycleHandler;
 import com.onesignal.OSNotification;
 import com.onesignal.OneSignal;
 import com.pingo.partner.activity.MainActivity;
+import com.pingo.partner.ads.AdsConstants;
 import com.pingo.partner.ads.OpenAds;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Pref;
@@ -203,7 +204,7 @@ public class MultiLanguageApp extends OpenAds {
             try {
                 notificationType = result.getNotification().getAdditionalData().getString("type");
                 bookingId = result.getNotification().getAdditionalData().getString("booking_id");
-                if (notificationType.equalsIgnoreCase("chat")){
+                if (notificationType.equalsIgnoreCase("chat")) {
                     receiverId = result.getNotification().getAdditionalData().getString("reciver_id");
                     receiverName = result.getNotification().getAdditionalData().getString("reciver_name");
                 }
@@ -223,9 +224,8 @@ public class MultiLanguageApp extends OpenAds {
 
             // Log notification result for debugging
             Log.d("OneSignalNotification", "New Notification");
-            Log.d("OneSignalNotification", "notification Data:- "+ result.toString());
+            Log.d("OneSignalNotification", "notification Data:- " + result.toString());
 //            Log.d("OneSignalNotification", "type:- "+notificationType+" booking_id:- "+bookingId+" reciver_id:- "+receiverId+" reciver_name:- "+receiverName);
-
 
 
             // Create an intent to launch MainActivity
@@ -234,17 +234,15 @@ public class MultiLanguageApp extends OpenAds {
 
             Constant.setString(this, Session.NOTIFICATION_TYPE, notificationType);
             // Pass data to indicate that the notification fragment should be opened
-            if (notificationType.equalsIgnoreCase("leads")){
+            if (notificationType.equalsIgnoreCase("leads")) {
                 intent.putExtra("open_notification", "leads");
                 intent.putExtra("bookingId", bookingId);
-            }
-            else if (notificationType.equalsIgnoreCase("chat")){
+            } else if (notificationType.equalsIgnoreCase("chat")) {
                 intent.putExtra("open_notification", "chat");
                 intent.putExtra("receiverId", receiverId);
                 intent.putExtra("bookingId", bookingId);
                 intent.putExtra("userName", receiverName);
-            }
-            else {
+            } else {
                 intent.putExtra("open_notification", "Notification");
             }
 
@@ -326,22 +324,23 @@ public class MultiLanguageApp extends OpenAds {
                     if (data != null) {
                         // test ids
                         if (data.getString("status").equalsIgnoreCase("1")) {
-                            // test keys or ides
-                            /*Constants.ADMOB_BANNER_AD = "ca-app-pub-3940256099942544/6300978111";
+                            AdsConstants.SHOW_ADMOB = "1";
+//                            Constants.ADMOB_OPEN_AD = data.getString("google_open_id");
+
+
+                            Constants.ADMOB_BANNER_AD = data.getString("google_banner_id");
+                            Constants.ADMOB_INTERSTITIAL_AD = data.getString("google_interstitial_id");
+                            Constants.ADMOB_NATIVE_AD = data.getString("google_native_unit_id");
+                            Constants.ADMOB_OPEN_AD = data.getString("google_open_id");
+
+                            /*// test keys or ides
+                            Constants.ADMOB_BANNER_AD = "ca-app-pub-3940256099942544/6300978111";
                             Constants.ADMOB_INTERSTITIAL_AD = "ca-app-pub-3940256099942544/1033173712";
                             Constants.ADMOB_NATIVE_AD = "ca-app-pub-3940256099942544/2247696110";
                             Constants.ADMOB_OPEN_AD = "ca-app-pub-1368442877934651/6653289908";*/
 
-//                            Constants.ADMOB_OPEN_AD = data.getString("google_open_id");
-
-
-                        Constants.ADMOB_BANNER_AD = data.getString("google_banner_id");
-                        Constants.ADMOB_INTERSTITIAL_AD = data.getString("google_interstitial_id");
-                        Constants.ADMOB_NATIVE_AD = data.getString("google_native_unit_id");
-                        Constants.ADMOB_OPEN_AD = data.getString("google_open_id");
-
-                        Constant.setString(this, Session.APP_START_STATUS, data.getString("app_start_status"));
-                        Constant.setString(this, Session.LEAD_STATUS, data.getString("lead_status"));
+                            Constant.setString(this, Session.APP_START_STATUS, data.getString("app_start_status"));
+                            Constant.setString(this, Session.LEAD_STATUS, data.getString("lead_status"));
 
                         }
 
@@ -350,8 +349,8 @@ public class MultiLanguageApp extends OpenAds {
                         Pref.setPref(Constants.ADMOB_NATIVE_AD, Pref.admob_native, this);
                         Pref.setPref(Constants.ADMOB_OPEN_AD, Pref.admob_open, this);
 
-                        Log.d("addSettingDataInvoice","google_open_id " + data.getString("google_open_id"));
-                        Log.d("addSettingDataInvoice","google_app_id " + data.getString("google_app_id"));
+                        Log.d("addSettingDataInvoice", "google_open_id " + data.getString("google_open_id"));
+                        Log.d("addSettingDataInvoice", "google_app_id " + data.getString("google_app_id"));
 
                         String dynamicAdmobAppId = data.getString("google_app_id");
 

@@ -3,6 +3,7 @@ package com.pingo.partner.fragments;
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.content.Context;
+import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -42,6 +43,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -153,60 +155,7 @@ public class NewFragment extends Fragment {
                     JSONArray jsonArray = response.getJSONArray("0");
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
-//                        if (jsonObject.getString("status").equalsIgnoreCase("vendor_pass")) {
-//                                if (jsonObject.getString("status") != null) {
                         BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
-                        /*model.setId(jsonObject.getString("id"));
-                        model.setStatus(jsonObject.getString("status"));
-                        model.setBooking_from(jsonObject.getString("booking_from"));
-                        model.setBooking_to(jsonObject.getString("booking_to"));
-                        model.setPickup_date(jsonObject.getString("pickup_date"));
-                        model.setPickup_time(jsonObject.getString("pickup_time"));
-                        model.setPickup_address(jsonObject.getString("pickup_address"));
-                        model.setPrice(jsonObject.getString("price"));
-                        model.setCab_type(jsonObject.getString("cab_type"));
-                        model.setTrip_type(jsonObject.getString("trip_type"));
-                        model.setToll_tax(jsonObject.getString("toll_tax"));
-                        model.setDriver_id(jsonObject.getString("driver_id"));
-                        model.setCab_id(jsonObject.getString("cab_id"));
-                        model.setDrop_date(jsonObject.getString("drop_date"));
-                        model.setAdmin_commission(jsonObject.getString("admin_commission"));
-                        model.setTax(jsonObject.getString("tax"));
-
-//                        model.setLeadsBooking(false);
-
-//                        Log.e("12e4",jsonObject.getString("status"));
-//                        if (jsonObject.getString("status").equals("")){
-//
-//                        }
-                        if (jsonObject.has("image"))
-                            model.setImage(jsonObject.getString("image"));
-                        if (jsonObject.has("accept_time"))
-                            model.setAccept_Time(jsonObject.getString("accept_time"));
-                        if (jsonObject.has("booking_days"))
-                            model.setNo_of_days(jsonObject.getString("booking_days"));
-                        if (jsonObject.has("number_of_passenger"))
-                            model.setNo_of_people(jsonObject.getString("number_of_passenger"));
-                        if (jsonObject.has("booking_hrs"))
-                            model.setBooking_hrs(jsonObject.getString("booking_hrs"));
-
-                        if (jsonObject.has("bidding_id")) {
-                            model.setBidding_id(jsonObject.getString("bidding_id"));
-                        }
-                        if (jsonObject.has("distance"))
-                            model.setDistance(jsonObject.getString("distance"));
-                        if (jsonObject.has("remark"))
-                            model.setRemark(jsonObject.getString("remark"));
-                        if (jsonObject.has("cab_image"))
-                            model.setCab_img(jsonObject.getString("cab_image"));
-                        if (jsonObject.has("luggage"))
-                            model.setLuggage(jsonObject.getString("luggage"));
-                        if (jsonObject.has("night_charge"))
-                            model.setNight_charge(jsonObject.getString("night_charge"));
-                        if (jsonObject.has("parking"))
-                            model.setParking(jsonObject.getString("parking"));
-                        if (jsonObject.has("extra_price"))
-                            model.setExtra_price(jsonObject.getString("extra_price"));*/
 
                         if (model.getStatus().equalsIgnoreCase("confirmed")|| model.getStatus().equalsIgnoreCase("vendor_pass")){
                             Log.d(TAG, "onSuccess: " + jsonObject);
@@ -215,6 +164,35 @@ public class NewFragment extends Fragment {
                             bookingModels.add(model);
                         }
                         Log.d(TAG, String.valueOf(bookingModels.size()));
+                    }
+
+                    // Now sort based on user location proximity
+                    try {
+                        double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
+                        double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
+
+                        Collections.sort(bookingModels, (b1, b2) -> {
+                            double lat1 = Double.parseDouble(b1.getLatitude_from());
+                            double lng1 = Double.parseDouble(b1.getLongitude_from());
+                            double lat2 = Double.parseDouble(b2.getLatitude_from());
+                            double lng2 = Double.parseDouble(b2.getLongitude_from());
+
+                            float[] dist1 = new float[1];
+                            float[] dist2 = new float[1];
+
+                            Location.distanceBetween(userLat, userLng, lat1, lng1, dist1);
+                            Location.distanceBetween(userLat, userLng, lat2, lng2, dist2);
+
+                            boolean b1Exact = (lat1 == userLat && lng1 == userLng);
+                            boolean b2Exact = (lat2 == userLat && lng2 == userLng);
+
+                            if (b1Exact && !b2Exact) return -1;
+                            if (!b1Exact && b2Exact) return 1;
+
+                            return Float.compare(dist1[0], dist2[0]);
+                        });
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
 
                     if (bookingModels.isEmpty() || bookingModels.size() > listCount){
@@ -327,6 +305,36 @@ public class NewFragment extends Fragment {
                             bookingModels.add(model);
                         }
                     }
+
+                    // Now sort based on user location proximity
+                    try {
+                        double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
+                        double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
+
+                        Collections.sort(bookingModels, (b1, b2) -> {
+                            double lat1 = Double.parseDouble(b1.getLatitude_from());
+                            double lng1 = Double.parseDouble(b1.getLongitude_from());
+                            double lat2 = Double.parseDouble(b2.getLatitude_from());
+                            double lng2 = Double.parseDouble(b2.getLongitude_from());
+
+                            float[] dist1 = new float[1];
+                            float[] dist2 = new float[1];
+
+                            Location.distanceBetween(userLat, userLng, lat1, lng1, dist1);
+                            Location.distanceBetween(userLat, userLng, lat2, lng2, dist2);
+
+                            boolean b1Exact = (lat1 == userLat && lng1 == userLng);
+                            boolean b2Exact = (lat2 == userLat && lng2 == userLng);
+
+                            if (b1Exact && !b2Exact) return -1;
+                            if (!b1Exact && b2Exact) return 1;
+
+                            return Float.compare(dist1[0], dist2[0]);
+                        });
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+
                     if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
                         setListAdapter();
                     }
@@ -356,6 +364,7 @@ public class NewFragment extends Fragment {
         BaseUrl.showProgressDialog(progressDialog);
         bookingModels.clear();
         listCount = 0;
+        bookingAdapter.notifyDataSetChanged();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_lead", "fetch");
@@ -363,7 +372,7 @@ public class NewFragment extends Fragment {
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.Leads, params, response -> {
-            Log.d(TAG, response.toString());
+            Log.d(TAG, "getLeadsBookingList: " + response.toString());
 
             try {
                 if (refreshLayout != null) {
@@ -441,11 +450,11 @@ public class NewFragment extends Fragment {
         }
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void setListAdapter() {
         Log.d(TAG, "Working");
         listCount = bookingModels.size();
-        bookingAdapter = new BookingAdapter(bookingModels, activity, null, fragment, null, false, false, true);
-        recyclerView.setAdapter(bookingAdapter);
+        bookingAdapter.notifyDataSetChanged();
 
         if (bookingModels.isEmpty()) {
             Log.d(TAG, "Working1");

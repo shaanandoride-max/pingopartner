@@ -1343,7 +1343,7 @@
                             app:cornerRadius="@dimen/_20sdp"
                             app:elevation="@dimen/_8sdp" />
 
-                        <com.google.android.material.button.MaterialButton
+                        <!--<com.google.android.material.button.MaterialButton
                             android:id="@+id/reject_btn"
                             android:layout_width="0dp"
                             android:layout_height="0dp"
@@ -1353,7 +1353,7 @@
                             android:visibility="visible"
                             app:backgroundTint="@color/red"
                             app:cornerRadius="@dimen/_20sdp"
-                            app:elevation="@dimen/_8sdp" />
+                            app:elevation="@dimen/_8sdp" />-->
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/share_btn"
@@ -1380,7 +1380,141 @@
                         android:orientation="horizontal"
                         android:visibility="visible">
 
-                        <com.google.android.material.button.MaterialButton
+                        <LinearLayout
+                            android:id="@+id/chat"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_margin="@dimen/_2sdp"
+                                android:src="@drawable/chat"
+                                android:padding="7dp"
+                                android:background="@drawable/booking_details_button_bg"
+                                app:tint="@color/white" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Chat"
+                                android:textColor="@color/black"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/call"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_margin="@dimen/_2sdp"
+                                android:src="@drawable/ic_call"
+                                android:padding="7dp"
+                                android:background="@drawable/booking_details_button_bg"
+                                app:tint="@color/white" />
+
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Call"
+                                android:textColor="@color/black"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/picked"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_margin="@dimen/_2sdp"
+                                android:src="@drawable/car_icon"
+                                android:padding="7dp"
+                                android:background="@drawable/booking_details_button_bg"
+                                app:tint="@color/white" />
+
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PickUp"
+                                android:textColor="@color/black"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/endBooking"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_margin="@dimen/_2sdp"
+                                android:src="@drawable/car_icon"
+                                android:padding="7dp"
+                                android:background="@drawable/booking_details_button_bg"
+                                app:tint="@color/white" />
+
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Complete"
+                                android:textColor="@color/black"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/reject_btn"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_margin="@dimen/_2sdp"
+                                android:src="@drawable/close_icon"
+                                android:padding="7dp"
+                                android:background="@drawable/booking_details_button_bg"
+                                app:tint="@color/white" />
+
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Cancel"
+                                android:textColor="@color/black"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
+
+                        <!--<com.google.android.material.button.MaterialButton
                             android:id="@+id/chat"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -1393,9 +1527,9 @@
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintTop_toTopOf="parent"
-                            app:tint="@color/white" />
+                            app:tint="@color/white" />-->
 
-                        <!-- Call Button -->
+                       <!-- &lt;!&ndash; Call Button &ndash;&gt;
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/call"
                             android:layout_width="0dp"
@@ -1412,7 +1546,7 @@
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintTop_toTopOf="parent"
-                            app:tint="@color/white" />
+                            app:tint="@color/white" />-->
                     </LinearLayout>
 
                     <TextView

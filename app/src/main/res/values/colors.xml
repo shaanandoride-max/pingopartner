@@ -34,7 +34,7 @@
     <color name="dim_color">#65000000</color>
     <color name="dark_yellow">@color/quantum_amberA700</color>
     <color name="green">#008000</color>
-    <color name="blue">@color/quantum_lightblue900</color>
+    <color name="blue">#141774</color>
     <color name="light_blue">#45A5F0</color>
     <color name="dark_blue">#3700b3</color>
 

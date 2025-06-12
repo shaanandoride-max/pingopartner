@@ -53,6 +53,7 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
@@ -60,17 +61,24 @@ import com.android.volley.Request;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+import com.google.android.gms.common.api.Status;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.tasks.Task;
+import com.google.android.libraries.places.api.Places;
+import com.google.android.libraries.places.api.model.Place;
+import com.google.android.libraries.places.widget.Autocomplete;
+import com.google.android.libraries.places.widget.AutocompleteActivity;
+import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
@@ -288,6 +296,8 @@ public class MainActivity extends AppCompatActivity {
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
         checkProfile();
 
+        getGoogleApiKey();
+
         check();
         setVendorActiveState();
         getActive();
@@ -342,6 +352,20 @@ public class MainActivity extends AppCompatActivity {
             onPause();
         });
 
+        String uLet = Constant.getString(MainActivity.this, Session.USER_LOCATION_LATITUDE);
+        String uLng = Constant.getString(MainActivity.this, Session.USER_LOCATION_LONGITUDE);
+        String userLocationString = "";
+        if (uLet != null && !uLet.isEmpty() && !uLet.equalsIgnoreCase("null") &&
+                uLng != null && !uLng.isEmpty() && !uLng.equalsIgnoreCase("null")) {
+            userLocationString = BaseUrl.getAddressFromLatLng(MainActivity.this,
+                    Double.parseDouble(uLet),
+                    Double.parseDouble(uLng));
+        }
+
+        if (!userLocationString.isEmpty()) {
+            tvLocation.setText(userLocationString);
+        }
+
         tvLocation.setOnClickListener(view -> {
             Dialog dialog = new Dialog(this); // or use getContext() if in Fragment
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -350,13 +374,25 @@ public class MainActivity extends AppCompatActivity {
             dialog.setCancelable(true);
 
 // Find views inside the dialog
-            TextInputEditText latitudeText = dialog.findViewById(R.id.latitude_text);
-            TextInputEditText longitudeText = dialog.findViewById(R.id.longitude_text);
-            AppCompatButton updateBtn = dialog.findViewById(R.id.updateUserLocation);
+            EditText search_address = dialog.findViewById(R.id.search_address);
             AppCompatButton currentBtn = dialog.findViewById(R.id.updateUserCurrentLocation);
 
+            search_address.setFocusable(false);
+            search_address.setOnClickListener(v ->
+
+            {
+//                sType = "source";
+                List<Place.Field> fields = Arrays.asList(Place.Field.ADDRESS, Place.Field.LAT_LNG);
+                Intent intent = new Autocomplete.IntentBuilder(AutocompleteActivityMode.OVERLAY, fields)
+                        .setCountries(List.of("IN"))
+                        .build(MainActivity.this);
+                startActivityForResult(intent, 100);
+
+                dialog.dismiss();
+            });
+
 // Update location using entered latitude and longitude
-            updateBtn.setOnClickListener(v -> {
+            /*updateBtn.setOnClickListener(v -> {
                 String lat = latitudeText.getText().toString().trim();
                 String lng = longitudeText.getText().toString().trim();
                 if (!lat.isEmpty() && !lng.isEmpty()) {
@@ -372,7 +408,7 @@ public class MainActivity extends AppCompatActivity {
                 } else {
                     Toast.makeText(this, "Please enter both values", Toast.LENGTH_SHORT).show();
                 }
-            });
+            });*/
 
 // Set location using current location
             currentBtn.setOnClickListener(view1 -> {
@@ -400,12 +436,8 @@ public class MainActivity extends AppCompatActivity {
 
         // notification sound
         LinearLayout soundButton = findViewById(R.id.soundLayout);
-        TextView button_on = findViewById(R.id.button_on);
-        TextView button_off = findViewById(R.id.button_off);
         FrameLayout button_off_layout = findViewById(R.id.button_off_layout);
         FrameLayout button_on_Layout = findViewById(R.id.button_on_Layout);
-        ImageView onIcon = findViewById(R.id.onIcon);
-        ImageView offIcon = findViewById(R.id.offIcon);
 
         soundButton.setVisibility(View.VISIBLE);
 
@@ -506,6 +538,56 @@ public class MainActivity extends AppCompatActivity {
         getServicesLinks();
 
         checkIntent();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == 100 && resultCode == RESULT_OK) {
+            Place place = Autocomplete.getPlaceFromIntent(data);
+            try {
+                // Handle address and lat/lng
+                String sSource = String.valueOf(place.getLatLng());
+                sSource = sSource.replaceAll("lat/lng: ", "");
+                sSource = sSource.replace("(", "");
+                sSource = sSource.replace(")", "");
+                String[] split = sSource.split(",");
+                double lat = Double.parseDouble(split[0]);
+                double lng = Double.parseDouble(split[1]);
+
+                String userLocationString = BaseUrl.getAddressFromLatLng(MainActivity.this,
+                        lat, lng);
+                tvLocation.setText(userLocationString);
+
+                Constant.setString(MainActivity.this, Session.USER_LOCATION, userLocationString);
+                Constant.setString(MainActivity.this, Session.USER_LOCATION_LATITUDE, String.valueOf(lat));
+                Constant.setString(MainActivity.this, Session.USER_LOCATION_LONGITUDE, String.valueOf(lng));
+
+                FragmentTransaction ft = fm.beginTransaction();
+                ft.remove(homeFragment);
+                homeFragment = new HomeFragment(); // create a new instance
+                ft.add(R.id.content_frame, homeFragment);
+                ft.hide(active);
+                ft.show(homeFragment);
+                ft.commit();
+                active = homeFragment;
+
+
+                /*// Check distance
+                if (flag >= 2) {
+                    distance = Double.parseDouble(getDistance(lat1, long1, lat2, long2)) / 1000;
+                }*/
+            } catch (Exception e) {
+                e.printStackTrace();
+                Log.d(TAG, "MainActivityData: " + e.getMessage());
+                Toast.makeText(MainActivity.this, "Error handling place data: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+
+        } else if (requestCode == AutocompleteActivity.RESULT_ERROR) {
+            Status status = Autocomplete.getStatusFromIntent(data);
+            Toast.makeText(MainActivity.this, status.getStatusMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     public void checkIntent() {
@@ -720,6 +802,15 @@ public class MainActivity extends AppCompatActivity {
                     Constant.setString(MainActivity.this, Session.USER_LOCATION, cityName);
                     Constant.setString(MainActivity.this, Session.USER_LOCATION_LATITUDE, String.valueOf(location.getLatitude()));
                     Constant.setString(MainActivity.this, Session.USER_LOCATION_LONGITUDE, String.valueOf(location.getLongitude()));
+
+                    FragmentTransaction ft = fm.beginTransaction();
+                    ft.remove(homeFragment);
+                    homeFragment = new HomeFragment(); // create a new instance
+                    ft.add(R.id.content_frame, homeFragment);
+                    ft.hide(active);
+                    ft.show(homeFragment);
+                    ft.commit();
+                    active = homeFragment;
                 }
             }
         };
@@ -778,9 +869,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         timerHandler.removeCallbacksAndMessages(timerRunnable);
-        if (fusedLocationProviderClient != null && locationCallback != null) {
+        /*if (fusedLocationProviderClient != null && locationCallback != null) {
             fusedLocationProviderClient.removeLocationUpdates(locationCallback);
-        }
+        }*/
     }
 
     @Override
@@ -1661,6 +1752,38 @@ public class MainActivity extends AppCompatActivity {
             aClass = DonationPage.class;
         }
         return aClass;
+    }
+
+    private void getGoogleApiKey() {
+        Volley.newRequestQueue(this).add(new StringRequest(Request.Method.POST,
+                BaseUrl.GOOGLE_API_KEY , response -> {
+            try {
+                JSONObject jsonObject = new JSONObject(response);
+                String GoogleAPIKEY = jsonObject.optString("msg");
+                Log.d(TAG, "Google API Key:- "+GoogleAPIKEY);
+                //intialize places
+                Places.initialize(getApplicationContext(), GoogleAPIKEY);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(MainActivity.this, getResources().getString(R.string.connection_time_out), 1);
+            }
+        }) {
+            @Override
+            protected Map<String, String> getParams() {
+                Map<String, String> params = new HashMap<>();
+                params.put("get_google_api_key", "0");  // Add your param here
+                return params;
+            }
+        }).setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
     }
 
 }

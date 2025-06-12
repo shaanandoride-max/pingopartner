@@ -107,6 +107,7 @@ public class BaseUrl {
     public static final String VENDOR_NOTIFICATION = BASE_URL + "vendor_notification.php";
     public static final String DRIVER_LIST_API = BASE_URL + "add_driver.php";
     public static final String BOOKING_API = BASE_URL + "booking.php";
+    public static final String SERVICES = BASE_URL + "services.php";
     public static final String HOME_ICONS = BASE_URL + "home_icon.php";
     public static final String BOOKING_REPORT = BASE_URL + "booking_report.php";
     public static final String AVAIL_API = BASE_URL + "avail.php";
@@ -130,6 +131,8 @@ public class BaseUrl {
     public static final String NEED_A_JOB = BASE_URL + "available_driver.php";
     public static final String TRIP_TYPE = BASE_URL + "trip_type_list.php";
     public static final String DELETE_ACCOUNT = BASE_URL + "delete_profile.php";
+
+    public static final String VENDOR_RATING = BASE_URL + "app_rating.php";
 
     public static final String GOOGLE_API_KEY = BASE_URL + "google_api_key.php";
     public static final String oneSignalId = BASE_URL + "onesignal_id.php";

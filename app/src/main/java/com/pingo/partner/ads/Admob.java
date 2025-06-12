@@ -39,9 +39,11 @@ import com.google.android.gms.ads.nativead.NativeAdView;
 import com.google.android.gms.ads.rewarded.RewardItem;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.pingo.partner.helper.Pref;
 import com.pingo.partner.util.Constants;
 
 import java.util.Objects;
+import java.util.Set;
 
 
 public class Admob {
@@ -257,21 +259,23 @@ public class Admob {
         }
     }
 
-    public static void loadNativeAd(FrameLayout adLayout, RelativeLayout placeholder, NativeAdLayout fNative, Activity context, boolean isNotBackup, NativeCallBack nativeCallBack) {
+    public static void loadNativeAd(FrameLayout adLayout, RelativeLayout placeholder, NativeAdLayout fNative,
+                                    Activity context, boolean isNotBackup, NativeCallBack nativeCallBack) {
 
-
-        AdsPref adsPref = new AdsPref(context);
 
         MobileAds.initialize(context, initializationStatus -> {
         });
         //admob
-        AdLoader.Builder builder = new AdLoader.Builder(context, adsPref.getAdmobNative());
+        AdLoader.Builder builder = new AdLoader.Builder(context, Pref.getPref(Pref.admob_native, context));
         builder.forNativeAd(unifiedNativeAd -> {
 
             NativeAdView adView = (NativeAdView) context.getLayoutInflater().inflate(R.layout.native_ads_item, null);
             Admob.setAdmobNative(unifiedNativeAd, adView);
             adLayout.removeAllViews();
             adLayout.addView(adView);
+
+            ImageView removeadd = adView.findViewById(R.id.removeadd);
+            removeadd.setOnClickListener(view -> nativeCallBack.onFailed());
 
         }).build();
         NativeAdOptions adOptions = new NativeAdOptions.Builder().build();
@@ -288,14 +292,67 @@ public class Admob {
             @Override
             public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
                 super.onAdFailedToLoad(loadAdError);
-                if (isNotBackup && adsPref.getBackupAds().equals(AdCode.FACEBOOK)) {
+                /*if (isNotBackup && adsPref.getBackupAds().equals(AdCode.FACEBOOK)) {
 //                    Facebook.loadNativeAd(adLayout, placeholder, fNative, context, false,nativeCallBack);
-                }
+                }*/
                 nativeCallBack.onFailed();
             }
         }).build();
         adLoader.loadAd(new AdRequest.Builder().build());
 
+    }
+
+
+    // for adapter to remove ads from list if it is not loaded.
+    public static void loadNativeAd(FrameLayout adLayout, RelativeLayout placeholder, Activity context,
+                                    RecyclerView.Adapter adapter, int position, Set<Integer> invalidAdPositions) {
+        Log.d("ADSSSSSSSSSSS", "loadNativeAd: Enter");
+
+        if (AdsConstants.ADMOB_NATIVE_AD.length() < 10) {
+            adLayout.setVisibility(View.GONE);
+            placeholder.setVisibility(View.GONE);
+            invalidAdPositions.add(position);
+            adapter.notifyItemRemoved(position);
+            return;
+        }
+
+        adLayout.setVisibility(View.GONE);
+        placeholder.setVisibility(View.VISIBLE);
+
+        AdLoader.Builder builder = new AdLoader.Builder(context, AdsConstants.ADMOB_NATIVE_AD);
+        builder.forNativeAd(nativeAd -> {
+            if (context.isDestroyed() || context.isFinishing()) {
+                nativeAd.destroy();
+                return;
+            }
+
+            NativeAdView adView = (NativeAdView) context.getLayoutInflater().inflate(R.layout.full_native_view, null);
+            Admob.setAdmobNative(nativeAd, adView);
+
+            adLayout.removeAllViews();
+            adLayout.addView(adView);
+
+            adLayout.setVisibility(View.VISIBLE);
+            placeholder.setVisibility(View.GONE);
+        });
+
+        builder.withAdListener(new AdListener() {
+            @Override
+            public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                super.onAdFailedToLoad(error);
+                Log.e("ADSSSSSSSSSSS", "Failed to load ad: " + error.getMessage());
+                adLayout.setVisibility(View.GONE);
+                placeholder.setVisibility(View.GONE);
+
+                invalidAdPositions.add(position);
+                adapter.notifyItemRemoved(position);
+            }
+        });
+
+        builder.withNativeAdOptions(new NativeAdOptions.Builder().build());
+
+        AdLoader adLoader = builder.build();
+        adLoader.loadAd(new AdRequest.Builder().build());
     }
 
 

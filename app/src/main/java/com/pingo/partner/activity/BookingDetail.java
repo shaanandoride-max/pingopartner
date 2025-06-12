@@ -72,7 +72,6 @@ import java.util.Map;
 import java.util.Objects;
 
 public class BookingDetail extends BaseActivity {
-
     private final static int MY_PERMISSIONS_REQUEST_CALL_PHONE = 23;
     private final List<CabListModel> cab_type_list = new ArrayList<>();
     private final List<DriverList> driverLists = new ArrayList<>();
@@ -108,7 +107,7 @@ public class BookingDetail extends BaseActivity {
     //    private ImageView car_img;
     private MaterialButton bid_btn;
     private MaterialButton acceptBtn;
-    private MaterialButton rejectBtn;
+//    private MaterialButton rejectBtn;
     private MaterialButton assign_ride;
     private MaterialButton cancel_ride;
     private MaterialButton complete_ride;
@@ -134,7 +133,7 @@ public class BookingDetail extends BaseActivity {
     private String biddingid = "";
 
     BookingModel bookingModel;
-    MaterialButton whatsapp_us, call;
+    LinearLayout whatsapp_us, call, picked, endBooking, rejectBtn;
 
     String TAG = "BookingDetailsLogData";
 
@@ -175,6 +174,8 @@ public class BookingDetail extends BaseActivity {
 
         whatsapp_us = findViewById(R.id.chat);
         call = findViewById(R.id.call);
+        picked = findViewById(R.id.picked);
+        endBooking = findViewById(R.id.endBooking);
 
         this.contactLayout = findViewById(R.id.contactLayout);
 
@@ -267,6 +268,98 @@ public class BookingDetail extends BaseActivity {
                 context.startActivity(intent);
             }
         });
+
+        picked.setOnClickListener(view -> {
+            final AlertDialog.Builder builder1 = new AlertDialog.Builder(BookingDetail.this);
+            builder1.setTitle("Are You Sure?");
+            builder1.setMessage("Your Drive Will Be Marked Picked, Please Confirm!");
+            builder1.setCancelable(true);
+            builder1.setPositiveButton(
+                    "Ok",
+                    (dialog, id) -> passengerPicked());
+            builder1.setNegativeButton(
+                    "Cancel",
+                    (dialog, id) -> dialog.cancel());
+            AlertDialog alert11 = builder1.create();
+            alert11.show();
+        });
+
+        endBooking.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                final AlertDialog.Builder builder1 = new AlertDialog.Builder(BookingDetail.this);
+                builder1.setTitle("Are You Sure?");
+                builder1.setMessage("Your Drive Will Be Marked Completed, Please Confirm!");
+                builder1.setCancelable(true);
+                builder1.setPositiveButton(
+                        "Ok",
+                        (dialog, id) -> {
+                            /*Intent ratingPage = new Intent(BookingDetail.this, RatingPage.class);
+                            ratingPage.putExtra("activityName", activityName);
+                            ratingPage.putExtra("bookingData", bookingModel);
+                            finish();
+                            startActivity(ratingPage);*/
+
+//                            completeride();
+                        });
+                builder1.setNegativeButton(
+                        "Cancel",
+                        (dialog, id) -> dialog.cancel());
+                AlertDialog alert11 = builder1.create();
+                alert11.show();
+
+            }
+        });
+    }
+
+    private void passengerPicked() {
+        showProgressDialog();
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+
+        params.put("picked_ride", "picked_ride");
+        params.put("booking_id", bookingModel.getId());
+        Log.d(TAG, "passengerPicked params" + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.BOOKING_API, params, response -> {
+            Log.d(TAG, "passengerPicked response: " + response.toString());
+
+            try {
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    Constant.showToast(context, "Picked Successfully!", 1);
+                    Intent myIntent = new Intent(BookingDetail.this, MainActivity.class);
+                    startActivity(myIntent);
+                    finish();
+                } else {
+                    Constant.showToast(context, "Something Went Wrong Try Again", 1);
+                }
+                hideProgressDialog();
+            } catch (JSONException e) {
+                //
+                Constant.showToast(context, "Picked Successfully!", 1);
+                Intent myIntent = new Intent(BookingDetail.this, MainActivity.class);
+                startActivity(myIntent);
+                finish();
+                e.printStackTrace();
+            }
+        }, error -> {
+            hideProgressDialog();
+            error.printStackTrace();
+            VolleyLog.d(TAG, "Error: " + error.getMessage());
+            hideProgressDialog();
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
     private void setupview() {
@@ -774,6 +867,7 @@ public class BookingDetail extends BaseActivity {
                 }
             }
         });
+
         rejectBtn.setOnClickListener(v -> AcceptRejectBooking(booking_id, false, bookingModel.getAdmin_commission()));
         complete_ride.setOnClickListener(new View.OnClickListener() {
             @Override
