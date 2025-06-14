@@ -7,488 +7,486 @@
     android:background="@color/gray"
     tools:context=".fragments.HomeFragment">
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
         <LinearLayout
+            android:id="@+id/topLayout"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <LinearLayout
-                android:id="@+id/topLayout"
+                android:id="@+id/slider_lyt"
+                android:layout_width="match_parent"
+                android:layout_height="130dp"
+                android:layout_marginStart="0dp"
+                android:layout_marginEnd="0dp"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <androidx.viewpager.widget.ViewPager
+                    android:id="@+id/pager"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false" />
+
+                <LinearLayout
+                    android:id="@+id/layout_markers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/categories"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
+                android:layout_marginEnd="0dp"
+                android:background="@color/gray"
                 android:orientation="vertical">
 
                 <LinearLayout
-                    android:id="@+id/slider_lyt"
                     android:layout_width="match_parent"
-                    android:layout_height="130dp"
-                    android:layout_marginStart="0dp"
-                    android:layout_marginEnd="0dp"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <androidx.viewpager.widget.ViewPager
-                        android:id="@+id/pager"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:clipToPadding="false" />
+                    android:layout_height="80dp"
+                    android:baselineAligned="false"
+                    android:paddingHorizontal="4dp">
 
                     <LinearLayout
-                        android:id="@+id/layout_markers"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal" />
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/categories"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="0dp"
-                    android:layout_marginEnd="0dp"
-                    android:background="@color/gray"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="80dp"
-                        android:baselineAligned="false"
-                        android:paddingHorizontal="4dp">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:layout_gravity="center"
+                            android:layout_margin="2dp"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="2dp">
 
-                            <androidx.cardview.widget.CardView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:layout_margin="2dp"
-                                app:cardCornerRadius="8dp"
-                                app:cardElevation="2dp">
-
-                                <LinearLayout
-                                    android:id="@+id/lvl_itemclick"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:layout_gravity="center"
-                                    android:background="@drawable/box_category"
-                                    android:clickable="true"
-                                    android:focusable="true"
-                                    android:gravity="center"
-                                    android:orientation="vertical"
-                                    android:padding="@dimen/_5sdp">
-
-                                    <ImageView
-                                        android:id="@+id/postBookingButtonImage"
-                                        android:layout_width="40dp"
-                                        android:layout_height="40dp"
-                                        android:layout_gravity="center|top"
-                                        android:padding="5dp"
-                                        android:scaleType="fitCenter"
-                                        android:src="@drawable/arm_up"
-                                        app:tint="@color/colorPrimary" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:gravity="center"
-                                        android:paddingVertical="5dp"
-                                        android:singleLine="true"
-                                        android:text="@string/requirements"
-                                        android:textAllCaps="true"
-                                        android:textColor="@color/colorPrimary"
-                                        android:textSize="@dimen/_8ssp"
-                                        android:textStyle="bold" />
-                                </LinearLayout>
-                            </androidx.cardview.widget.CardView>
-
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <androidx.cardview.widget.CardView
+                            <LinearLayout
+                                android:id="@+id/lvl_itemclick"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:layout_gravity="center"
-                                android:layout_margin="2dp"
-                                app:cardCornerRadius="8dp"
-                                app:cardElevation="2dp">
+                                android:background="@drawable/box_category"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="@dimen/_5sdp">
 
-                                <LinearLayout
-                                    android:id="@+id/lvl_itemclick2"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                <ImageView
+                                    android:id="@+id/postBookingButtonImage"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:layout_gravity="center|top"
+                                    android:padding="5dp"
+                                    android:scaleType="fitCenter"
+                                    android:src="@drawable/arm_up"
+                                    app:tint="@color/colorPrimary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:background="@drawable/box_category"
-                                    android:clickable="true"
-                                    android:focusable="true"
                                     android:gravity="center"
-                                    android:orientation="vertical"
-                                    android:paddingVertical="@dimen/_5sdp">
-
-                                    <ImageView
-                                        android:id="@+id/freeVehicleButtonImage"
-                                        android:layout_width="40dp"
-                                        android:layout_height="40dp"
-                                        android:layout_gravity="center|top"
-                                        android:padding="5dp"
-                                        android:scaleType="centerInside"
-                                        android:src="@drawable/car"
-                                        app:tint="@color/colorPrimary" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:gravity="center"
-                                        android:paddingVertical="5dp"
-                                        android:singleLine="true"
-                                        android:text="@string/available_cars"
-                                        android:textAllCaps="true"
-                                        android:textColor="@color/colorPrimary"
-                                        android:textSize="@dimen/_8ssp"
-                                        android:textStyle="bold" />
-                                </LinearLayout>
-                            </androidx.cardview.widget.CardView>
+                                    android:paddingVertical="5dp"
+                                    android:singleLine="true"
+                                    android:text="@string/requirements"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textSize="@dimen/_8ssp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
 
 
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <androidx.cardview.widget.CardView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:layout_gravity="center"
-                                android:layout_margin="2dp"
-                                app:cardCornerRadius="8dp"
-                                app:cardElevation="2dp">
-
-                                <LinearLayout
-                                    android:id="@+id/lvl_itemclick3"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:layout_gravity="center"
-                                    android:background="@drawable/box_category"
-                                    android:clickable="true"
-                                    android:focusable="true"
-                                    android:gravity="center"
-                                    android:orientation="vertical"
-                                    android:paddingVertical="@dimen/_5sdp">
-
-                                    <ImageView
-                                        android:id="@+id/memberShipButtonImage"
-                                        android:layout_width="40dp"
-                                        android:layout_height="40dp"
-                                        android:layout_gravity="center|top"
-                                        android:padding="5dp"
-                                        android:scaleType="centerInside"
-                                        android:src="@drawable/membership_icon"
-                                        app:tint="@color/colorPrimary" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:gravity="center"
-                                        android:padding="5dp"
-                                        android:singleLine="true"
-                                        android:text="@string/membership"
-                                        android:textAllCaps="true"
-                                        android:textColor="@color/colorPrimary"
-                                        android:textSize="@dimen/_8ssp"
-                                        android:textStyle="bold" />
-                                </LinearLayout>
-                            </androidx.cardview.widget.CardView>
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <androidx.cardview.widget.CardView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:layout_gravity="center"
-                                android:layout_margin="2dp"
-                                app:cardCornerRadius="8dp"
-                                app:cardElevation="2dp">
-
-                                <LinearLayout
-                                    android:id="@+id/contentList"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:layout_gravity="center"
-                                    android:background="@drawable/box_category"
-                                    android:clickable="true"
-                                    android:focusable="true"
-                                    android:gravity="center"
-                                    android:orientation="vertical"
-                                    android:padding="@dimen/_4sdp">
-
-                                    <ImageView
-                                        android:id="@+id/temp"
-                                        android:layout_width="40dp"
-                                        android:layout_height="40dp"
-                                        android:layout_gravity="center|top"
-                                        android:padding="5dp"
-                                        android:scaleType="centerInside"
-                                        android:src="@drawable/membership_icon"
-                                        app:tint="@color/colorPrimary" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:gravity="center"
-                                        android:padding="5dp"
-                                        android:singleLine="true"
-                                        android:text="Services"
-                                        android:textAllCaps="true"
-                                        android:textColor="@color/colorPrimary"
-                                        android:textSize="@dimen/_8ssp"
-                                        android:textStyle="bold" />
-                                </LinearLayout>
-                            </androidx.cardview.widget.CardView>
-
-                        </LinearLayout>
                     </LinearLayout>
 
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="80dp"
-                        android:baselineAligned="false"
-                        android:paddingHorizontal="4dp">
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_margin="2dp"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="2dp">
 
-                            <androidx.cardview.widget.CardView
+                            <LinearLayout
+                                android:id="@+id/lvl_itemclick2"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:layout_gravity="center"
-                                android:layout_margin="2dp"
-                                app:cardCornerRadius="8dp"
-                                app:cardElevation="2dp">
+                                android:background="@drawable/box_category"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingVertical="@dimen/_5sdp">
 
-                                <LinearLayout
-                                    android:id="@+id/lvl_itemclick4"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                <ImageView
+                                    android:id="@+id/freeVehicleButtonImage"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:layout_gravity="center|top"
+                                    android:padding="5dp"
+                                    android:scaleType="centerInside"
+                                    android:src="@drawable/car"
+                                    app:tint="@color/colorPrimary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:background="@drawable/box_category"
-                                    android:clickable="true"
-                                    android:focusable="true"
                                     android:gravity="center"
-                                    android:orientation="vertical"
-                                    android:padding="@dimen/_4sdp">
-
-                                    <ImageView
-                                        android:id="@+id/driverJobButtonImage"
-                                        android:layout_width="40dp"
-                                        android:layout_height="40dp"
-                                        android:layout_gravity="center|top"
-                                        android:padding="5dp"
-                                        android:scaleType="fitXY"
-                                        android:src="@drawable/driver"
-                                        app:tint="@color/colorPrimary" />
-
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:gravity="center"
-                                        android:padding="5dp"
-                                        android:singleLine="true"
-                                        android:text="Driver Job"
-                                        android:textAllCaps="true"
-                                        android:textColor="@color/colorPrimary"
-                                        android:textSize="@dimen/_8ssp"
-                                        android:textStyle="bold" />
-                                </LinearLayout>
-                            </androidx.cardview.widget.CardView>
+                                    android:paddingVertical="5dp"
+                                    android:singleLine="true"
+                                    android:text="@string/available_cars"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textSize="@dimen/_8ssp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
 
 
-                        </LinearLayout>
+                    </LinearLayout>
 
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                            <androidx.cardview.widget.CardView
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_margin="2dp"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="2dp">
+
+                            <LinearLayout
+                                android:id="@+id/lvl_itemclick3"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:layout_gravity="center"
-                                android:layout_margin="2dp"
-                                app:cardCornerRadius="8dp"
-                                app:cardElevation="2dp">
+                                android:background="@drawable/box_category"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingVertical="@dimen/_5sdp">
 
-                                <LinearLayout
-                                    android:id="@+id/lvl_itemclick6"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                <ImageView
+                                    android:id="@+id/memberShipButtonImage"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:layout_gravity="center|top"
+                                    android:padding="5dp"
+                                    android:scaleType="centerInside"
+                                    android:src="@drawable/membership_icon"
+                                    app:tint="@color/colorPrimary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:background="@drawable/box_category"
-                                    android:clickable="true"
-                                    android:focusable="true"
                                     android:gravity="center"
-                                    android:orientation="vertical"
-                                    android:padding="@dimen/_4sdp">
+                                    android:padding="5dp"
+                                    android:singleLine="true"
+                                    android:text="@string/membership"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textSize="@dimen/_8ssp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
 
-                                    <ImageView
-                                        android:id="@+id/cabDriverButtonImage"
-                                        android:layout_width="40dp"
-                                        android:layout_height="40dp"
-                                        android:layout_gravity="center|top"
-                                        android:padding="5dp"
-                                        android:scaleType="fitXY"
-                                        android:src="@drawable/group"
-                                        app:tint="@color/colorPrimary" />
+                    </LinearLayout>
 
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:gravity="center"
-                                        android:padding="5dp"
-                                        android:singleLine="true"
-                                        android:text="Cab &amp; Driver"
-                                        android:textAllCaps="true"
-                                        android:textColor="@color/colorPrimary"
-                                        android:textSize="@dimen/_8ssp"
-                                        android:textStyle="bold" />
-                                </LinearLayout>
-                            </androidx.cardview.widget.CardView>
-                        </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_margin="2dp"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="2dp">
 
-                            <androidx.cardview.widget.CardView
+                            <LinearLayout
+                                android:id="@+id/contentList"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:layout_gravity="center"
-                                android:layout_margin="2dp"
-                                app:cardCornerRadius="8dp"
-                                app:cardElevation="2dp">
+                                android:background="@drawable/box_category"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="@dimen/_4sdp">
 
-                                <LinearLayout
-                                    android:id="@+id/invoiceLayout"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                <ImageView
+                                    android:id="@+id/temp"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:layout_gravity="center|top"
+                                    android:padding="5dp"
+                                    android:scaleType="centerInside"
+                                    android:src="@drawable/membership_icon"
+                                    app:tint="@color/colorPrimary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:background="@drawable/box_category"
-                                    android:clickable="true"
-                                    android:focusable="true"
                                     android:gravity="center"
-                                    android:orientation="vertical"
-                                    android:padding="@dimen/_4sdp">
+                                    android:padding="5dp"
+                                    android:singleLine="true"
+                                    android:text="Services"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textSize="@dimen/_8ssp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
 
-                                    <ImageView
-                                        android:id="@+id/InvoiceButtonImage"
-                                        android:layout_width="40dp"
-                                        android:layout_height="40dp"
-                                        android:layout_gravity="center|top"
-                                        android:padding="5dp"
-                                        android:scaleType="fitXY"
-                                        android:src="@drawable/invoice_icon"
-                                        app:tint="@color/colorPrimary" />
+                    </LinearLayout>
+                </LinearLayout>
 
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:gravity="center"
-                                        android:padding="5dp"
-                                        android:singleLine="true"
-                                        android:text="invoice"
-                                        android:textAllCaps="true"
-                                        android:textColor="@color/colorPrimary"
-                                        android:textSize="@dimen/_8ssp"
-                                        android:textStyle="bold" />
-                                </LinearLayout>
-                            </androidx.cardview.widget.CardView>
-                        </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="80dp"
+                    android:baselineAligned="false"
+                    android:paddingHorizontal="4dp">
 
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:visibility="visible">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                            <androidx.cardview.widget.CardView
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_margin="2dp"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="2dp">
+
+                            <LinearLayout
+                                android:id="@+id/lvl_itemclick4"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:layout_gravity="center"
-                                android:layout_margin="2dp"
-                                app:cardCornerRadius="8dp"
-                                app:cardElevation="2dp">
+                                android:background="@drawable/box_category"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="@dimen/_4sdp">
 
-                                <LinearLayout
-                                    android:id="@+id/forSale"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                <ImageView
+                                    android:id="@+id/driverJobButtonImage"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:layout_gravity="center|top"
+                                    android:padding="5dp"
+                                    android:scaleType="fitXY"
+                                    android:src="@drawable/driver"
+                                    app:tint="@color/colorPrimary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
                                     android:layout_gravity="center"
-                                    android:background="@drawable/box_category"
-                                    android:clickable="true"
-                                    android:focusable="true"
                                     android:gravity="center"
-                                    android:orientation="vertical"
-                                    android:padding="@dimen/_4sdp">
+                                    android:padding="5dp"
+                                    android:singleLine="true"
+                                    android:text="Driver Job"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textSize="@dimen/_8ssp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
 
-                                    <ImageView
-                                        android:id="@+id/forSaleButtonImage"
-                                        android:layout_width="40dp"
-                                        android:layout_height="40dp"
-                                        android:layout_gravity="center|top"
-                                        android:padding="5dp"
-                                        android:scaleType="fitXY"
-                                        android:src="@drawable/car"
-                                        app:tint="@color/colorPrimary" />
 
-                                    <TextView
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:gravity="center"
-                                        android:padding="5dp"
-                                        android:singleLine="true"
-                                        android:text="for sale"
-                                        android:textAllCaps="true"
-                                        android:textColor="@color/colorPrimary"
-                                        android:textSize="@dimen/_8ssp"
-                                        android:textStyle="bold" />
-                                </LinearLayout>
-                            </androidx.cardview.widget.CardView>
+                    </LinearLayout>
 
-                        </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_margin="2dp"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="2dp">
+
+                            <LinearLayout
+                                android:id="@+id/lvl_itemclick6"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_gravity="center"
+                                android:background="@drawable/box_category"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="@dimen/_4sdp">
+
+                                <ImageView
+                                    android:id="@+id/cabDriverButtonImage"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:layout_gravity="center|top"
+                                    android:padding="5dp"
+                                    android:scaleType="fitXY"
+                                    android:src="@drawable/group"
+                                    app:tint="@color/colorPrimary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:padding="5dp"
+                                    android:singleLine="true"
+                                    android:text="Cab &amp; Driver"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textSize="@dimen/_8ssp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_margin="2dp"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="2dp">
+
+                            <LinearLayout
+                                android:id="@+id/invoiceLayout"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_gravity="center"
+                                android:background="@drawable/box_category"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="@dimen/_4sdp">
+
+                                <ImageView
+                                    android:id="@+id/InvoiceButtonImage"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:layout_gravity="center|top"
+                                    android:padding="5dp"
+                                    android:scaleType="fitXY"
+                                    android:src="@drawable/invoice_icon"
+                                    app:tint="@color/colorPrimary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:padding="5dp"
+                                    android:singleLine="true"
+                                    android:text="invoice"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textSize="@dimen/_8ssp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:visibility="visible">
+
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_margin="2dp"
+                            app:cardCornerRadius="8dp"
+                            app:cardElevation="2dp">
+
+                            <LinearLayout
+                                android:id="@+id/forSale"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_gravity="center"
+                                android:background="@drawable/box_category"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="@dimen/_4sdp">
+
+                                <ImageView
+                                    android:id="@+id/forSaleButtonImage"
+                                    android:layout_width="40dp"
+                                    android:layout_height="40dp"
+                                    android:layout_gravity="center|top"
+                                    android:padding="5dp"
+                                    android:scaleType="fitXY"
+                                    android:src="@drawable/car"
+                                    app:tint="@color/colorPrimary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:padding="5dp"
+                                    android:singleLine="true"
+                                    android:text="for sale"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/colorPrimary"
+                                    android:textSize="@dimen/_8ssp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
 
                     </LinearLayout>
 
@@ -496,327 +494,334 @@
 
             </LinearLayout>
 
-            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-                android:id="@+id/swipeRefreshLayout"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+        </LinearLayout>
 
-                <LinearLayout
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefreshLayout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/gray"
+                android:orientation="vertical">
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/profileProgressStagesCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@color/gray"
-                    android:orientation="vertical">
-
-                    <androidx.cardview.widget.CardView
-                        android:id="@+id/profileProgressStagesCard"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="10dp"
-                        android:visibility="gone"
-                        android:backgroundTint="@color/card_blue"
-                        app:cardElevation="0dp">
-
-                        <LinearLayout
-                            android:id="@+id/profileProgressStages"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/dot_bg"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="5dp"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:textColor="@color/white"
-                                    android:textStyle="bold"
-                                    android:text="Please Complete your Profile"
-                                    android:textSize="16sp"/>
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-                                    <androidx.cardview.widget.CardView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_weight="1"
-                                        app:cardElevation="0dp"
-                                        android:layout_marginEnd="10dp"
-                                        app:cardCornerRadius="10dp">
-
-                                        <LinearLayout
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:background="@color/grey"
-                                            android:weightSum="4"
-                                            android:orientation="horizontal">
-                                            <FrameLayout
-                                                android:id="@+id/profileProgress"
-                                                android:layout_width="0dp"
-                                                android:layout_height="10dp"
-                                                android:layout_weight="1"
-                                                android:background="@color/light_blue"/>
-                                        </LinearLayout>
-
-                                    </androidx.cardview.widget.CardView>
-
-                                    <TextView
-                                        android:id="@+id/profileSteps"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="1/4"
-                                        android:textColor="@color/white"
-                                        android:textSize="14sp"
-                                        android:textStyle="bold"/>
-
-                                </LinearLayout>
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
-                                android:layout_gravity="center_vertical"
-                                android:src="@drawable/arrow_forward_icon"
-                                app:tint="@color/white" />
-
-                            <ImageView
-                                android:id="@+id/closeProfileStagesBtn"
-                                android:layout_width="50dp"
-                                android:layout_height="match_parent"
-                                android:padding="5dp"
-                                android:layout_gravity="center_vertical"
-                                android:src="@drawable/close_icon"
-                                app:tint="@color/white" />
-
-
-                        </LinearLayout>
-
-                    </androidx.cardview.widget.CardView>
-
-                    <androidx.cardview.widget.CardView
-                        android:id="@+id/CDProgressStagesCard"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="10dp"
-                        android:visibility="gone"
-                        android:backgroundTint="@color/card_blue"
-                        app:cardElevation="0dp">
-
-                        <LinearLayout
-                            android:id="@+id/CDProgressStages"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/dot_bg"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="5dp"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:textColor="@color/white"
-                                    android:textStyle="bold"
-                                    android:text="Please Add Cab/Driver"
-                                    android:textSize="16sp"/>
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-                                    <androidx.cardview.widget.CardView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_weight="1"
-                                        app:cardElevation="0dp"
-                                        android:layout_marginEnd="10dp"
-                                        app:cardCornerRadius="10dp">
-
-                                        <LinearLayout
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:background="@color/grey"
-                                            android:weightSum="2"
-                                            android:orientation="horizontal">
-                                            <FrameLayout
-                                                android:id="@+id/CDProgress"
-                                                android:layout_width="0dp"
-                                                android:layout_height="10dp"
-                                                android:layout_weight="1"
-                                                android:background="@color/light_blue"/>
-                                        </LinearLayout>
-
-                                    </androidx.cardview.widget.CardView>
-
-                                    <TextView
-                                        android:id="@+id/CDSteps"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:text="1/2"
-                                        android:textColor="@color/white"
-                                        android:textSize="14sp"
-                                        android:textStyle="bold"/>
-
-                                </LinearLayout>
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
-                                android:layout_gravity="center_vertical"
-                                android:src="@drawable/arrow_forward_icon"
-                                app:tint="@color/white" />
-
-                            <ImageView
-                                android:id="@+id/closeCDStagesBtn"
-                                android:layout_width="50dp"
-                                android:layout_height="match_parent"
-                                android:padding="5dp"
-                                android:layout_gravity="center_vertical"
-                                android:src="@drawable/close_icon"
-                                app:tint="@color/white" />
-
-
-                        </LinearLayout>
-
-                    </androidx.cardview.widget.CardView>
-
-
-                    <TextView
-                        android:id="@+id/viewMore"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:text="View Less"
-                        android:visibility="gone"
-                        android:textStyle="bold"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="5dp"/>
-
-                    <RelativeLayout
-                        android:id="@+id/radioTabLayout"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentTop="true"
-                        android:paddingStart="@dimen/_10sdp"
-                        android:paddingTop="@dimen/_2sdp"
-                        android:paddingEnd="@dimen/_10sdp"
-                        android:paddingBottom="@dimen/_5sdp"
-                        android:visibility="visible"
-                        app:layout_constraintTop_toBottomOf="@+id/searchLayout">
-
-                        <RadioGroup
-                            android:id="@+id/radio"
-                            android:layout_width="match_parent"
-                            android:layout_height="40dp"
-                            android:background="@drawable/radiogroup_bg"
-                            android:fadingEdge="vertical"
-                            android:gravity="center"
-                            android:orientation="horizontal"
-                            android:visibility="visible">
-
-                            <RadioButton
-                                android:id="@+id/allBooking"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                android:background="@drawable/rb_bg_path_selected"
-                                android:button="@android:color/transparent"
-                                android:checked="true"
-                                android:fontFamily="@font/roboto_slab_bold"
-                                android:gravity="center"
-                                android:maxLines="1"
-                                android:text="All Bookings"
-                                android:textColor="@color/radiobuttoncolor2"
-                                android:textSize="14sp" />
-
-                            <RadioButton
-                                android:id="@+id/leadsBooking"
-                                android:layout_width="0dp"
-                                android:layout_height="match_parent"
-                                android:layout_weight="1"
-                                android:button="@android:color/transparent"
-                                android:buttonTint="@color/colorPrimaryDark"
-                                android:checked="false"
-                                android:fontFamily="@font/roboto_slab_bold"
-                                android:gravity="center"
-                                android:maxLines="1"
-                                android:text="Leads Bookings"
-                                android:textColor="@color/radiobuttoncolor2"
-                                android:textSize="14sp" />
-
-                        </RadioGroup>
-
-                    </RelativeLayout>
-
-                    <TextView
-                        android:id="@+id/pending_text"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/categories"
-                        android:layout_centerInParent="true"
-                        android:layout_gravity="center"
-                        android:gravity="center"
-                        android:text="@string/empty_pending"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-                        android:textColor="@color/black"
-                        android:textSize="@dimen/_24ssp"
-                        android:visibility="gone" />
+                    android:layout_margin="10dp"
+                    android:backgroundTint="@color/card_blue"
+                    android:visibility="gone"
+                    app:cardElevation="0dp">
 
                     <LinearLayout
-                        android:id="@+id/listLayout"
+                        android:id="@+id/profileProgressStages"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
+                        android:background="@drawable/dot_bg"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp">
 
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/recyclerviewhome"
-                            android:layout_width="match_parent"
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Please Complete your Profile"
+                                android:textColor="@color/white"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <androidx.cardview.widget.CardView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="10dp"
+                                    android:layout_weight="1"
+                                    app:cardCornerRadius="10dp"
+                                    app:cardElevation="0dp">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:background="@color/grey"
+                                        android:orientation="horizontal"
+                                        android:weightSum="4">
+
+                                        <FrameLayout
+                                            android:id="@+id/profileProgress"
+                                            android:layout_width="0dp"
+                                            android:layout_height="10dp"
+                                            android:layout_weight="1"
+                                            android:background="@color/light_blue" />
+                                    </LinearLayout>
+
+                                </androidx.cardview.widget.CardView>
+
+                                <TextView
+                                    android:id="@+id/profileSteps"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="1/4"
+                                    android:textColor="@color/white"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_gravity="center_vertical"
+                            android:src="@drawable/arrow_forward_icon"
+                            app:tint="@color/white" />
+
+                        <ImageView
+                            android:id="@+id/closeProfileStagesBtn"
+                            android:layout_width="50dp"
                             android:layout_height="match_parent"
-                            android:background="@color/gray"
-                            android:padding="@dimen/_5sdp"
-                            android:visibility="visible" />
+                            android:layout_gravity="center_vertical"
+                            android:padding="5dp"
+                            android:src="@drawable/close_icon"
+                            app:tint="@color/white" />
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingStart="20dp"
-                            android:text="Grow\n    your\n        business."
-                            android:textColor="@color/gray_purple"
-                            android:textSize="40dp"
-                            android:textStyle="bold"
-                            tools:ignore="RtlSymmetry" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingStart="20dp"
-                            android:text="Made with ❤️ for Bharat"
-                            android:textColor="@color/gray_purple"
-                            android:textSize="14dp"
-                            android:textStyle="bold"/>
 
                     </LinearLayout>
 
+                </androidx.cardview.widget.CardView>
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/CDProgressStagesCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="10dp"
+                    android:backgroundTint="@color/card_blue"
+                    android:visibility="gone"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:id="@+id/CDProgressStages"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/dot_bg"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="5dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Please Add Cab/Driver"
+                                android:textColor="@color/white"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <androidx.cardview.widget.CardView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="10dp"
+                                    android:layout_weight="1"
+                                    app:cardCornerRadius="10dp"
+                                    app:cardElevation="0dp">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:background="@color/grey"
+                                        android:orientation="horizontal"
+                                        android:weightSum="2">
+
+                                        <FrameLayout
+                                            android:id="@+id/CDProgress"
+                                            android:layout_width="0dp"
+                                            android:layout_height="10dp"
+                                            android:layout_weight="1"
+                                            android:background="@color/light_blue" />
+                                    </LinearLayout>
+
+                                </androidx.cardview.widget.CardView>
+
+                                <TextView
+                                    android:id="@+id/CDSteps"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="1/2"
+                                    android:textColor="@color/white"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_gravity="center_vertical"
+                            android:src="@drawable/arrow_forward_icon"
+                            app:tint="@color/white" />
+
+                        <ImageView
+                            android:id="@+id/closeCDStagesBtn"
+                            android:layout_width="50dp"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center_vertical"
+                            android:padding="5dp"
+                            android:src="@drawable/close_icon"
+                            app:tint="@color/white" />
+
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+
+                <TextView
+                    android:id="@+id/viewMore"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="View Less"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <RelativeLayout
+                    android:id="@+id/radioTabLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_alignParentTop="true"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingTop="@dimen/_2sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    android:paddingBottom="@dimen/_5sdp"
+                    android:visibility="visible"
+                    app:layout_constraintTop_toBottomOf="@+id/searchLayout">
+
+                    <RadioGroup
+                        android:id="@+id/radio"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:background="@drawable/radiogroup_bg"
+                        android:fadingEdge="vertical"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:visibility="visible">
+
+                        <RadioButton
+                            android:id="@+id/allBooking"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@drawable/rb_bg_path_selected"
+                            android:button="@android:color/transparent"
+                            android:checked="true"
+                            android:fontFamily="@font/roboto_slab_bold"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="All Bookings"
+                            android:textColor="@color/radiobuttoncolor2"
+                            android:textSize="14sp" />
+
+                        <RadioButton
+                            android:id="@+id/leadsBooking"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:button="@android:color/transparent"
+                            android:buttonTint="@color/colorPrimaryDark"
+                            android:checked="false"
+                            android:fontFamily="@font/roboto_slab_bold"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Leads Bookings"
+                            android:textColor="@color/radiobuttoncolor2"
+                            android:textSize="14sp" />
+
+                    </RadioGroup>
+
+                </RelativeLayout>
+
+                <TextView
+                    android:id="@+id/pending_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/categories"
+                    android:layout_centerInParent="true"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:text="@string/empty_pending"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Body2"
+                    android:textColor="@color/black"
+                    android:textSize="@dimen/_24ssp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/listLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:orientation="vertical">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/recyclerviewhome"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@color/gray"
+                        android:padding="@dimen/_5sdp"
+                        android:visibility="visible" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="20dp"
+                        android:text="Grow\n    your\n        business."
+                        android:textColor="@color/gray_purple"
+                        android:textSize="40dp"
+                        android:textStyle="bold"
+                        tools:ignore="RtlSymmetry" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="20dp"
+                        android:text="Made with ❤️ for Bharat"
+                        android:textColor="@color/gray_purple"
+                        android:textSize="14dp"
+                        android:textStyle="bold" />
+
                 </LinearLayout>
 
-            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+            </LinearLayout>
 
-        </LinearLayout>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    </LinearLayout>
 
 </FrameLayout>

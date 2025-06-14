@@ -273,21 +273,26 @@ public class Membership extends BaseActivity implements PaymentResultListener {
                 response -> {
                     Log.e(TAG, "MEMBERSHIP getActive: " + response);
                     try {
-                        boolean status = response.getBoolean("status");
+
+                        JSONArray jsonArray2 = response.getJSONArray("0");
+                        JSONObject jsonObject = jsonArray2.getJSONObject(0);
+                        setActiveMembership(jsonObject);
+                        active_lyt.setVisibility(View.VISIBLE);
+
+                        /*boolean status = response.getBoolean("status");
                         if (status) {
-                            JSONArray jsonArray2 = response.getJSONArray("0");
-                            JSONObject jsonObject = jsonArray2.getJSONObject(0);
-                            setActiveMembership(jsonObject);
-                            active_lyt.setVisibility(View.VISIBLE);
+
                         } else {
                             active_lyt.setVisibility(View.GONE);
-                        }
+                        }*/
                     } catch (JSONException e) {
+                        active_lyt.setVisibility(View.GONE);
                         e.printStackTrace();
                     }
                     progressDialog.dismiss();
                 }, error -> {
-            Log.e("Volley", "" + error);
+            active_lyt.setVisibility(View.GONE);
+            Log.e(TAG, "Volley error" + error);
             progressDialog.dismiss();
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
