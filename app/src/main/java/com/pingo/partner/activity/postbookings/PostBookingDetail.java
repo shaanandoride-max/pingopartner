@@ -305,7 +305,7 @@ public class PostBookingDetail extends BaseActivity {
         showProgressDialog();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
-
+        params.put("updated_api_booking", "anything");
         params.put("picked_ride", "picked_ride");
         params.put("booking_id", bookingModel.getId());
         Log.d(TAG, "passengerPicked params" + params);
@@ -373,6 +373,7 @@ public class PostBookingDetail extends BaseActivity {
 
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("get_post_booking_by_id", "fetch");
         params.put("vendor_id", string);
         params.put("booking_id", booking_id);
@@ -569,7 +570,7 @@ public class PostBookingDetail extends BaseActivity {
                 pass_btn.setVisibility(View.GONE);
                 edit_btn.setVisibility(View.GONE);
             } else if (bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
-                booking_track_status.setText("Reject");
+                booking_track_status.setText("Cancelled");
                 booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
                 passEditActionLayout.setVisibility(View.GONE);
             } else if (bookingModel.getStatus().equalsIgnoreCase("booked")) {
@@ -1138,6 +1139,7 @@ public class PostBookingDetail extends BaseActivity {
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("update_booking", "upd");
         params.put("booking_id", id);
         params.put("status", "cancelled");
@@ -1210,6 +1212,7 @@ public class PostBookingDetail extends BaseActivity {
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("update_booking", "upd");
         params.put("booking_id", id);
         params.put("status", "cancelled");

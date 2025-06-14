@@ -100,7 +100,7 @@ public class AcceptedFragment extends Fragment {
     public void getBookingList(String string, boolean b) {
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
-        getCabZ4youBookingLiat();
+//        getCabZ4youBookingLiat();
         pendingText.setVisibility(View.GONE);
         if (b) {
             refreshLayout.setRefreshing(true);
@@ -111,9 +111,11 @@ public class AcceptedFragment extends Fragment {
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_booking", "fetch");
         params.put("vendor_id", string);
-        Log.e("TAG", "getBookingList: " + params);
+        params.put("updated_api_booking", "anything");
+        params.put("screen", "accepted");
+        Log.e(TAG, "getBookingList: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.BOOKING_API, params, response -> {
-            Log.d("TAG", response.toString());
+            Log.d(TAG, response.toString());
             try {
                 refreshLayout.setRefreshing(false);
                 boolean status = response.getBoolean("status");
@@ -135,8 +137,11 @@ public class AcceptedFragment extends Fragment {
                     if (bookingModels.isEmpty() || bookingModels.size() > listCount){
                         setListAdapter();
                     }
+                }else {
+                    setListAdapter();
                 }
             } catch (JSONException e) {
+                setListAdapter();
                 BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
             }
@@ -282,6 +287,7 @@ public class AcceptedFragment extends Fragment {
         params.put("update_booking", "upd");
         params.put("booking_id", id);
         params.put("status", "cancelled");
+        params.put("updated_api_booking", "anything");
         params.put("vendor_id", Constant.getString(mcontext, Session.VENDOR_ID));
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.BOOKING_API, params, response -> {

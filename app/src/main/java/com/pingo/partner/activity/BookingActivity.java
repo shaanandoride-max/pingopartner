@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.Map;
 
 public class BookingActivity extends BaseActivity {
-
+    String TAG = "BookingActivityData";
     private BookingActivity activity;
     private final List<BookingModel> bookingModels = new ArrayList<>();
     private BookingAdapter bookingAdapter;
@@ -107,6 +107,7 @@ public class BookingActivity extends BaseActivity {
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_booking", "fetch");
         params.put("vendor_id", vendorID);
+        params.put("updated_api_booking", "anything");
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
             Log.d("TAG1212", response.toString());
@@ -205,18 +206,19 @@ public class BookingActivity extends BaseActivity {
         params.put("update_booking", "upd");
         params.put("booking_id", id);
         params.put("status", "cancelled");
+        params.put("updated_api_booking", "anything");
         params.put("vendor_id", Constant.getString(activity, Session.VENDOR_ID));
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
-            Log.d("TAG", response.toString());
+            Log.d(TAG, response.toString());
             try {
                 BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     Constant.showToast(activity, "Cancelled Successfully...", 1);
                     int total_amount = Integer.parseInt(leftAmount) + Integer.parseInt(adminCommision);
-                    Log.e("TAG", "onClick: balanceLeft" + total_amount);
+                    Log.e(TAG, "onClick: balanceLeft" + total_amount);
                     Constant.setString(activity, Session.WALLET_AMOUNT, String.valueOf(total_amount));
                     Intent serviceIntent = new Intent(activity, AddMoneyToWallet.class);
                     serviceIntent.putExtra("points", Constant.getString(activity, Session.WALLET_AMOUNT));
@@ -262,6 +264,7 @@ public class BookingActivity extends BaseActivity {
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("update_booking", "upd");
         params.put("booking_id", id);
         params.put("vendor_id", Constant.getString(activity, Session.VENDOR_ID));

@@ -166,6 +166,7 @@ public class AllPostBookings extends BaseActivity {
         }
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("get_post_booking", "fetch");
         params.put("vendor_id", vendorID);
         Log.d(TAG,  String.valueOf(params));

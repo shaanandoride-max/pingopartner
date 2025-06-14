@@ -128,6 +128,7 @@ public class AllBookingActivity extends AppCompatActivity {
         }
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         if (isPostBooking) {
             params.put("get_post_booking", "fetch");
         }else {

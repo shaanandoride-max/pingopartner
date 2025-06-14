@@ -92,6 +92,8 @@ public class CompleteFragment extends Fragment {
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_booking", "fetch");
         params.put("vendor_id", string);
+        params.put("updated_api_booking", "anything");
+        params.put("screen", "completed");
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, new Response.Listener<JSONObject>() {
 

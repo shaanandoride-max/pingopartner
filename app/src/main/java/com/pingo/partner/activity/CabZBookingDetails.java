@@ -531,7 +531,7 @@ public class CabZBookingDetails extends AppCompatActivity {
                 accept_lyt.setVisibility(View.GONE);
 
             } else if (bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
-                booking_track_status.setText("Reject");
+                booking_track_status.setText("Cancelled");
                 booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
                 accept_lyt.setVisibility(View.GONE);
 
@@ -1112,6 +1112,7 @@ public class CabZBookingDetails extends AppCompatActivity {
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("get_booking", "fetch");
         params.put("vendor_id", string);
         params.put("booking_id", booking_id);
@@ -1251,6 +1252,7 @@ public class CabZBookingDetails extends AppCompatActivity {
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("update_booking", "upd");
         params.put("booking_id", id);
         params.put("status", "cancelled");

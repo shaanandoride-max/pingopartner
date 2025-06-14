@@ -570,6 +570,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_booking", "fetch");
+        params.put("updated_api_booking", "anything");
         params.put("vendor_id", Constant.getString(ChatDetailsPage.this, Session.VENDOR_ID));
         params.put("booking_id", bookingId);
         Log.e("TAG", "getBookingList: " + params);
@@ -1145,6 +1146,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
 
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("update_booking", "upd");
         params.put("booking_id", id);
         params.put("vendor_id", Constant.getString(ChatDetailsPage.this, Session.VENDOR_ID));

@@ -147,6 +147,10 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         this.showStatus = showStatus;
     }
 
+    /*public void showStatus(boolean showStatus){
+        this.showStatus = showStatus;
+    }*/
+
     public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment, boolean post_booking, boolean show_status, boolean setReportButton) {
         this.bookingModels = bookingModels;
         this.context = context;
@@ -771,7 +775,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_blue));
                         }
                     } else if (bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
-                        holder1.booking_track_status.setText("Reject");
+                        holder1.booking_track_status.setText("Cancelled");
                         holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
                     }
 
@@ -1184,8 +1188,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         // Leads Booking widgets
         TextView carType, createdAt, from, to, message;
         MaterialButton status;
-        ImageView whatsapp_us, call;
-        MaterialButton leadsWhatsapp_us, leadsCall;
+        MaterialButton whatsapp_us, call, leadsWhatsapp_us, leadsCall;
         LinearLayout contactLayout;
 
 

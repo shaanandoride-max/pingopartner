@@ -700,6 +700,8 @@ public class HomeFragment extends Fragment {
         Map<String, String> params = new HashMap<>();
         params.put("get_booking", "fetch");
         params.put("vendor_id", string);
+        params.put("updated_api_booking", "anything");
+        params.put("screen", "home");
         Log.e(TAG, "getBookingList: " + params);
 
         @SuppressLint("NotifyDataSetChanged")
@@ -767,7 +769,7 @@ public class HomeFragment extends Fragment {
             if (refreshLayout != null) {
                 refreshLayout.setRefreshing(false);
             }
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            Log.d(TAG, "Volley Error: " + error.getMessage());
         });
 
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -799,6 +801,7 @@ public class HomeFragment extends Fragment {
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("update_booking", "upd");
         params.put("booking_id", id);
         params.put("vendor_id", Constant.getString(activity, Session.VENDOR_ID));

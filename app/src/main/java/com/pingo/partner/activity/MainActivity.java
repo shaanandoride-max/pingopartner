@@ -947,6 +947,7 @@ public class MainActivity extends AppCompatActivity {
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_booking", "fetch");
+        params.put("updated_api_booking", "anything");
         params.put("vendor_id", session.getString(Session.VENDOR_ID));
         Log.e("MAIN", "setNewBookingBadge: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.BOOKING_API, params, response -> {

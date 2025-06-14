@@ -110,6 +110,7 @@ public class NewFragment extends Fragment {
             @SuppressLint("UseCompatLoadingForDrawables")
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
+                listLayout.setVisibility(View.GONE);
 //                BaseUrl.hideKeyboard(requireContext(), view);
                 if (checkedId == R.id.allBooking) {
                     allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
@@ -140,8 +141,10 @@ public class NewFragment extends Fragment {
        /* pendingText.setVisibility(View.GONE);
         recyclerView.setVisibility(View.GONE);*/
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("get_booking", "fetch");
         params.put("vendor_id", string);
+        params.put("screen", "new_booking");
         Log.e("TAG", "getBookingList: " + params);
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {

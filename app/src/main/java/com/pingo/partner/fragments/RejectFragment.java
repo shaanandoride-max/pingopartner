@@ -90,8 +90,10 @@ public class RejectFragment extends Fragment {
         pendingText.setVisibility(View.GONE);
         recyclerView.setVisibility(View.GONE);
         Map<String, String> params = new HashMap<String, String>();
+        params.put("updated_api_booking", "anything");
         params.put("get_booking", "fetch");
         params.put("vendor_id", string);
+        params.put("screen", "rejected");
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, new Response.Listener<JSONObject>() {
             @Override
