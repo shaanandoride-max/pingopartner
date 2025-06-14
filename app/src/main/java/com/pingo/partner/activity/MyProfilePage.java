@@ -11,6 +11,8 @@ import android.util.Log;
 import android.view.View;
 import android.widget.ExpandableListView;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -59,12 +61,14 @@ public class MyProfilePage extends AppCompatActivity {
 
     ExpandableListAdapter expandableListAdapter;
     ExpandableListView expandableListView;
-    TextView footer_version;
+    TextView footer_version, reviewCount;
     boolean isDonationAvailable = false;
     List<MenuModel> headerList = new ArrayList<>();
     HashMap<MenuModel, List<MenuModel>> childList = new HashMap<>();
     private int Last_Noti_Unseen = 0;
     MyProfilePage activity;
+    RatingBar ratingBar;
+    LinearLayout ratingLayout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,8 +93,64 @@ public class MyProfilePage extends AppCompatActivity {
 
         footer_version.setText("Version " + BuildConfig.VERSION_NAME);
 
+        ratingLayout = findViewById(R.id.ratingLayout);
+        ratingBar = findViewById(R.id.ratingBar);
+        reviewCount = findViewById(R.id.reviewCount);
+
+        setRatingStatus(Constant.getString(MyProfilePage.this, Session.VENDOR_ID), ratingBar, reviewCount);
+
         updatenavigationHeader();
         getDonationData();
+    }
+
+    private void setRatingStatus(String vendorId, RatingBar ratingBar, TextView reviewCount) {
+        String tag_json_obj = "json_showRatingDialog_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("get_average_rating", "anything");
+        params.put("vendor_id", vendorId);
+        Log.e(TAG, "getActive: params : " + params);
+
+        @SuppressLint("SetTextI18n") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.VENDOR_RATING, params,
+                response -> {
+                    Log.e(TAG, "setVendorAppVersion: " + response);
+
+                    try {
+
+                        if (response.getBoolean("status")) {
+                            if (Float.parseFloat(response.getString("average")) > 0){
+                                ratingBar.setVisibility(View.VISIBLE);
+                                ratingBar.setRating(Float.parseFloat(response.getString("average")));
+                                if (response.has("total_review") && !response.getString("total_review").equalsIgnoreCase("0")) {
+                                    int reviewCountN = Integer.parseInt(response.getString("total_review"));
+                                    if (reviewCountN > 999){
+                                        reviewCount.setText("( 999+ Reviews )");
+                                    }
+                                    else {
+                                        reviewCount.setText("( "+reviewCountN+" Reviews )");
+                                    }
+
+                                }
+                            }
+                            else {
+                                ratingBar.setVisibility(View.GONE);
+                            }
+                        }else {
+                            ratingBar.setVisibility(View.GONE);
+                        }
+                    } catch (JSONException e) {
+                        ratingBar.setVisibility(View.GONE);
+                        e.printStackTrace();
+                    }
+
+                }, error -> {
+            ratingBar.setVisibility(View.GONE);
+            Log.e("Volley", "" + error);
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
     private void getDonationData() {
@@ -237,7 +297,6 @@ public class MyProfilePage extends AppCompatActivity {
         childModelsList = new ArrayList<>();
         menuModel = new MenuModel(getString(R.string.help_support), getResources().getDrawable(R.drawable.support), true, true); //Menu of Python Tutorials
         headerList.add(menuModel);
-
         childModel = new MenuModel(getString(R.string.support), getResources().getDrawable(R.drawable.help), false, false);
         childModelsList.add(childModel);
 

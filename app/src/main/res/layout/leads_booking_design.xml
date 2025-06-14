@@ -160,9 +160,9 @@
                 android:layout_marginTop="2dp"
                 android:gravity="center_horizontal"
                 android:orientation="horizontal"
-                android:visibility="gone">
+                android:visibility="visible">
 
-                <ImageView
+                <!--<ImageView
                     android:id="@+id/chatBtn"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
@@ -170,9 +170,9 @@
                     android:src="@drawable/chat"
                     android:padding="7dp"
                     android:background="@drawable/booking_details_button_bg"
-                    app:tint="@color/white" />
+                    app:tint="@color/white" />-->
 
-                <ImageView
+                <!--<ImageView
                     android:id="@+id/callBtn"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
@@ -181,10 +181,27 @@
                     android:padding="5dp"
                     android:visibility="visible"
                     android:background="@drawable/booking_details_button_bg"
-                    app:tint="@color/white" />
+                    app:tint="@color/white" />-->
 
-                <!--<com.google.android.material.button.MaterialButton
-                    android:id="@+id/chat"
+                <TextView
+                    android:id="@+id/reportButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_rounded_btn"
+                    android:backgroundTint="@color/red"
+                    android:drawableStart="@drawable/report_icon"
+                    android:drawableTint="@color/white"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="6dp"
+                    android:textColor="@color/white"
+                    android:textStyle="bold"
+                    android:visibility="visible" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/leadsWhatsapp_us"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -197,16 +214,16 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:tint="@color/white" />-->
+                    app:tint="@color/white" />
 
-               <!-- &lt;!&ndash; Call Button &ndash;&gt;
+                <!-- Call Button -->
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/call"
+                    android:id="@+id/leadsCall"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:backgroundTint="@color/blue"
+                    android:backgroundTint="@color/sky_blue"
                     android:contentDescription="Call Icon"
                     android:gravity="center"
                     android:padding="2dp"
@@ -216,7 +233,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:tint="@color/white" />-->
+                    app:tint="@color/white" />
 
             </LinearLayout>
 
@@ -236,24 +253,6 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:tint="@color/white" />
-
-            <TextView
-                android:id="@+id/reportButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_margin="5dp"
-                android:background="@drawable/bg_rounded_btn"
-                android:backgroundTint="@color/red"
-                android:drawableStart="@drawable/report_icon"
-                android:drawablePadding="5dp"
-                android:drawableTint="@color/white"
-                android:gravity="center_vertical"
-                android:padding="5dp"
-                android:text="Report"
-                android:textColor="@color/white"
-                android:textStyle="bold"
-                android:visibility="visible" />
 
         </LinearLayout>
 

@@ -2,6 +2,7 @@ package com.pingo.partner.activity;
 
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
+import android.graphics.Color;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
@@ -72,7 +73,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
     LinearLayout parentLayout;
     LinearLayout parentLayout2;
     TextView price;
-    TextView planName;
+    TextView planName, planStatus;
     TextView start;
     TextView days_left_tv;
     TextView end;
@@ -115,6 +116,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
 
         price = findViewById(R.id.prices);
         planName = findViewById(R.id.plan_name);
+        planStatus = findViewById(R.id.planStatus);
         validity = findViewById(R.id.duration);
         start = findViewById(R.id.start);
         days_left_tv = findViewById(R.id.days_left_tv);
@@ -306,6 +308,15 @@ public class Membership extends BaseActivity implements PaymentResultListener {
         String[] descriptions = jsonObject.getString("description").split("/");
         setDescription(descriptions);
         days_left_tv.setText(MessageFormat.format("{0}", Constant.getTimeDiff(jsonObject.getString("end"))));
+
+        if (jsonObject.getString("status").equalsIgnoreCase("1")){
+            planStatus.setText("(Active)");
+            planStatus.setTextColor(Color.GREEN);
+        }else {
+            planStatus.setText("(Expired)");
+            planStatus.setTextColor(Color.RED);
+
+        }
     }
 
     private void setDescription(String[] descriptions) {

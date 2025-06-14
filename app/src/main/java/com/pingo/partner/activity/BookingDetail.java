@@ -101,7 +101,7 @@ public class BookingDetail extends BaseActivity {
     private TextView pick_up_address_text;
     private LinearLayout llprice;
     private TextView customer_number;
-    private TextView call_customer;
+//    private TextView call_customer;
     private TextView tvVendorPrice;
     private TextView tvTotalAmount;
     //    private ImageView car_img;
@@ -109,15 +109,15 @@ public class BookingDetail extends BaseActivity {
     private MaterialButton acceptBtn;
 //    private MaterialButton rejectBtn;
     private MaterialButton assign_ride;
-    private MaterialButton cancel_ride;
-    private MaterialButton complete_ride;
-    private MaterialButton share_btn;
+//    private MaterialButton cancel_ride;
+//    private MaterialButton complete_ride;
+//    private MaterialButton share_btn;
     private LinearLayout admin_lyt;
     private LinearLayout tax_lyt;
     private LinearLayout toll_lyt;
 
     private LinearLayout accept_lyt;
-    private LinearLayout assign_lyt, contactLayout;
+    private LinearLayout assign_lyt, contactLayout, vendor_contact_details;
 
     private LinearLayout booking_driver_lyt;
     private LinearLayout pick_up_lyt;
@@ -128,25 +128,41 @@ public class BookingDetail extends BaseActivity {
     private TextView booking_days;
 
     private TextView bidamt;
-    private TextView luggage_tv;
+    private TextView luggage_tv, vendor_details;
     private String bidprice = "0";
-    private String biddingid = "";
+    private String biddingid = "", activityName = "";
+
+    ImageView call_vendor;
 
     BookingModel bookingModel;
-    LinearLayout whatsapp_us, call, picked, endBooking, rejectBtn;
+    LinearLayout whatsapp_us, call, picked,
+            endBooking, cancel_ride, share_btn;
+//    rejectBtn,
+
+    private Handler handler = new Handler();
+    private Runnable runnable;
 
     String TAG = "BookingDetailsLogData";
 
     @Override
     protected void onResume() {
         super.onResume();
+        handler.post(runnable);
         UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        handler.removeCallbacks(runnable);
         UserStatusChecker.getInstance(this).stopChecking();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Clean up the handler to avoid memory leaks
+        handler.removeCallbacksAndMessages(null);
     }
 
 
@@ -166,11 +182,14 @@ public class BookingDetail extends BaseActivity {
         this.accept_lyt = findViewById(R.id.accept_lyt);
         this.bid_btn = findViewById(R.id.bid_btn);
         this.acceptBtn = findViewById(R.id.accept_btn);
-        this.rejectBtn = findViewById(R.id.reject_btn);
+//        this.rejectBtn = findViewById(R.id.reject_btn);
         LinearLayout mainView = findViewById(R.id.mainView);
         this.tvVendorPrice = findViewById(R.id.tvVendorPrice);
         this.tvTotalAmount = findViewById(R.id.tvTotalAmount);
         this.llprice = findViewById(R.id.llprice);
+
+        this.vendor_contact_details = findViewById(R.id.contact_details);
+        this.vendor_details = findViewById(R.id.vendor_details);
 
         whatsapp_us = findViewById(R.id.chat);
         call = findViewById(R.id.call);
@@ -178,6 +197,7 @@ public class BookingDetail extends BaseActivity {
         endBooking = findViewById(R.id.endBooking);
 
         this.contactLayout = findViewById(R.id.contactLayout);
+        this.call_vendor = findViewById(R.id.call_vendor);
 
         this.booking_remark = findViewById(R.id.booking_remark);
         this.remark_lyt = findViewById(R.id.remark_lyt);
@@ -188,7 +208,7 @@ public class BookingDetail extends BaseActivity {
         this.booking_cab_id = findViewById(R.id.booking_cab_id);
 
         this.cancel_ride = findViewById(R.id.cancel_ride_btn);
-        this.complete_ride = findViewById(R.id.complete_ride_btn);
+//        this.complete_ride = findViewById(R.id.complete_ride_btn);
         this.assign_ride = findViewById(R.id.assign_drive_btn);
         this.customer_number = findViewById(R.id.customer_number);
 
@@ -202,7 +222,7 @@ public class BookingDetail extends BaseActivity {
         this.booking_parking = findViewById(R.id.booking_parking);
         this.booking_extra_price = findViewById(R.id.booking_extra_km);
         this.booking_night_charge = findViewById(R.id.booking_night_charge);
-        this.call_customer = findViewById(R.id.call_customer);
+//        this.call_customer = findViewById(R.id.call_customer);
         this.booking_view_more = findViewById(R.id.booking_view_more);
 
         this.admin_lyt = findViewById(R.id.booking_adminComision_lyt);
@@ -223,10 +243,17 @@ public class BookingDetail extends BaseActivity {
         ///////////////////
 
         Intent intent = getIntent();
+
+        try {
+            activityName = intent.getStringExtra("activityName");
+        } catch (Exception e) {
+//            throw new RuntimeException(e);
+        }
+
         booking_id = intent.getStringExtra("booking_id");
         pickupdate = intent.getStringExtra("pickupdate");
         booking_type = intent.getStringExtra("booking_type");
-        getBookingList();
+        getBookingList(booking_id, true);
         setupview();
         getMybid(Constant.getString(context, Session.VENDOR_ID));
 
@@ -234,38 +261,14 @@ public class BookingDetail extends BaseActivity {
         call.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent callIntent = new Intent(Intent.ACTION_CALL);
-                callIntent.setData(Uri.parse("tel:" + bookingModel.getContact()));
-                if (ContextCompat.checkSelfPermission(BookingDetail.this,
-                        Manifest.permission.CALL_PHONE)
-                        != PackageManager.PERMISSION_GRANTED) {
-
-                    ActivityCompat.requestPermissions((Activity) BookingDetail.this,
-                            new String[]{Manifest.permission.CALL_PHONE},
-                            MY_PERMISSIONS_REQUEST_CALL_PHONE);
-
-                    // MY_PERMISSIONS_REQUEST_CALL_PHONE is an
-                    // app-defined int constant. The callback method gets the
-                    // result of the request.
-                } else {
-                    //You already have permission
-                    try {
-                        startActivity(callIntent);
-                    } catch (SecurityException e) {
-                        e.printStackTrace();
-                    }
-                }
+                checkMemberShipStatus(bookingModel, "1", true);
             }
         });
 
         whatsapp_us.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent intent = new Intent(BookingDetail.this, ChatDetailsPage.class);
-                intent.putExtra("receiverId", bookingModel.getPost_by_id());
-                intent.putExtra("bookingId", bookingModel.getId());
-                intent.putExtra("userName", bookingModel.getPost_by_name());
-                context.startActivity(intent);
+                checkMemberShipStatus(bookingModel, "0", true);
             }
         });
 
@@ -295,11 +298,11 @@ public class BookingDetail extends BaseActivity {
                 builder1.setPositiveButton(
                         "Ok",
                         (dialog, id) -> {
-                            /*Intent ratingPage = new Intent(BookingDetail.this, RatingPage.class);
+                            Intent ratingPage = new Intent(BookingDetail.this, RatingPage.class);
                             ratingPage.putExtra("activityName", activityName);
                             ratingPage.putExtra("bookingData", bookingModel);
                             finish();
-                            startActivity(ratingPage);*/
+                            startActivity(ratingPage);
 
 //                            completeride();
                         });
@@ -311,6 +314,21 @@ public class BookingDetail extends BaseActivity {
 
             }
         });
+
+        // Initialize the runnable task
+        runnable = new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (bookingModel != null && bookingModel.getId() != null) {
+                        getBookingList(bookingModel.getId(), false);
+                    }
+                    handler.postDelayed(this, 1000); // Re-run every 3 seconds
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        };
     }
 
     private void passengerPicked() {
@@ -388,13 +406,16 @@ public class BookingDetail extends BaseActivity {
         }
     }
 
-    public void getBookingList() {
-        createProgressDialog();
-        BaseUrl.showProgressDialog(progressDialog);
+    public void getBookingList(String string, boolean isReset) {
+        if (isReset) {
+            createProgressDialog();
+            BaseUrl.showProgressDialog(progressDialog);
+        }
+
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_booking", "fetch");
-        params.put("booking_id", booking_id);
+        params.put("booking_id", string);
         Log.d(TAG, "BookingList Params: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
@@ -408,7 +429,7 @@ public class BookingDetail extends BaseActivity {
                         if (jsonObject.getString("id").equals(booking_id)) {
                             Log.d(TAG, jsonObject.toString());
 //                            BookingModel model = new BookingModel();
-                            bookingModel = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
+                            BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
 
 //                            model.setId(jsonObject.getString("id"));
 //                            model.setStatus(jsonObject.getString("status"));
@@ -461,7 +482,20 @@ public class BookingDetail extends BaseActivity {
 //                            Log.e("jsonObject12", "onSuccess: " + jsonObject.toString());
 //                            Log.e("jsonObject12", "onSuccess: " + jsonObject.getString("id"));
 //                            Log.e("TAGxyz123", "onSuccess: " + model.getDriver_name());
-                            setdata(bookingModel);
+
+                            if (isReset) {
+                                Log.d(TAG, "getBookingListData reset");
+                                bookingModel = model;
+                                setdata(model);
+                            } else {
+                                Log.d(TAG, "getBookingListData check to reset");
+                                if ((bookingModel != null && !bookingModel.getStatus().equalsIgnoreCase(model.getStatus())) ||
+                                        (Objects.requireNonNull(bookingModel).getPicked() != null && !bookingModel.getPicked().equalsIgnoreCase(model.getPicked()))) {
+                                    Log.d(TAG, "getBookingListData check to reset");
+                                    getBookingList(model.getId(), true);
+
+                                }
+                            }
                         }
                     }
                 } else {
@@ -549,16 +583,91 @@ public class BookingDetail extends BaseActivity {
             bookingId.setText("No Booking Id");
         }
 
-        if (bookingModel.getCall_btn() != null && bookingModel.getCall_btn().equalsIgnoreCase("true")) {
-            call.setVisibility(View.VISIBLE);
-        } else {
-            call.setVisibility(View.GONE);
-        }
-
         if (Constant.getString(BookingDetail.this, Session.VENDOR_ID).equals(bookingModel.getPost_by_id())){
+            contactLayout.setVisibility(View.GONE);
             call.setVisibility(View.GONE);
             whatsapp_us.setVisibility(View.GONE);
         }
+
+
+        call_vendor.setOnClickListener(v -> {
+
+            checkMemberShipStatus(bookingModel, "2", true);
+
+            /*showProgressDialog();
+            String tag_json_obj = "json_login_req";
+            Map<String, String> params = new HashMap<String, String>();
+            params.put("get_active", "fetch");
+            params.put("vendor_id", Constant.getString(BookingDetail.this, Session.VENDOR_ID));
+            Log.e(TAG, "acceptBtn membership check: " + params);
+            CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                    BaseUrl.MEMBERSHIP, params, response -> {
+                Log.d(TAG, response.toString());
+                try {
+                    boolean status = response.getBoolean("status");
+                    hideProgressDialog();
+                    if (status || (bookingModel.getStatus().equalsIgnoreCase("confirmed"))) {
+                        String phone_number = bookingModel.getUser_contact();
+                        if (phone_number == null || phone_number.isEmpty()) {
+                            Toast.makeText(BookingDetail.this, "This service is not available", Toast.LENGTH_SHORT).show();
+                        } else {
+                            BaseUrl.call_action(BookingDetail.this, phone_number);
+                        }
+                    } else {
+                        final Dialog dialog = new Dialog(context);
+                        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                        dialog.setContentView(R.layout.block_dialog);
+                        Window window = dialog.getWindow();
+
+                        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+                        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                        dialog.setCancelable(false);
+
+                        MaterialButton button = dialog.findViewById(R.id.exit_btn);
+                        MaterialButton membership_btn = dialog.findViewById(R.id.membership_btn);
+                        button.setVisibility(View.GONE);
+                        membership_btn.setVisibility(View.VISIBLE);
+                        TextView titleView = dialog.findViewById(R.id.title_text);
+                        TextView descView = dialog.findViewById(R.id.desc_text);
+
+                        ImageView closeButton = dialog.findViewById(R.id.closeButton);
+                        closeButton.setVisibility(View.VISIBLE);
+
+                        closeButton.setOnClickListener(v1 -> dialog.dismiss());
+
+                        titleView.setText("Buy a Membership Plan");
+                        descView.setText("Membership To Accept Bookings.");
+
+                        membership_btn.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View view) {
+                                Constant.goToNextActivity(context, MembershipActivity.class);
+                                dialog.dismiss();
+                            }
+                        });
+                        dialog.show();
+                    }
+                } catch (JSONException e) {
+                    Toast.makeText(context, "Server not responding", Toast.LENGTH_SHORT).show();
+                    hideProgressDialog();
+                    e.printStackTrace();
+                }
+            }, error -> {
+                hideProgressDialog();
+                error.printStackTrace();
+                Log.d(TAG, "Volley Error: " + error.getMessage());
+                Toast.makeText(context, "Server not responding", Toast.LENGTH_SHORT).show();
+                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                    Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
+                }
+            });
+            jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                    1000 * 20,
+                    DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                    DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+            // Adding request to request queue
+            App.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);*/
+        });
 
         //////////////////////////////////
 //        Toast.makeText(context, bookingModel.getVendor_id()+"", Toast.LENGTH_SHORT).show();
@@ -566,9 +675,6 @@ public class BookingDetail extends BaseActivity {
         if (bookingModel.getStatus() != null) {
             if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
                 findViewById(R.id.bottombtns).setVisibility(View.VISIBLE);
-                if (!Constant.getString(BookingDetail.this, Session.VENDOR_ID).equalsIgnoreCase(bookingModel.getPost_by_id())) {
-                    contactLayout.setVisibility(View.VISIBLE);
-                }
                 /*findViewById(R.id.bottombtns).setVisibility(View.VISIBLE);
                 findViewById(R.id.bidamt).setVisibility(View.VISIBLE);
                 findViewById(R.id.bid_btn).setVisibility(View.VISIBLE);*/
@@ -718,6 +824,25 @@ public class BookingDetail extends BaseActivity {
             tvVendorPrice.setText("Vendor Amount: " + context.getResources().getString(R.string.currency) + (totalAmount - adminCommision));
         }
 
+        picked.setVisibility(View.GONE);
+        endBooking.setVisibility(View.GONE);
+//        rejectBtn.setVisibility(View.GONE);
+        whatsapp_us.setVisibility(View.VISIBLE);
+        share_btn.setVisibility(View.VISIBLE);
+        contactLayout.setVisibility(View.GONE);
+        vendor_contact_details.setVisibility(View.GONE);
+
+        if (!Constant.getString(BookingDetail.this, Session.VENDOR_ID).equalsIgnoreCase(bookingModel.getPost_by_id())
+        && !bookingModel.getStatus().equalsIgnoreCase("completed") && !bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
+            contactLayout.setVisibility(View.VISIBLE);
+        }
+
+        if (bookingModel.getCall_btn() != null && bookingModel.getCall_btn().equalsIgnoreCase("true")) {
+            call.setVisibility(View.VISIBLE);
+        } else {
+            call.setVisibility(View.GONE);
+        }
+
         if (bookingModel.getStatus() != null) {
             if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
                 booking_track_status.setText(context.getResources().getString(R.string.pending1));
@@ -727,15 +852,41 @@ public class BookingDetail extends BaseActivity {
                 if (bookingModel.getDriver_id().equalsIgnoreCase("0")) {
                     booking_track_status.setText("Accepted");
                     booking_driver_lyt.setVisibility(View.GONE);
-                    complete_ride.setVisibility(View.GONE);
                 } else {
                     booking_track_status.setText("Accepted & Assigned");
                     booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
-                    assign_ride.setText("Change Driver");
-                    complete_ride.setVisibility(View.VISIBLE);
+                    assign_ride.setText("Change Driver/Cab");
                 }
+
+                Log.d(TAG, "PickedStatus: " + bookingModel.getPicked());
+                if (bookingModel.getPicked() != null && !bookingModel.getPicked().isEmpty()) {
+                    if (bookingModel.getPicked().equalsIgnoreCase("0")) {
+                        picked.setVisibility(View.VISIBLE);
+                        cancel_ride.setVisibility(View.VISIBLE);
+                        endBooking.setVisibility(View.GONE);
+                    } else if (bookingModel.getPicked().equalsIgnoreCase("1")) {
+                        endBooking.setVisibility(View.VISIBLE);
+                        picked.setVisibility(View.GONE);
+                        cancel_ride.setVisibility(View.GONE);
+                    }
+                }
+
                 accept_lyt.setVisibility(View.GONE);
                 booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
+
+                if (bookingModel.getVendor_id() != null && !bookingModel.getVendor_id().equalsIgnoreCase(Constant.getString(BookingDetail.this, Session.VENDOR_ID))) {
+                    contactLayout.setVisibility(View.GONE);
+                    vendor_contact_details.setVisibility(View.GONE);
+
+                } else {
+                    Log.d(TAG, "Name: " + bookingModel.getPost_vendor_name() + " Contact: " + bookingModel.getPost_vendor_contact());
+                    if (bookingModel.getPost_vendor_name() != null && bookingModel.getPost_vendor_contact() != null) {
+                        vendor_details.setText("Name:- " + bookingModel.getPost_vendor_name() + "\n" +
+                                "Contact:- " + bookingModel.getPost_vendor_contact());
+                        vendor_contact_details.setVisibility(View.GONE);
+                    }else {vendor_contact_details.setVisibility(View.GONE);}
+                }
+
             } else if (bookingModel.getStatus().equalsIgnoreCase("completed")) {
                 booking_track_status.setText("Completed");
                 booking_track_status.setTextColor(context.getResources().getColor(R.color.quantum_googgreen));
@@ -752,7 +903,7 @@ public class BookingDetail extends BaseActivity {
             }
         }
 
-        call_customer.setOnClickListener(view -> {
+       /* call_customer.setOnClickListener(view -> {
             Intent callIntent = new Intent(Intent.ACTION_CALL);
             callIntent.setData(Uri.parse("tel:" + bookingModel.getCustomer_contact()));
             if (ContextCompat.checkSelfPermission(BookingDetail.this,
@@ -770,7 +921,7 @@ public class BookingDetail extends BaseActivity {
                     e.printStackTrace();
                 }
             }
-        });
+        });*/
 
         booking_view_more.setOnClickListener(v -> {
             if (booking_view_more.getText().toString().equalsIgnoreCase("View More")) {
@@ -850,6 +1001,7 @@ public class BookingDetail extends BaseActivity {
             androidx.appcompat.app.AlertDialog alert = builder.create();
             alert.show();
         });
+
         assign_ride.setOnClickListener(v -> assingToDriverDialog(false, bookingModel));
         acceptBtn.setOnClickListener(v -> assingToDriverDialog(true, bookingModel));
         bid_btn.setOnClickListener(new View.OnClickListener() {
@@ -868,8 +1020,9 @@ public class BookingDetail extends BaseActivity {
             }
         });
 
-        rejectBtn.setOnClickListener(v -> AcceptRejectBooking(booking_id, false, bookingModel.getAdmin_commission()));
-        complete_ride.setOnClickListener(new View.OnClickListener() {
+//        rejectBtn.setOnClickListener(v -> AcceptRejectBooking(booking_id, false, bookingModel.getAdmin_commission()));
+
+        /*complete_ride.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
@@ -931,7 +1084,8 @@ public class BookingDetail extends BaseActivity {
                 // Adding request to request queue
                 MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
             }
-        });
+        });*/
+
         share_btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1554,7 +1708,7 @@ public class BookingDetail extends BaseActivity {
                     serviceIntent1.putExtra("txn_amount", perchantAmount);
                     context.startService(serviceIntent1);
 
-                    getBookingList();
+                    getBookingList(id, true);
                 } else {
                     Constant.showToast(context, "Not Updated Try Again...", 1);
                 }
@@ -1625,11 +1779,11 @@ public class BookingDetail extends BaseActivity {
                     } else {
                         Constant.showToast(BookingDetail.this, "Reject Successfully...", 1);
                     }
-                    getBookingList();
+                    getBookingList(id, true);
                 } else {
                     if (response.getString("message").equalsIgnoreCase("This Booking is Already Assign to Another Vendor")) {
                         Constant.showToast(BookingDetail.this, response.getString("message"), 1);
-                        getBookingList();
+                        getBookingList(id, true);
                         return;
                     }
                     Constant.showToast(BookingDetail.this, "Not Updated Try Again...", 1);
@@ -1644,6 +1798,120 @@ public class BookingDetail extends BaseActivity {
             BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(BookingDetail.this, getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void checkMemberShipStatus(BookingModel bookingModel, String checkType, boolean isPingoBooking) {
+        // 0 for chat, 1 for call
+        showProgressDialog();
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("get_items_membership", "get_items_membership");
+//        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+        Log.e(TAG, "checkMemberShipStatus params: " + params);
+
+        @SuppressLint("NotifyDataSetChanged")
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.ITEM_MEMBERSHIP, params,
+                response -> {
+                    Log.e(TAG, "checkMemberShipStatus response: " + response);
+                    try {
+                        boolean status = response.getBoolean("status");
+                        boolean ismMemberShipAvailable = false;
+                        if (status) {
+                            JSONArray jsonArray = response.getJSONArray("0");
+                            for (int i = 0; i < jsonArray.length(); i++) {
+                                JSONObject jsonObject = jsonArray.getJSONObject(i);
+                                if (isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Bookings") ||
+                                        !isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Leads booking")) {
+                                    if (jsonObject.getString("status").equalsIgnoreCase("1")) {
+                                        Log.d(TAG, "checkMemberShipStatus: "+" isPingoBooking: "+isPingoBooking+" type "+jsonObject.getString("name"));
+                                        ismMemberShipAvailable = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (ismMemberShipAvailable && !bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
+                            checkActiveMemberShipStatus(bookingModel, checkType, isPingoBooking);
+                        } else {
+                            if (checkType.equalsIgnoreCase("0")){
+                                Intent intent = new Intent(BookingDetail.this, ChatDetailsPage.class);
+                                intent.putExtra("receiverId", bookingModel.getPost_by_id());
+                                intent.putExtra("bookingId", bookingModel.getId());
+                                intent.putExtra("userName", bookingModel.getPost_by_name());
+                                context.startActivity(intent);
+                            }else if (checkType.equalsIgnoreCase("1")){
+                                BaseUrl.call(BookingDetail.this, bookingModel.getContact());
+                            }else if (checkType.equalsIgnoreCase("2")){
+                                BaseUrl.call(BookingDetail.this, bookingModel.getPost_vendor_contact());
+                            }
+                        }
+                    } catch (JSONException e) {
+                        Toast.makeText(context, "Service is not available", Toast.LENGTH_SHORT).show();
+                        Log.e(TAG, "checkMemberShipStatus error" + e);
+                        hideProgressDialog();
+                        e.printStackTrace();
+                    }
+                }, error -> {
+            Toast.makeText(context, "Service is not available", Toast.LENGTH_SHORT).show();
+            hideProgressDialog();
+            Log.e(TAG, "Volley error: " + error);
+            hideProgressDialog();
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void checkActiveMemberShipStatus(BookingModel bookingModel, String checkType, boolean isPingoBooking) {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_active", "fetch");
+        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+        Log.e(TAG, "acceptBtn membership check: " + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.MEMBERSHIP, params, response -> {
+            Log.d(TAG, response.toString());
+            try {
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    if (checkType.equalsIgnoreCase("0")){
+                        Intent intent = new Intent(BookingDetail.this, ChatDetailsPage.class);
+                        intent.putExtra("receiverId", bookingModel.getPost_by_id());
+                        intent.putExtra("bookingId", bookingModel.getId());
+                        intent.putExtra("userName", bookingModel.getPost_by_name());
+                        context.startActivity(intent);
+                    }else if (checkType.equalsIgnoreCase("1")){
+                        BaseUrl.call(BookingDetail.this, bookingModel.getContact());
+                    }else if (checkType.equalsIgnoreCase("2")){
+                        BaseUrl.call(BookingDetail.this, bookingModel.getPost_vendor_contact());
+                    }
+                } else {
+                    showSecurityDialog();
+                }
+            } catch (JSONException e) {
+                hideProgressDialog();
+                Toast.makeText(context, "Server not responding", Toast.LENGTH_SHORT).show();
+                hideProgressDialog();
+                e.printStackTrace();
+            }
+        }, error -> {
+            hideProgressDialog();
+            error.printStackTrace();
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+            Toast.makeText(context, "Server not responding", Toast.LENGTH_SHORT).show();
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(

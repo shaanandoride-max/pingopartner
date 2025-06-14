@@ -44,6 +44,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
 import com.android.volley.DefaultRetryPolicy;
@@ -56,6 +57,7 @@ import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.pingo.partner.R;
+import com.pingo.partner.activity.BookingDetail;
 import com.pingo.partner.activity.CompanyDetails;
 import com.pingo.partner.activity.MainActivity;
 import com.pingo.partner.helper.Constant;
@@ -1299,6 +1301,30 @@ public class BaseUrl {
         } catch (IOException e) {
             e.printStackTrace();
             return "Geocoder service not available";
+        }
+    }
+
+    public static void call(Context context, String contact){
+        Intent callIntent = new Intent(Intent.ACTION_CALL);
+        callIntent.setData(Uri.parse("tel:" + contact));
+        if (ContextCompat.checkSelfPermission(context,
+                Manifest.permission.CALL_PHONE)
+                != PackageManager.PERMISSION_GRANTED) {
+
+            ActivityCompat.requestPermissions((Activity) context,
+                    new String[]{Manifest.permission.CALL_PHONE},
+                    23);
+
+            // MY_PERMISSIONS_REQUEST_CALL_PHONE is an
+            // app-defined int constant. The callback method gets the
+            // result of the request.
+        } else {
+            //You already have permission
+            try {
+                context.startActivity(callIntent);
+            } catch (SecurityException e) {
+                e.printStackTrace();
+            }
         }
     }
 

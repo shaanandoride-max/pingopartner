@@ -87,7 +87,6 @@ public class RatingPage extends AppCompatActivity {
 
         // Set the Submit button behavior
         binding.submitButton.setOnClickListener(v -> {
-
             if (selectedOptions.isEmpty()) {
                 Toast.makeText(this, "Please select at least one option", Toast.LENGTH_SHORT).show();
                 return;
@@ -127,7 +126,7 @@ public class RatingPage extends AppCompatActivity {
 
         String tag_json_obj = "json_showRatingDialog_req";
         Map<String, String> params = new HashMap<>();
-        params.put("save_rating_status", "anything");
+        params.put("save_vendor_rating_status", "anything");
         params.put("review_by_vendor", Constant.getString(getApplicationContext(), Session.VENDOR_ID));
         params.put("vendor_id", bookingModel.getPost_by_id());
         params.put("rating", String.valueOf(rating));
@@ -194,7 +193,6 @@ public class RatingPage extends AppCompatActivity {
             try {
                 boolean status = response.getBoolean("status");
                 if (status) {
-                    Constant.showToast(RatingPage.this, "Completed Successfully!", 1);
                     Constant.showToast(RatingPage.this, "Completed Successfully!", 1);
                     Intent myIntent = new Intent(RatingPage.this, MainActivity.class);
                     startActivity(myIntent);

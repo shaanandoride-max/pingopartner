@@ -513,7 +513,7 @@
                         android:layout_height="wrap_content"
                         android:layout_margin="10dp"
                         android:visibility="gone"
-                        android:backgroundTint="@color/blue"
+                        android:backgroundTint="@color/card_blue"
                         app:cardElevation="0dp">
 
                         <LinearLayout
@@ -589,6 +589,100 @@
 
                             <ImageView
                                 android:id="@+id/closeProfileStagesBtn"
+                                android:layout_width="50dp"
+                                android:layout_height="match_parent"
+                                android:padding="5dp"
+                                android:layout_gravity="center_vertical"
+                                android:src="@drawable/close_icon"
+                                app:tint="@color/white" />
+
+
+                        </LinearLayout>
+
+                    </androidx.cardview.widget.CardView>
+
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/CDProgressStagesCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="10dp"
+                        android:visibility="gone"
+                        android:backgroundTint="@color/card_blue"
+                        app:cardElevation="0dp">
+
+                        <LinearLayout
+                            android:id="@+id/CDProgressStages"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/dot_bg"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="5dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textColor="@color/white"
+                                    android:textStyle="bold"
+                                    android:text="Please Add Cab/Driver"
+                                    android:textSize="16sp"/>
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+                                    <androidx.cardview.widget.CardView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        app:cardElevation="0dp"
+                                        android:layout_marginEnd="10dp"
+                                        app:cardCornerRadius="10dp">
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:background="@color/grey"
+                                            android:weightSum="2"
+                                            android:orientation="horizontal">
+                                            <FrameLayout
+                                                android:id="@+id/CDProgress"
+                                                android:layout_width="0dp"
+                                                android:layout_height="10dp"
+                                                android:layout_weight="1"
+                                                android:background="@color/light_blue"/>
+                                        </LinearLayout>
+
+                                    </androidx.cardview.widget.CardView>
+
+                                    <TextView
+                                        android:id="@+id/CDSteps"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="1/2"
+                                        android:textColor="@color/white"
+                                        android:textSize="14sp"
+                                        android:textStyle="bold"/>
+
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="30dp"
+                                android:layout_height="30dp"
+                                android:layout_gravity="center_vertical"
+                                android:src="@drawable/arrow_forward_icon"
+                                app:tint="@color/white" />
+
+                            <ImageView
+                                android:id="@+id/closeCDStagesBtn"
                                 android:layout_width="50dp"
                                 android:layout_height="match_parent"
                                 android:padding="5dp"

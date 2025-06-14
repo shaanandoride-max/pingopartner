@@ -39,19 +39,19 @@
             <androidx.cardview.widget.CardView
                 android:id="@+id/card_press"
                 android:layout_width="60dp"
-                android:layout_height="wrap_content"
+                android:layout_height="25dp"
                 android:layout_gravity="center_vertical"
                 android:layout_marginHorizontal="@dimen/_5sdp"
-                android:background="@drawable/btn_off"
                 android:clickable="true"
                 android:focusable="true"
+                android:backgroundTint="@color/transparent"
                 app:cardCornerRadius="5dp"
                 app:cardElevation="0dp">
 
                 <LinearLayout
                     android:id="@+id/soundLayout"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:layout_gravity="end"
                     android:background="@drawable/btn_on_off_border"
                     android:gravity="center"
@@ -68,9 +68,10 @@
                         <TextView
                             android:id="@+id/button_on"
                             android:layout_width="35dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
                             android:gravity="center"
                             android:layout_gravity="center"
+                            android:visibility="visible"
                             android:padding="5dp"
                             android:text="ON"
                             android:textColor="@color/white"
@@ -79,10 +80,11 @@
                         <ImageView
                             android:id="@+id/onIcon"
                             android:visibility="gone"
-                            android:layout_width="match_parent"
+                            android:layout_width="35dp"
+                            android:layout_marginStart="-3dp"
                             android:layout_height="match_parent"
                             android:src="@drawable/notification"
-                            android:padding="3dp"/>
+                            android:padding="5dp"/>
                     </FrameLayout>
 
                     <FrameLayout
@@ -94,7 +96,8 @@
                         <TextView
                             android:id="@+id/button_off"
                             android:layout_width="35dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
+                            android:visibility="visible"
                             android:layout_weight="1"
                             android:layout_gravity="center"
                             android:gravity="center"
@@ -105,10 +108,11 @@
                         <ImageView
                             android:id="@+id/offIcon"
                             android:visibility="gone"
-                            android:layout_width="match_parent"
+                            android:layout_width="35dp"
+                            android:layout_marginStart="-3dp"
                             android:layout_height="match_parent"
                             android:src="@drawable/notification"
-                            android:padding="3dp"/>
+                            android:padding="5dp"/>
                     </FrameLayout>
 
                 </LinearLayout>

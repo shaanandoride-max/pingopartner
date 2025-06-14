@@ -438,15 +438,29 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout soundButton = findViewById(R.id.soundLayout);
         FrameLayout button_off_layout = findViewById(R.id.button_off_layout);
         FrameLayout button_on_Layout = findViewById(R.id.button_on_Layout);
+        TextView button_on = findViewById(R.id.button_on);
+        TextView button_off = findViewById(R.id.button_off);
+        ImageView onIcon = findViewById(R.id.onIcon);
+        ImageView offIcon = findViewById(R.id.offIcon);
 
         soundButton.setVisibility(View.VISIBLE);
 
         if (notificationStatus){
             button_off_layout.setBackgroundResource(R.drawable.btn_null2);
             button_on_Layout.setBackgroundResource(R.drawable.btn_on);
+            button_off.setVisibility(View.GONE);
+            offIcon.setVisibility(View.VISIBLE);
+
+            onIcon.setVisibility(View.GONE);
+            button_on.setVisibility(View.VISIBLE);
         }else {
             button_off_layout.setBackgroundResource(R.drawable.btn_off);
             button_on_Layout.setBackgroundResource(R.drawable.btn_null1);
+            onIcon.setVisibility(View.VISIBLE);
+            button_on.setVisibility(View.GONE);
+
+            button_off.setVisibility(View.VISIBLE);
+            offIcon.setVisibility(View.GONE);
         }
 
         soundButton.setOnClickListener(view -> {

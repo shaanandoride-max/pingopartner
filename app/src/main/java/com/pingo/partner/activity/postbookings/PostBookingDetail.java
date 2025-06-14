@@ -2,6 +2,7 @@ package com.pingo.partner.activity.postbookings;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -11,6 +12,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -39,6 +41,9 @@ import com.google.android.material.button.MaterialButton;
 import com.google.gson.Gson;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.AccountActivity;
+import com.pingo.partner.activity.BookingDetail;
+import com.pingo.partner.activity.MainActivity;
+import com.pingo.partner.activity.RatingPage;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
@@ -63,6 +68,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class PostBookingDetail extends BaseActivity {
 
@@ -95,31 +101,46 @@ public class PostBookingDetail extends BaseActivity {
     private TextView bookingId;
     private TextView pick_up_address_text;
     private MaterialButton edit_btn, pass_btn;
-    private MaterialButton cancel_ride;
+//    private MaterialButton cancel_ride;
     private MaterialButton call_customer;
     private LinearLayout booking_driver_lyt;
     private LinearLayout passEditActionLayout;
 
-    private LinearLayout booking_parking_lyt;
+    private LinearLayout booking_parking_lyt, vendor_contact_details;
     private TextView booking_parking;
 
     private TextView booking_hrs;
     private TextView distance_tv;
     private TextView no_of_people;
-    private TextView booking_days;
+    private TextView booking_days, accepted_vendor_details;
 
     BookingModel bookingModel;
+
+    LinearLayout picked,
+            endBooking, cancel_ride;
+
+    private Handler handler = new Handler();
+    private Runnable runnable;
 
     @Override
     protected void onResume() {
         super.onResume();
+        handler.post(runnable);
         UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        handler.removeCallbacks(runnable);
         UserStatusChecker.getInstance(this).stopChecking();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Clean up the handler to avoid memory leaks
+        handler.removeCallbacksAndMessages(null);
     }
 
     @Override
@@ -134,9 +155,15 @@ public class PostBookingDetail extends BaseActivity {
         this.time_text = findViewById(R.id.time_text);
         this.booking_from = findViewById(R.id.booking_from);
 
+        this.accepted_vendor_details = findViewById(R.id.accepted_vendor_details);
+        this.vendor_contact_details = findViewById(R.id.contact_details);
+
         this.booking_parking_lyt = findViewById(R.id.booking_parking_lyt);
         this.booking_parking = findViewById(R.id.booking_parking);
         this.call_customer = findViewById(R.id.call_customer);
+
+        picked = findViewById(R.id.picked);
+        endBooking = findViewById(R.id.endBooking);
 
         this.booking_remark = findViewById(R.id.booking_remark);
         LinearLayout remark_lyt = findViewById(R.id.remark_lyt);
@@ -175,9 +202,152 @@ public class PostBookingDetail extends BaseActivity {
         booking_id = intent.getStringExtra("booking_id");
         pickupdate = intent.getStringExtra("pickupdate");
 
+        picked.setOnClickListener(view -> {
+            final AlertDialog.Builder builder1 = new AlertDialog.Builder(PostBookingDetail.this);
+            builder1.setTitle("Are You Sure?");
+            builder1.setMessage("Your Drive Will Be Marked Picked, Please Confirm!");
+            builder1.setCancelable(true);
+            builder1.setPositiveButton(
+                    "Ok",
+                    (dialog, id) -> passengerPicked());
+            builder1.setNegativeButton(
+                    "Cancel",
+                    (dialog, id) -> dialog.cancel());
+            AlertDialog alert11 = builder1.create();
+            alert11.show();
+        });
 
-        getBookingList(Constant.getString(this, Session.VENDOR_ID));
+        endBooking.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                final AlertDialog.Builder builder1 = new AlertDialog.Builder(PostBookingDetail.this);
+                builder1.setTitle("Are You Sure?");
+                builder1.setMessage("Your Drive Will Be Marked Completed, Please Confirm!");
+                builder1.setCancelable(true);
+                builder1.setPositiveButton(
+                        "Ok",
+                        (dialog, id) -> {
+                            completeride();
+                        });
+                builder1.setNegativeButton(
+                        "Cancel",
+                        (dialog, id) -> dialog.cancel());
+                AlertDialog alert11 = builder1.create();
+                alert11.show();
+
+            }
+        });
+
+        // Initialize the runnable task
+        runnable = new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    getBookingList(Constant.getString(PostBookingDetail.this, Session.VENDOR_ID), false);
+                    handler.postDelayed(this, 1000); // Re-run every 3 seconds
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+
+
+        getBookingList(Constant.getString(this, Session.VENDOR_ID), true);
         setupview();
+    }
+
+    private void completeride() {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+
+        params.put("status", "completed");
+        params.put("booking_id", booking_id);
+        Log.d(TAG, "complete ride params" + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.COMPLETE_RIDE, params, response -> {
+            Log.d(TAG, "complete ride response: " + response.toString());
+
+            try {
+                //                            BaseUrl.hideProgressDialog(progressDialog);
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    Constant.showToast(context, "Completed Successfully!", 1);
+                    Intent myIntent = new Intent(PostBookingDetail.this, MainActivity.class);
+                    startActivity(myIntent);
+                    finish();
+                } else {
+                    Constant.showToast(context, "Something Went Wrong Try Again", 1);
+                }
+                BaseUrl.hideProgressDialog(progressDialog);
+            } catch (JSONException e) {
+                //
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d(TAG, "Error: " + error.getMessage());
+            BaseUrl.hideProgressDialog(progressDialog);
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void passengerPicked() {
+        showProgressDialog();
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+
+        params.put("picked_ride", "picked_ride");
+        params.put("booking_id", bookingModel.getId());
+        Log.d(TAG, "passengerPicked params" + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.BOOKING_API, params, response -> {
+            Log.d(TAG, "passengerPicked response: " + response.toString());
+
+            try {
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    Constant.showToast(context, "Picked Successfully!", 1);
+                    Intent myIntent = new Intent(PostBookingDetail.this, MainActivity.class);
+                    startActivity(myIntent);
+                    finish();
+                } else {
+                    Constant.showToast(context, "Something Went Wrong Try Again", 1);
+                }
+                hideProgressDialog();
+            } catch (JSONException e) {
+                //
+                Constant.showToast(context, "Picked Successfully!", 1);
+                Intent myIntent = new Intent(PostBookingDetail.this, MainActivity.class);
+                startActivity(myIntent);
+                finish();
+                e.printStackTrace();
+            }
+        }, error -> {
+            hideProgressDialog();
+            error.printStackTrace();
+            VolleyLog.d(TAG, "Error: " + error.getMessage());
+            hideProgressDialog();
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
     private void setupview() {
@@ -195,15 +365,19 @@ public class PostBookingDetail extends BaseActivity {
         }
     }
 
-    public void getBookingList(String string) {
-        createProgressDialog();
-        BaseUrl.showProgressDialog(progressDialog);
+    public void getBookingList(String string, boolean isReset) {
+        if (isReset) {
+            createProgressDialog();
+            BaseUrl.showProgressDialog(progressDialog);
+        }
+
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_post_booking_by_id", "fetch");
         params.put("vendor_id", string);
         params.put("booking_id", booking_id);
         Log.e("PostBookingDetail", "getBookingList: " + params);
+        Log.e(TAG, "getBookingList params: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
             Log.e(TAG, "getBookingList response: " + response.toString());
@@ -214,7 +388,10 @@ public class PostBookingDetail extends BaseActivity {
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
                         if (jsonObject.getString("id").equalsIgnoreCase(booking_id)) {
-                            Log.e("TAG", "onSuccess: " + jsonObject);
+
+                            BookingModel model  = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
+
+                            /*Log.e("TAG", "onSuccess: " + jsonObject);
                             BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
                             model.setId(jsonObject.getString("id"));
                             model.setStatus(jsonObject.getString("status"));
@@ -263,10 +440,22 @@ public class PostBookingDetail extends BaseActivity {
                             if (jsonObject.has("extra_price"))
                                 model.setExtra_price(jsonObject.getString("extra_price"));
                             if (jsonObject.has("customer_contact"))
-                                model.setCustomer_contact(jsonObject.getString("customer_contact"));
+                                model.setCustomer_contact(jsonObject.getString("customer_contact"));*/
 
-                            bookingModel = model;
-                            setdata(bookingModel);
+                            if (isReset) {
+                                bookingModel = model;
+                                setdata(bookingModel);
+                            }else {
+                                try {
+                                    if ((bookingModel != null && !bookingModel.getStatus().equalsIgnoreCase(model.getStatus())) ||
+                                            (Objects.requireNonNull(bookingModel).getPicked() != null && !bookingModel.getPicked().equalsIgnoreCase(model.getPicked()))) {
+                                        getBookingList(Constant.getString(this, Session.VENDOR_ID), true);
+                                    }
+                                } catch (Exception e) {
+                                    Log.d(TAG, "getBookingList error: "+e);
+//                                    throw new RuntimeException(e);
+                                }
+                            }
                         }
                     }
                 } else {
@@ -299,6 +488,12 @@ public class PostBookingDetail extends BaseActivity {
         } else {
             bookingId.setText("No Booking Id");
         }
+
+        if (bookingModel.getAccept_vendor_name() != null && bookingModel.getAccept_vendor_contact() != null) {
+            accepted_vendor_details.setText("Name:- " + bookingModel.getAccept_vendor_name() + "\n" +
+                    "Contact:- " + bookingModel.getAccept_vendor_contact());
+        }
+
         //////////////////////////////////
         if (bookingModel.getDistance() != null) {
             Log.e("TAG", "onBindViewHolder getDistance : " + bookingModel.getDistance());
@@ -330,9 +525,17 @@ public class PostBookingDetail extends BaseActivity {
         }
         ///////////////////////////////////
 
+        picked.setVisibility(View.GONE);
+        endBooking.setVisibility(View.GONE);
+        cancel_ride.setVisibility(View.GONE);
+        vendor_contact_details.setVisibility(View.GONE);
+
         booking_driver_lyt.setVisibility(View.GONE);
         if (bookingModel.getStatus() != null) {
-            if (bookingModel.getStatus().equalsIgnoreCase("completed")) {
+            if (bookingModel.getStatus().equalsIgnoreCase("Expired")) {
+                booking_track_status.setText("Expired");
+                booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
+            }else if (bookingModel.getStatus().equalsIgnoreCase("completed")) {
                 booking_track_status.setText("Completed");
                 booking_track_status.setTextColor(context.getResources().getColor(R.color.colorPrimary));
             } else if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
@@ -349,6 +552,18 @@ public class PostBookingDetail extends BaseActivity {
                     booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
                     booking_driver_lyt.setVisibility(View.VISIBLE);
                 }
+
+                if (bookingModel.getPicked().equalsIgnoreCase("0")) {
+                    picked.setVisibility(View.VISIBLE);
+                    cancel_ride.setVisibility(View.VISIBLE);
+                    endBooking.setVisibility(View.GONE);
+                } else if (bookingModel.getPicked().equalsIgnoreCase("1")) {
+                    endBooking.setVisibility(View.VISIBLE);
+                    picked.setVisibility(View.GONE);
+                    cancel_ride.setVisibility(View.GONE);
+                }
+
+                vendor_contact_details.setVisibility(View.VISIBLE);
                 booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
                 passEditActionLayout.setVisibility(View.VISIBLE);
                 pass_btn.setVisibility(View.GONE);
@@ -483,7 +698,46 @@ public class PostBookingDetail extends BaseActivity {
                 }
             }
         });
+
+
         cancel_ride.setOnClickListener(v -> {
+            androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(context);
+            String strDate = bookingModel.getAccept_Time();
+            Log.e("TAG", "+Calendar minutes: " + "strDate: " + strDate);
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            Date date = null;
+            try {
+                date = sdf.parse(strDate);
+            } catch (ParseException e) {
+                e.printStackTrace();
+            }
+            Date date1 = new Date();
+            Log.e("TAG", "Calendar date: " + date + " |'/'| date2: " + date1);
+            long diff = date1.getTime() - date.getTime();
+            long seconds = diff / 1000;
+            long minutes = seconds / 60;
+            Log.e("TAG", "w \n\n\n\n\n\n w" + minutes + " minutes" + " w \n\n\n\n\n\n w");
+
+
+            int UserAmount = Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT));
+            Log.d(TAG, "onClick: UserAmount" + UserAmount);
+
+            builder.setTitle("Cancel Booking?");
+            builder.setMessage("Are you sure to Cancel this booking?");
+            builder.setCancelable(true);
+            builder.setPositiveButton(
+                    "Yes",
+                    (dialog, id) -> {
+                        CancelAssignBooking(bookingModel.getId());
+                    }).setNegativeButton(
+                    "No",
+                    (dialog, which) -> dialog.dismiss()
+            );
+            androidx.appcompat.app.AlertDialog alert = builder.create();
+            alert.show();
+        });
+
+        /*cancel_ride.setOnClickListener(v -> {
             androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(context);
             String strDate = bookingModel.getAccept_Time();
             Log.e("TAG", "+Calendar minutes: " + "strDate: " + strDate);
@@ -535,7 +789,7 @@ public class PostBookingDetail extends BaseActivity {
             );
             androidx.appcompat.app.AlertDialog alert = builder.create();
             alert.show();
-        });
+        });*/
 
         pass_btn.setOnClickListener(v -> {
             androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(context);
@@ -572,7 +826,7 @@ public class PostBookingDetail extends BaseActivity {
             Log.d("POST_BOOKING_PASS_TAG", response);
 
             BaseUrl.hideProgressDialog(progressDialog);
-            getBookingList(Constant.getString(PostBookingDetail.this, Session.VENDOR_ID));
+            getBookingList(Constant.getString(PostBookingDetail.this, Session.VENDOR_ID), true);
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
@@ -927,7 +1181,53 @@ public class PostBookingDetail extends BaseActivity {
                     serviceIntent1.putExtra("txn_amount", perchantAmount);
                     context.startService(serviceIntent1);
 
-                    getBookingList(Constant.getString(context, Session.VENDOR_ID));
+                    getBookingList(Constant.getString(context, Session.VENDOR_ID), true);
+                } else {
+                    Constant.showToast(context, "Not Updated Try Again...", 1);
+                }
+            } catch (JSONException e) {
+                BaseUrl.hideProgressDialog(progressDialog);
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            BaseUrl.hideProgressDialog(progressDialog);
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    public void CancelAssignBooking(final String id) {
+        progressDialog.setTitle("Updating Data");
+        BaseUrl.showProgressDialog(progressDialog);
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("update_booking", "upd");
+        params.put("booking_id", id);
+        params.put("status", "cancelled");
+        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+
+        Log.d(TAG, "CancelAssignBooking params: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.BOOKING_API, params, response -> {
+            Log.d(TAG, "CancelAssignBooking response" + response.toString());
+
+            try {
+                BaseUrl.hideProgressDialog(progressDialog);
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    Constant.showToast(context, "Cancelled Successfully...", 1);
+
+                    getBookingList(Constant.getString(context, Session.VENDOR_ID), true);
                 } else {
                     Constant.showToast(context, "Not Updated Try Again...", 1);
                 }

@@ -115,7 +115,7 @@ public class BookingModel implements Serializable {
     private String pet;
     private String pid;
     private String post_by_name;
-    private String chat_btn, call_btn;
+    private String chat_btn, call_btn, picked, accept_vendor_name, accept_vendor_contact, post_vendor_name, post_vendor_contact;
 
 
     String bookingOwnerType;
@@ -124,6 +124,418 @@ public class BookingModel implements Serializable {
 
 
     public BookingModel() {
+    }
+
+    public String getPost_vendor_name() {
+        return post_vendor_name;
+    }
+
+    public void setPost_vendor_name(String post_vendor_name) {
+        this.post_vendor_name = post_vendor_name;
+    }
+
+    public String getPost_vendor_contact() {
+        return post_vendor_contact;
+    }
+
+    public void setPost_vendor_contact(String post_vendor_contact) {
+        this.post_vendor_contact = post_vendor_contact;
+    }
+
+    public String getAccept_vendor_contact() {
+        return accept_vendor_contact;
+    }
+
+    public void setAccept_vendor_contact(String accept_vendor_contact) {
+        this.accept_vendor_contact = accept_vendor_contact;
+    }
+
+    public void setVendor_id(String vendor_id) {
+        this.vendor_id = vendor_id;
+    }
+
+    public String getAlternate_contact() {
+        return alternate_contact;
+    }
+
+    public void setAlternate_contact(String alternate_contact) {
+        this.alternate_contact = alternate_contact;
+    }
+
+    public String getCustomer_name() {
+        return customer_name;
+    }
+
+    public void setCustomer_name(String customer_name) {
+        this.customer_name = customer_name;
+    }
+
+    public String getCust_name() {
+        return cust_name;
+    }
+
+    public void setCust_name(String cust_name) {
+        this.cust_name = cust_name;
+    }
+
+    public void setCust_mob(String cust_mob) {
+        this.cust_mob = cust_mob;
+    }
+
+    public String getCab_img() {
+        return cab_img;
+    }
+
+    public String getD_l_no() {
+        return d_l_no;
+    }
+
+    public void setD_l_no(String d_l_no) {
+        this.d_l_no = d_l_no;
+    }
+
+    public void setTime_stamp(String time_stamp) {
+        this.time_stamp = time_stamp;
+    }
+
+    public String getCab_id() {
+        return cab_id;
+    }
+
+    public String getUser_id() {
+        return user_id;
+    }
+
+    public void setUser_id(String user_id) {
+        this.user_id = user_id;
+    }
+
+    public String getBooking_no() {
+        return booking_no;
+    }
+
+    public void setBooking_no(String booking_no) {
+        this.booking_no = booking_no;
+    }
+
+    public String getDiscount() {
+        return discount;
+    }
+
+    public void setDiscount(String discount) {
+        this.discount = discount;
+    }
+
+    public String getDriver_otp() {
+        return driver_otp;
+    }
+
+    public void setDriver_otp(String driver_otp) {
+        this.driver_otp = driver_otp;
+    }
+
+    public String getAccepted_vendor() {
+        return accepted_vendor;
+    }
+
+    public void setAccepted_vendor(String accepted_vendor) {
+        this.accepted_vendor = accepted_vendor;
+    }
+
+    public void setDrop_add(String drop_add) {
+        this.drop_add = drop_add;
+    }
+
+    public String getDrop_time() {
+        return drop_time;
+    }
+
+    public void setDrop_time(String drop_time) {
+        this.drop_time = drop_time;
+    }
+
+    public void setDriver_allowance(String driver_allowance) {
+        this.driver_allowance = driver_allowance;
+    }
+
+    public String getNumber_of_passenger() {
+        return number_of_passenger;
+    }
+
+    public void setNumber_of_passenger(String number_of_passenger) {
+        this.number_of_passenger = number_of_passenger;
+    }
+
+    public void setLatitude_to(String latitude_to) {
+        this.latitude_to = latitude_to;
+    }
+
+    public void setLongitude_to(String longitude_to) {
+        this.longitude_to = longitude_to;
+    }
+
+    public String getBooking_pick_time() {
+        return booking_pick_time;
+    }
+
+    public void setBooking_pick_time(String booking_pick_time) {
+        this.booking_pick_time = booking_pick_time;
+    }
+
+    public String getKm_limit() {
+        return km_limit;
+    }
+
+    public void setKm_limit(String km_limit) {
+        this.km_limit = km_limit;
+    }
+
+    public String getExtra_km_charge() {
+        return extra_km_charge;
+    }
+
+    public void setExtra_km_charge(String extra_km_charge) {
+        this.extra_km_charge = extra_km_charge;
+    }
+
+    public String getOn_ride() {
+        return on_ride;
+    }
+
+    public void setOn_ride(String on_ride) {
+        this.on_ride = on_ride;
+    }
+
+    public String getAgent_id() {
+        return agent_id;
+    }
+
+    public void setAgent_id(String agent_id) {
+        this.agent_id = agent_id;
+    }
+
+    public String getCompany_name() {
+        return company_name;
+    }
+
+    public void setCompany_name(String company_name) {
+        this.company_name = company_name;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
+    }
+
+    public String getPincode() {
+        return pincode;
+    }
+
+    public void setPincode(String pincode) {
+        this.pincode = pincode;
+    }
+
+    public String getAccount_no() {
+        return account_no;
+    }
+
+    public void setAccount_no(String account_no) {
+        this.account_no = account_no;
+    }
+
+    public String getBenificiary_name() {
+        return benificiary_name;
+    }
+
+    public void setBenificiary_name(String benificiary_name) {
+        this.benificiary_name = benificiary_name;
+    }
+
+    public String getBank_name() {
+        return bank_name;
+    }
+
+    public void setBank_name(String bank_name) {
+        this.bank_name = bank_name;
+    }
+
+    public String getBank_branch() {
+        return bank_branch;
+    }
+
+    public void setBank_branch(String bank_branch) {
+        this.bank_branch = bank_branch;
+    }
+
+    public String getIfsc_code() {
+        return ifsc_code;
+    }
+
+    public void setIfsc_code(String ifsc_code) {
+        this.ifsc_code = ifsc_code;
+    }
+
+    public String getAcc_type() {
+        return acc_type;
+    }
+
+    public void setAcc_type(String acc_type) {
+        this.acc_type = acc_type;
+    }
+
+    public String getPan_no() {
+        return pan_no;
+    }
+
+    public void setPan_no(String pan_no) {
+        this.pan_no = pan_no;
+    }
+
+    public String getPan_on_name() {
+        return pan_on_name;
+    }
+
+    public void setPan_on_name(String pan_on_name) {
+        this.pan_on_name = pan_on_name;
+    }
+
+    public String getDob() {
+        return dob;
+    }
+
+    public void setDob(String dob) {
+        this.dob = dob;
+    }
+
+    public String getProfile_status() {
+        return profile_status;
+    }
+
+    public void setProfile_status(String profile_status) {
+        this.profile_status = profile_status;
+    }
+
+    public String getW_amount() {
+        return w_amount;
+    }
+
+    public void setW_amount(String w_amount) {
+        this.w_amount = w_amount;
+    }
+
+    public String getBook_time() {
+        return book_time;
+    }
+
+    public void setBook_time(String book_time) {
+        this.book_time = book_time;
+    }
+
+    public String getCompany_booking_type() {
+        return company_booking_type;
+    }
+
+    public void setCompany_booking_type(String company_booking_type) {
+        this.company_booking_type = company_booking_type;
+    }
+
+    public boolean isShowAcceptButton() {
+        return showAcceptButton;
+    }
+
+    public void setShowAcceptButton(boolean showAcceptButton) {
+        this.showAcceptButton = showAcceptButton;
+    }
+
+    public String getVendor_contact() {
+        return vendor_contact;
+    }
+
+    public void setVendor_contact(String vendor_contact) {
+        this.vendor_contact = vendor_contact;
+    }
+
+    public void setPid(String pid) {
+        this.pid = pid;
+    }
+
+    public void setPost_by_name(String post_by_name) {
+        this.post_by_name = post_by_name;
+    }
+
+    public String getAccept_vendor_name() {
+        return accept_vendor_name;
+    }
+
+    public void setAccept_vendor_name(String accept_vendor_name) {
+        this.accept_vendor_name = accept_vendor_name;
+    }
+
+    public boolean isLeadsBooking() {
+        return leadsBooking;
+    }
+
+    public String getBid_by() {
+        return bid_by;
+    }
+
+    public void setBid_by(String bid_by) {
+        this.bid_by = bid_by;
+    }
+
+    public String getAdmin_bid_price() {
+        return admin_bid_price;
+    }
+
+    public void setAdmin_bid_price(String admin_bid_price) {
+        this.admin_bid_price = admin_bid_price;
+    }
+
+    public String getRc_no() {
+        return rc_no;
+    }
+
+    public void setRc_no(String rc_no) {
+        this.rc_no = rc_no;
+    }
+
+    public void setBidding_id(String bidding_id) {
+        this.bidding_id = bidding_id;
+    }
+
+    public String getBidding_price() {
+        return bidding_price;
+    }
+
+    public void setBidding_price(String bidding_price) {
+        this.bidding_price = bidding_price;
+    }
+
+    public String getPicked() {
+        return picked;
+    }
+
+    public void setPicked(String picked) {
+        this.picked = picked;
     }
 
     public void setLatitude_from(String latitude_from) {

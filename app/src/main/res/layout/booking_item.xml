@@ -393,7 +393,7 @@
                         android:layout_gravity="end"
                         android:orientation="horizontal"
                         android:paddingHorizontal="10dp"
-                        android:visibility="visible">
+                        android:visibility="gone">
 
                         <ImageView
                             android:id="@+id/chatBtn"
@@ -414,6 +414,7 @@
                             android:padding="5dp"
                             android:visibility="visible"
                             android:background="@drawable/booking_details_button_bg"
+                            android:backgroundTint="@color/sky_blue"
                             app:tint="@color/white" />
 
                         <!--<ImageView

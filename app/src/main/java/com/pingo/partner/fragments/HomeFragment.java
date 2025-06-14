@@ -59,6 +59,7 @@ import com.pingo.partner.activity.CityActivity;
 import com.pingo.partner.activity.CompanyDetails;
 import com.pingo.partner.activity.ContentListPage;
 import com.pingo.partner.activity.DonationPage;
+import com.pingo.partner.activity.DriverActivity;
 import com.pingo.partner.activity.DriverJobActivity;
 import com.pingo.partner.activity.ForSalePage;
 import com.pingo.partner.activity.InvoiceActivity;
@@ -77,6 +78,8 @@ import com.pingo.partner.classes.DepthPageTransformer;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
+import com.pingo.partner.model.CabListModel;
+import com.pingo.partner.model.DriverList;
 import com.pingo.partner.model.Slider;
 import com.pingo.partner.service.AddMoneyToWallet;
 import com.pingo.partner.util.BaseUrl;
@@ -106,7 +109,7 @@ public class HomeFragment extends Fragment {
     private Context activity;
     private ProgressDialog progressDialog;
     private HomeFragment fragment;
-    private TextView pendingText, profileSteps;
+    private TextView pendingText, profileSteps, CDSteps;
 
     private ViewPager mPager;
     private ArrayList<Slider> sliderArrayList;
@@ -116,9 +119,6 @@ public class HomeFragment extends Fragment {
     private Runnable Update;
     private int currentPage = 0;
     private Timer swipeTimer;
-
-    LinearLayout listLayout, profileProgressStages;
-    FrameLayout profileProgress;
 
     String notificationBookingId = "";
 
@@ -136,8 +136,11 @@ public class HomeFragment extends Fragment {
 
     ExtendedFloatingActionButton extendedFloatingActionButton;
     Session session;
-    CardView profileProgressStagesCard;
-    ImageView closeProfileStagesBtn;
+    CardView profileProgressStagesCard, CDProgressStagesCard;
+    ImageView closeProfileStagesBtn, closeCDStagesBtn;
+
+    LinearLayout listLayout, profileProgressStages, CDProgressStages;
+    FrameLayout profileProgress, CDProgress;
 
     public HomeFragment() {
         // Required empty public constructor
@@ -187,7 +190,10 @@ public class HomeFragment extends Fragment {
         allBooking = view.findViewById(R.id.allBooking);
         leadsBooking = view.findViewById(R.id.leadsBooking);
         profileProgressStagesCard = view.findViewById(R.id.profileProgressStagesCard);
+        CDProgressStagesCard = view.findViewById(R.id.CDProgressStagesCard);
         closeProfileStagesBtn = view.findViewById(R.id.closeProfileStagesBtn);
+
+        closeCDStagesBtn = view.findViewById(R.id.closeCDStagesBtn);
 
 
         fragment = this;
@@ -197,8 +203,11 @@ public class HomeFragment extends Fragment {
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
         listLayout = view.findViewById(R.id.listLayout);
         profileProgressStages = view.findViewById(R.id.profileProgressStages);
+        CDProgressStages = view.findViewById(R.id.CDProgressStages);
         profileProgress = view.findViewById(R.id.profileProgress);
+        CDProgress = view.findViewById(R.id.CDProgress);
         profileSteps = view.findViewById(R.id.profileSteps);
+        CDSteps = view.findViewById(R.id.CDSteps);
         radio = view.findViewById(R.id.radio);
 
         radio.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
@@ -418,7 +427,10 @@ public class HomeFragment extends Fragment {
 
                         profileSteps.setText(profileCompleteFieldCount+profileFieldCount);
                         profileProgressStagesCard.setVisibility(View.VISIBLE);
-                    }else profileProgressStagesCard.setVisibility(View.GONE);
+                    }else {
+                        checkCabList(Constant.getString(activity, Session.VENDOR_ID));
+                        profileProgressStagesCard.setVisibility(View.GONE);
+                    }
 
                     closeProfileStagesBtn.setOnClickListener(view -> {
                         profileProgressStagesCard.setVisibility(View.GONE);
@@ -449,6 +461,119 @@ public class HomeFragment extends Fragment {
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void setCabDriverCard(int CDCompleteCount){
+        if (CDCompleteCount != 2){
+            // Get current layout params and cast to LinearLayout.LayoutParams
+            LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) CDProgress.getLayoutParams();
+
+// Set the new weight (e.g., 2 out of 4 total weightSum)
+            layoutParams.weight = CDCompleteCount;  // Set this to whatever proportion you want
+
+// Re-apply the updated layout params
+            CDProgress.setLayoutParams(layoutParams);
+
+            CDSteps.setText(CDCompleteCount+"/2");
+            CDProgressStagesCard.setVisibility(View.VISIBLE);
+        }else CDProgressStagesCard.setVisibility(View.GONE);
+
+        closeCDStagesBtn.setOnClickListener(view -> {
+            CDProgressStagesCard.setVisibility(View.GONE);
+        });
+
+        CDProgressStagesCard.setOnClickListener(view -> {
+            Intent mainPage = new Intent(getActivity(), MyDriversAndCabs.class);
+            startActivity(mainPage);
+        });
+
+
+    }
+
+    private void checkCabList(String vendorID) {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_vendor_cab", "anything");
+        params.put("vendor_id", vendorID);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.CAB_LIST, params, response -> {
+            Log.d("TAGert", response.toString());
+
+            try {
+                BaseUrl.hideProgressDialog(progressDialog);
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    JSONArray jsonArray = response.getJSONArray("0");
+
+                    if (jsonArray.length()>0){checkDriverData(Constant.getString(activity, Session.VENDOR_ID));}
+                    else {setCabDriverCard(0);}
+
+                } else {
+                    setCabDriverCard(0);
+                }
+            } catch (JSONException e) {
+                setCabDriverCard(0);
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void checkDriverData(String vendorID) {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_vendor_driver", "anything");
+        params.put("vendor_id", vendorID);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.DRIVER_LIST_API, params, response -> {
+            Log.d("TAG", response.toString());
+
+            try {
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    JSONArray jsonArray = response.getJSONArray("0");
+                    if (jsonArray.length()>0){
+                        setCabDriverCard(2);
+                    }
+                    else {setCabDriverCard(1);}
+                } else {
+                    setCabDriverCard(1);
+                }
+            } catch (JSONException e) {
+                setCabDriverCard(1);
+                e.printStackTrace();
+            }
+        }, new Response.ErrorListener() {
+
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                error.printStackTrace();
+                VolleyLog.d("TAG", "Error: " + error.getMessage());
+                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                    Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
+                }
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
 

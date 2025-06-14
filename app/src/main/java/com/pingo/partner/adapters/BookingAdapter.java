@@ -707,11 +707,11 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     holder1.status.setText("cancelled");
                 }
 
-                holder1.call.setOnClickListener(view -> {
+                holder1.leadsCall.setOnClickListener(view -> {
                     checkMemberShipStatus(bookingModel, "1", false);
                 });
 
-                holder1.whatsapp_us.setOnClickListener(view -> {
+                holder1.leadsWhatsapp_us.setOnClickListener(view -> {
                     checkMemberShipStatus(bookingModel, "0", false);
                 });
 
@@ -751,13 +751,17 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_yellow));
                     }
                     else if (bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
-
                         holder1.img_status.setVisibility(View.VISIBLE);
                         if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
                             Glide.with(context).load(BaseUrl.BASE_URL + bookingModel.getImage()).into(holder1.img_status);
                         } else {
                             Glide.with(context).load(bookingModel.getImage()).into(holder1.img_status);
                         }
+
+                        /*if (Constant.getString(context, Session.VENDOR_ID).equalsIgnoreCase(bookingModel.getVendor_id()) &&
+                                bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
+                            holder1.contactLayout.setVisibility(View.VISIBLE);
+                        }*/
 
                         if (bookingModel.getDriver_id().equalsIgnoreCase("0")) {
                             holder1.booking_track_status.setText("Accepted");
@@ -927,6 +931,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     Intent serviceIntent;
                     if (post_booking) {
                         serviceIntent = new Intent(context, PostBookingDetail.class);
+                        serviceIntent.putExtra("activityName", "post");
                         //To pass:
                     } else if (bookingModel.getBookingOwnerType().equalsIgnoreCase("CabZ")) {
                         serviceIntent = new Intent(context, CabZBookingDetails.class);
@@ -1180,6 +1185,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         TextView carType, createdAt, from, to, message;
         MaterialButton status;
         ImageView whatsapp_us, call;
+        MaterialButton leadsWhatsapp_us, leadsCall;
         LinearLayout contactLayout;
 
 
@@ -1239,6 +1245,8 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             message = itemView.findViewById(R.id.message);
             whatsapp_us = itemView.findViewById(R.id.chatBtn);
             call = itemView.findViewById(R.id.callBtn);
+            leadsWhatsapp_us = itemView.findViewById(R.id.leadsWhatsapp_us);
+            leadsCall = itemView.findViewById(R.id.leadsCall);
             status = itemView.findViewById(R.id.status);
             contactLayout = itemView.findViewById(R.id.contactLayout);
 
