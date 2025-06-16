@@ -216,11 +216,13 @@ public class HomeFragment extends Fragment {
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
 //                BaseUrl.hideKeyboard(requireContext(), view);
                 if (checkedId == R.id.allBooking) {
+                    listLayout.setVisibility(View.GONE);
                     allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
                     leadsBooking.setBackground(null);
                     selectedTab = 0;
                     getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 } else {
+                    listLayout.setVisibility(View.GONE);
                     leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
                     allBooking.setBackground(null);
                     selectedTab = 1;
@@ -1061,13 +1063,16 @@ public class HomeFragment extends Fragment {
                     // For example, you can notify an adapter or update the UI
 
                 } else {
+                    setListAdapter();
                     Log.e(TAG, "Status is false: " + response.getString("msg"));
                 }
             } catch (JSONException e) {
+                setListAdapter();
                 e.printStackTrace();
                 Log.e(TAG, "JSON Parsing error: " + e.getMessage());
             }
         }, error -> {
+            setListAdapter();
             error.printStackTrace();
             Log.d(TAG, "Volley Error: " + error.getMessage());
            /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {

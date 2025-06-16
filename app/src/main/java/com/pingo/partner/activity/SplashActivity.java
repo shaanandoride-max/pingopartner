@@ -119,7 +119,7 @@ public class SplashActivity extends BaseActivity {
             isLogin = true;
         }
         if (isLogin) {
-            getDetails(Constant.getString(activity, Session.CONTACT));
+            gotoNextActivity();
         } else {
             overridePendingTransition(R.anim.enter, R.anim.exit);
             if (Constant.getString(this, Session.IS_FIRST_TIME).equalsIgnoreCase("")) {
@@ -155,119 +155,13 @@ public class SplashActivity extends BaseActivity {
         }
     }
 
-    private void getDetails(final String mobile) {
-        String oneSignalPlayerID = "";
 
-        try {
-            oneSignalPlayerID = Objects.requireNonNull(OneSignal.getDeviceState()).getUserId();
-        } catch (Exception e) {
-//            throw new RuntimeException(e);
-        }
-
-        if (oneSignalPlayerID == null || oneSignalPlayerID.isEmpty()){
-            oneSignalPlayerID = "";
-        }
-        String tag_json_obj = "json_login_req";
-        Map<String, String> params = new HashMap<String, String>();
-        params.put("send_otp", "anything");
-        params.put("contact", mobile);
-        params.put("onesignalid", oneSignalPlayerID);
-        params.put("status", "1");
-
-        Log.e(TAG, "getDetails params: " + params);
-        //progressDialog.show();
-        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
-                BaseUrl.LOGIN_API, params, response -> {
-            Log.d(TAG, "getDetails response: " + response.toString());
-
-            try {
-                boolean status = response.getBoolean("status");
-                if (status) {
-                    boolean has = response.has("message");
-                    if (has) {
-                        Constant.setString(activity, Session.CONTACT, mobile);
-                    } else {
-                        String wallet_min_value = response.getString("wallet_amount_minimum");
-                        Constant.setString(activity, Constant.MINIMUM_VALUE_WALLET, wallet_min_value);
-                        if (response.getJSONObject("data") != null) {
-
-                            JSONObject jsonArray = response.getJSONObject("data");
-                            String id = jsonArray.getString("id");
-                            String contact = jsonArray.getString("contact");
-                            String email = jsonArray.getString("email");
-                            String timestamp = jsonArray.getString("timestamp");
-
-                            String status1 = jsonArray.getString("status");
-                            String vendor_id = jsonArray.getString("vendor_id");
-                            String full_name = jsonArray.getString("full_name");
-                            String company_name = jsonArray.getString("company_name");
-
-                            String alternate_contact = jsonArray.getString("alternate_contact");
-                            String address = jsonArray.getString("address");
-                            String city = jsonArray.getString("city");
-                            String state = jsonArray.getString("state");
-                            String pincode = jsonArray.getString("pincode");
-
-                            String account_no = jsonArray.getString("account_no");
-                            String benificiary_name = jsonArray.getString("benificiary_name");
-                            String bank_name = jsonArray.getString("bank_name");
-                            String bank_branch = jsonArray.getString("bank_branch");
-                            String ifsc_code = jsonArray.getString("ifsc_code");
-                            String upi_id = jsonArray.getString("upi_id");
-                            String adhaar_back = jsonArray.getString("adhaar_back");
-                            String adhaar_front = jsonArray.getString("adhaar_front");
-                            String acc_type = jsonArray.getString("acc_type");
-                            String pan_no = jsonArray.getString("pan_no");
-                            String pan_on_name = jsonArray.getString("pan_on_name");
-                            String dob = jsonArray.getString("dob");
-                            String profile_status = jsonArray.getString("profile_status");
-                            String w_amount = jsonArray.getString("w_amount");
-                            String security = jsonArray.getString("security");
-                            String gstNumber = "";
-                            if (jsonArray.has("gst_no")) {
-                                gstNumber = jsonArray.getString("gst_no");
-                            }
-                            if (jsonArray.has("membership")) {
-                                membership = jsonArray.getString("membership");
-                            }
-
-                            Session session = new Session(activity);
-                            session.createLoginSession(id, email
-                                    , full_name, contact, timestamp, w_amount, security, membership, company_name, pincode, alternate_contact,
-                                    address, city, status1, state, account_no, benificiary_name, bank_name, bank_branch, ifsc_code,upi_id,adhaar_front,adhaar_back,
-                                    acc_type, pan_no, pan_on_name, dob, profile_status, vendor_id, gstNumber, jsonArray);
-                            gotoNextActivity();
-                        } else {
-                            Log.e(TAG, "onResponse: errooooooooorrrr");
-                        }
-                    }
-                }else {Constant.goToNextActivity(activity, LoginActivity.class);
-                finish();}
-            } catch (JSONException e) {
-                gotoNextActivity();
-                e.printStackTrace();
-            }
-        }, error -> {
-            gotoNextActivity();
-            Log.d(TAG, "Volley Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-            }
-        });
-        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
-                1000 * 30,
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-
-        // Adding request to request queue
-        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
-    }
 
     private void gotoNextActivity() {
         Intent main = new Intent(SplashActivity.this, MainActivity.class);
         main.putExtra("appOpen", true);
-        finish();
         startActivity(main);
+        finish();
     }
 
     @Override

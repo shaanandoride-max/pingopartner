@@ -42,6 +42,9 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".activity.LoanFormPage"
+            android:exported="false" />
+        <activity
             android:name=".activity.RatingPage"
             android:exported="false" />
         <activity
