@@ -7,6 +7,7 @@ import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -175,10 +176,22 @@ public class NewFragment extends Fragment {
                         double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
 
                         Collections.sort(bookingModels, (b1, b2) -> {
-                            double lat1 = Double.parseDouble(b1.getLatitude_from());
-                            double lng1 = Double.parseDouble(b1.getLongitude_from());
-                            double lat2 = Double.parseDouble(b2.getLatitude_from());
-                            double lng2 = Double.parseDouble(b2.getLongitude_from());
+                            String latStr1 = b1.getLatitude_from();
+                            String lngStr1 = b1.getLongitude_from();
+                            String latStr2 = b2.getLatitude_from();
+                            String lngStr2 = b2.getLongitude_from();
+
+                            boolean isB1Invalid = TextUtils.isEmpty(latStr1) || TextUtils.isEmpty(lngStr1);
+                            boolean isB2Invalid = TextUtils.isEmpty(latStr2) || TextUtils.isEmpty(lngStr2);
+
+                            if (isB1Invalid && !isB2Invalid) return 1;  // b1 should go after
+                            if (!isB1Invalid && isB2Invalid) return -1; // b2 should go after
+                            if (isB1Invalid && isB2Invalid) return 0;   // both invalid, keep as-is
+
+                            double lat1 = Double.parseDouble(latStr1);
+                            double lng1 = Double.parseDouble(lngStr1);
+                            double lat2 = Double.parseDouble(latStr2);
+                            double lng2 = Double.parseDouble(lngStr2);
 
                             float[] dist1 = new float[1];
                             float[] dist2 = new float[1];
@@ -401,10 +414,57 @@ public class NewFragment extends Fragment {
                         model.setStatus(leadJson.getString("status"));
                         model.setMessage(leadJson.getString("message"));
                         model.setCreated_at(leadJson.getString("created_at"));
+                        model.setLatitude_from(leadJson.getString("lat_from"));
+                        model.setLongitude_from(leadJson.getString("long_from"));
+                        model.setLatitude_to(leadJson.getString("lat_to"));
+                        model.setLongitude_to(leadJson.getString("long_to"));
 
                         model.setBookingOwnerType("Leads");
                         bookingModels.add(model);
 
+                    }
+
+                    // Now sort based on user location proximity
+                    try {
+                        double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
+                        double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
+
+                        Collections.sort(bookingModels, (b1, b2) -> {
+                            String latStr1 = b1.getLatitude_from();
+                            String lngStr1 = b1.getLongitude_from();
+                            String latStr2 = b2.getLatitude_from();
+                            String lngStr2 = b2.getLongitude_from();
+
+                            boolean isB1Invalid = TextUtils.isEmpty(latStr1) || TextUtils.isEmpty(lngStr1);
+                            boolean isB2Invalid = TextUtils.isEmpty(latStr2) || TextUtils.isEmpty(lngStr2);
+
+                            if (isB1Invalid && !isB2Invalid) return 1;  // b1 should go after
+                            if (!isB1Invalid && isB2Invalid) return -1; // b2 should go after
+                            if (isB1Invalid && isB2Invalid) return 0;   // both invalid, keep as-is
+
+                            double lat1 = Double.parseDouble(latStr1);
+                            double lng1 = Double.parseDouble(lngStr1);
+                            double lat2 = Double.parseDouble(latStr2);
+                            double lng2 = Double.parseDouble(lngStr2);
+
+                            float[] dist1 = new float[1];
+                            float[] dist2 = new float[1];
+
+                            Location.distanceBetween(userLat, userLng, lat1, lng1, dist1);
+                            Location.distanceBetween(userLat, userLng, lat2, lng2, dist2);
+
+                            boolean b1Exact = (lat1 == userLat && lng1 == userLng);
+                            boolean b2Exact = (lat2 == userLat && lng2 == userLng);
+
+                            if (b1Exact && !b2Exact) return -1;
+                            if (!b1Exact && b2Exact) return 1;
+
+                            return Float.compare(dist1[0], dist2[0]);
+                        });
+
+                    } catch (Exception e) {
+                        Log.d(TAG, "Exception: "+e);
+                        e.printStackTrace();
                     }
 
                     if (bookingModels.isEmpty() || bookingModels.size() > listCount) {

@@ -58,7 +58,7 @@
                 android:fontFamily="@font/roboto_slab_bold"
                 android:gravity="center"
                 android:maxLines="1"
-                android:text="Other Post Bookings"
+                android:text="All Post Bookings"
                 android:textColor="@color/radiobuttoncolor2"
                 android:textSize="14sp" />
 

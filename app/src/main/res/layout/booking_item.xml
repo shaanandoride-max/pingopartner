@@ -375,7 +375,7 @@
                         android:layout_gravity="end"
                         android:orientation="horizontal"
                         android:paddingHorizontal="10dp"
-                        android:visibility="visible">
+                        android:visibility="gone">
 
                         <TextView
                             android:id="@+id/reportButton"

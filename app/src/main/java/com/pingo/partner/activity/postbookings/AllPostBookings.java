@@ -131,12 +131,12 @@ public class AllPostBookings extends BaseActivity {
             my_posts.setBackground(getDrawable(R.drawable.rb_bg_urgent_selected));
             all_posts.setBackground(null);
             postBookingView = "other";
-            getBookingList(postBookingView,Constant.getString(activity, Session.VENDOR_ID), true);
+            getBookingList(postBookingView, Constant.getString(activity, Session.VENDOR_ID), true);
         } else {
             all_posts.setBackground(getDrawable(R.drawable.rb_bg_path_selected));
             my_posts.setBackground(null);
             postBookingView = "active";
-            getBookingList(postBookingView,Constant.getString(activity, Session.VENDOR_ID), true);
+            getBookingList(postBookingView, Constant.getString(activity, Session.VENDOR_ID), true);
         }
     }
 
@@ -187,18 +187,18 @@ public class AllPostBookings extends BaseActivity {
                     JSONArray jsonArray = response.getJSONArray("0");
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
-                        if (bookingView.equalsIgnoreCase("active") && (jsonObject.getString("status").equalsIgnoreCase("vendor_pass") ||
-                                jsonObject.getString("status").equalsIgnoreCase("booked") ||
+                        if (bookingView.equalsIgnoreCase("active") &&
+                                (jsonObject.getString("status").equalsIgnoreCase("vendor_pass") ||
                                 jsonObject.getString("status").equalsIgnoreCase("confirmed")))
-
                         {
                             BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
                             model.setBookingOwnerType("Pingo");
                             bookingModels.add(model);
                         }
                         if (bookingView.equalsIgnoreCase("other") &&
+                                (jsonObject.getString("status").equalsIgnoreCase("booked") ||
                                 jsonObject.getString("status").equalsIgnoreCase("cancelled") ||
-                                jsonObject.getString("status").equalsIgnoreCase("completed")){
+                                jsonObject.getString("status").equalsIgnoreCase("completed"))){
                             BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
                             model.setBookingOwnerType("Pingo");
                             bookingModels.add(model);

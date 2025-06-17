@@ -52,7 +52,7 @@ public class ImageViewPagerAdapter extends RecyclerView.Adapter<ImageViewPagerAd
 
         // Adjust design based on the boolean value
         if (isFixImageXY) {
-            holder.imageView.setScaleType(ImageView.ScaleType.FIT_XY); // Example: Change scaling
+            holder.imageView.setScaleType(ImageView.ScaleType.CENTER_CROP); // Example: Change scaling
         }
     }
 

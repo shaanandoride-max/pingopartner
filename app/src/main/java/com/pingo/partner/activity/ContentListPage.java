@@ -139,12 +139,6 @@ public class ContentListPage extends AppCompatActivity {
                                model.setStatus(jsonObject.getString("status"));
                             }
                             list.add(model);
-                            /*list.add(model);
-                            list.add(model);
-                            list.add(model);
-                            list.add(model);
-                            list.add(model);
-                            list.add(model);*/
                         }
 
                         if (!list.isEmpty()){

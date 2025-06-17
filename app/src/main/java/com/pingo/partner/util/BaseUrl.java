@@ -39,7 +39,6 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -56,10 +55,11 @@ import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
+import com.onesignal.OneSignal;
 import com.pingo.partner.R;
-import com.pingo.partner.activity.BookingDetail;
-import com.pingo.partner.activity.CompanyDetails;
+import com.pingo.partner.activity.AnotherLogin;
 import com.pingo.partner.activity.MainActivity;
+import com.pingo.partner.activity.SplashActivity;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.CompressFileData;
@@ -110,6 +110,8 @@ public class BaseUrl {
     public static final String DRIVER_LIST_API = BASE_URL + "add_driver.php";
     public static final String BOOKING_API = BASE_URL + "booking.php";
     public static final String SERVICES = BASE_URL + "services.php";
+    public static final String LOAN = BASE_URL + "loan.php";
+    public static final String INSURANCE = BASE_URL + "insurance.php";
     public static final String HOME_ICONS = BASE_URL + "home_icon.php";
     public static final String BOOKING_REPORT = BASE_URL + "booking_report.php";
     public static final String AVAIL_API = BASE_URL + "avail.php";
@@ -118,6 +120,7 @@ public class BaseUrl {
     public static final String ASSIGN_DRIVER = BASE_URL + "assign_driver.php";
     public static final String PAYMENT_METHOD = BASE_URL + "payment_method.php";
     public static final String GST = BASE_URL + "get_gst.php";
+    public static final String CREATE_GST = BASE_URL + "create_gst.php";
     public static final String GET_NOTIFICATION = BASE_URL + "get_notification.php";
     public static final String GET_REFER = BASE_URL + "get_referal.php";
     public static final String POST_BOOKING = BASE_URL + "post_booking.php";
@@ -157,6 +160,7 @@ public class BaseUrl {
     public static final String FOR_SALE = BASE_URL + "for_sale.php";
     public static final String CALL_LIST = BASE_URL + "call_list.php";
     public static final String LOGIN_TYPE = BASE_URL + "login_type.php";
+    public static final String LOGIN_KEY = BASE_URL + "login_key.php";
     public static final String GET_SLIDER = BASE_URL + "get_slider.php";
 
 
@@ -1326,6 +1330,62 @@ public class BaseUrl {
                 e.printStackTrace();
             }
         }
+    }
+
+    public static void checkUserLoginKey(String TAG, Activity context , final String mobile, boolean isCheck) {
+        AppSignatureHelper appSignatureHelper = new AppSignatureHelper(context);
+
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("send_otp", "anything");
+        params.put("contact", mobile);
+        params.put("status", "1");
+        params.put("signature", appSignatureHelper.getAppSignatures().get(0));
+        params.put("login_type", "");
+        Log.e(TAG, "getOtpFromServer: " + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.LOGIN_API, params, response -> {
+            Log.d(TAG, response.toString());
+            try {
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    boolean has = response.has("message");
+                    if (!has) {
+                        response.getJSONObject("data");
+                        Log.e("response123", response.toString());
+                        JSONObject jsonArray = response.getJSONObject("data");
+
+                        String login_key = jsonArray.getString("login_key");
+                        Intent anotherLogin = new Intent(context, MainActivity.class);
+                        if (!login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY))){
+                            anotherLogin = new Intent(context, AnotherLogin.class);
+                        }
+                        if (!isCheck || !login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY))){
+                            context.finish();
+                            context.startActivity(anotherLogin);
+                        }
+
+                    }
+                }
+            } catch (JSONException e) {
+                Intent anotherLogin = new Intent(context, MainActivity.class);
+                context.finish();
+                context.startActivity(anotherLogin);
+                e.printStackTrace();
+            }
+        }, error -> {
+            Intent anotherLogin = new Intent(context, MainActivity.class);
+            context.finish();
+            context.startActivity(anotherLogin);
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
 

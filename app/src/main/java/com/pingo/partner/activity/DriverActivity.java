@@ -523,6 +523,10 @@ public class DriverActivity extends BaseActivity {
                         model.setAdharf(jsonObject.getString("aadhar_front"));
                         model.setAdharb(jsonObject.getString("aadhar_back"));
                         model.setSelfie(jsonObject.getString("picture"));
+                        /*model.setAadhar_front_status(jsonObject.getString("aadhar_front_status"));
+                        model.setAadhar_back_status(jsonObject.getString("aadhar_back_status"));
+                        model.setDl_img_status(jsonObject.getString("dl_img_status"));
+                        model.setPicture_status(jsonObject.getString("picture_status"));*/
                         driverLists.add(model);
                     }
                     driverAdapter.notifyDataSetChanged();

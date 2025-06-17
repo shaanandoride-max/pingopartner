@@ -42,6 +42,15 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".activity.AnotherLogin"
+            android:exported="false" />
+        <activity
+            android:name=".activity.GSTApplyPage"
+            android:exported="false" />
+        <activity
+            android:name=".activity.InsuranceFormPage"
+            android:exported="false" />
+        <activity
             android:name=".activity.LoanFormPage"
             android:exported="false" />
         <activity

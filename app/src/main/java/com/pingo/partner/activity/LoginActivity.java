@@ -55,6 +55,7 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import in.aabhasjindal.otptextview.OTPListener;
 import in.aabhasjindal.otptextview.OtpTextView;
@@ -158,9 +159,10 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                                 Constant.setLogin(activity, Constant.IS_LOGIN, true);
                                 Intent main = new Intent(LoginActivity.this, MainActivity.class);
                                 Constant.setBoolean(LoginActivity.this, Session.APP_RATING, false);
+                                setLoginKey();
                                 main.putExtra("appOpen", true);
-                                finish();
                                 startActivity(main);
+                                finish();
                                 Constant.showToast(activity, "(Test User login)", 2);
                             }
                         }
@@ -171,7 +173,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                             Intent main = new Intent(LoginActivity.this, MainActivity.class);
                             Constant.setBoolean(LoginActivity.this, Session.APP_RATING, false);
                             main.putExtra("appOpen", true);
-                            finish();
+                            setLoginKey();
                             startActivity(main);
                         } else {
                             overridePendingTransition(R.anim.enter, R.anim.exit);
@@ -380,6 +382,40 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
         });
 
     }*/
+
+    private void setLoginKey(){
+        String loginKey = UUID.randomUUID().toString()
+                .replaceAll("-", "")
+                .substring(0, 12)
+                .toUpperCase();
+
+        Constant.setString(LoginActivity.this, Session.LOGIN_KEY, loginKey);
+
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("vendor_id", Constant.getString(LoginActivity.this, Session.VENDOR_ID));
+        params.put("login_key", loginKey);
+        Log.d(TAG, "setLoginKey response:- " + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.LOGIN_KEY, params, response -> {
+            Log.d(TAG, "setLoginKey response:- " +response.toString());
+            /*try {
+                BaseUrl.hideProgressDialog(progressDialog);
+
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }*/
+        }, error -> {
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+
+    }
 
     private void atteptOtp(String login_type) {
         String number = numberEditText.getText().toString().trim();

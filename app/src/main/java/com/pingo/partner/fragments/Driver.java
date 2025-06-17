@@ -16,6 +16,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -28,6 +29,7 @@ import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.AppCompatEditText;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -45,6 +47,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.android.volley.DefaultRetryPolicy;
@@ -75,6 +78,7 @@ import com.pingo.partner.util.MultiLanguageApp;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.w3c.dom.Text;
 
 import java.io.File;
 import java.io.IOException;
@@ -142,7 +146,10 @@ public class Driver extends Fragment {
                 "",
                 "",
                 "",
-                Constant.getString(getContext(), Session.VENDOR_ID), Constant.getString(getContext(), Session.FULL_NAME), "", "", "", "", false));
+                Constant.getString(getContext(), Session.VENDOR_ID),
+                Constant.getString(getContext(), Session.FULL_NAME),
+                "", "", "", "",
+                false, null));
 
 
         getDriverData(Constant.getString(getContext(), Session.VENDOR_ID), true);
@@ -157,7 +164,9 @@ public class Driver extends Fragment {
             final String adharbimage,
             final String selfieimage,
             final String id,
-            final String vendor_name, String driver_name, String number, String alternative_number, String driver_dl_number, final boolean isUpdate) {
+            final String vendor_name, String driver_name, String number,
+            String alternative_number, String driver_dl_number,
+            final boolean isUpdate, DriverList driverData) {
         final Dialog dialog = new Dialog(getContext());
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.add_driver);
@@ -185,6 +194,8 @@ public class Driver extends Fragment {
                 }
             }
         });
+
+
         adharback.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -214,6 +225,25 @@ public class Driver extends Fragment {
         driverName.setText(driver_name);
         driver_alternative_number_dialog.setText(alternative_number);
         driver_dl_number_dialog.setText(driver_dl_number);
+
+        TextView ivDlVerificationTag = dialog.findViewById(R.id.ivDlVerificationTag);
+        TextView ivDlVerificationReason = dialog.findViewById(R.id.ivDlVerificationReason);
+
+        TextView selfieVerificationTag = dialog.findViewById(R.id.selfieVerificationTag);
+        TextView selfieVerificationReason = dialog.findViewById(R.id.selfieVerificationReason);
+
+        TextView adharfrontVerificationTag = dialog.findViewById(R.id.adharfrontVerificationTag);
+        TextView adharfrontVerificationReason = dialog.findViewById(R.id.adharfrontVerificationReason);
+
+        TextView adharbackVerificationTag = dialog.findViewById(R.id.adharbackVerificationTag);
+        TextView adharbackVerificationReason = dialog.findViewById(R.id.adharbackVerificationReason);
+
+        if (isUpdate && driverData != null){
+            setDocumentStatus(driverData.getDl_img_status(), ivDlVerificationTag, ivDlVerificationReason, driverData.getDl_img_remark());
+            setDocumentStatus(driverData.getPicture_status(), selfieVerificationTag, selfieVerificationReason, driverData.getPicture_remark());
+            setDocumentStatus(driverData.getAadhar_front_status(), adharfrontVerificationTag, adharfrontVerificationReason, driverData.getAadhar_front_remark());
+            setDocumentStatus(driverData.getAadhar_back_status(), adharbackVerificationTag, adharbackVerificationReason, driverData.getAadhar_back_remark());
+        }
 
 
         if (!dlimage.trim().isEmpty()) {
@@ -307,6 +337,25 @@ public class Driver extends Fragment {
         });
 
         dialog.show();
+    }
+
+    private void setDocumentStatus(String status, TextView documentStatus, TextView tvReason, String reason){
+        if (status != null && !status.isEmpty() &&
+                !status.equalsIgnoreCase("null")){
+            documentStatus.setVisibility(View.VISIBLE);
+            if (status.equalsIgnoreCase("1")){
+                documentStatus.setText("Approved");
+                documentStatus.setTextColor(ContextCompat.getColor(getContext(), R.color.green));
+            }else if (status.equalsIgnoreCase("2")){
+                documentStatus.setText("Rejected");
+                documentStatus.setTextColor(ContextCompat.getColor(getContext(), R.color.red));
+
+                if (reason != null && !reason.isEmpty()){
+                    tvReason.setVisibility(View.VISIBLE);
+                    tvReason.setText(reason);
+                }
+            }else {documentStatus.setVisibility(View.GONE);}
+        }
     }
 
     private void showPictureDialog(final int reqcode) {
@@ -523,6 +572,14 @@ public class Driver extends Fragment {
                         model.setAdharf(jsonObject.getString("aadhar_front"));
                         model.setAdharb(jsonObject.getString("aadhar_back"));
                         model.setSelfie(jsonObject.getString("picture"));
+                        model.setAadhar_front_status(jsonObject.getString("aadhar_front_status"));
+                        model.setAadhar_front_remark(jsonObject.getString("aadhar_front_remark"));
+                        model.setAadhar_back_status(jsonObject.getString("aadhar_back_status"));
+                        model.setAadhar_back_remark(jsonObject.getString("aadhar_back_remark"));
+                        model.setDl_img_status(jsonObject.getString("dl_img_status"));
+                        model.setDl_img_remark(jsonObject.getString("dl_img_remark"));
+                        model.setPicture_status(jsonObject.getString("picture_status"));
+                        model.setPicture_remark(jsonObject.getString("picture_remark"));
                         driverLists.add(model);
                     }
                     driverAdapter.notifyDataSetChanged();

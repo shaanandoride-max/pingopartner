@@ -8,7 +8,72 @@ public class DriverList {
     private String alternate_contact;
     private String d_l_no;
     private String status;
-    private String adharf,adharb,selfie,dlimage;
+    private String adharf, adharb, selfie, dlimage, picture_status, picture_remark,
+            aadhar_front_status, aadhar_front_remark, aadhar_back_status, aadhar_back_remark, dl_img_status, dl_img_remark;
+
+    public String getDl_img_remark() {
+        return dl_img_remark;
+    }
+
+    public void setDl_img_remark(String dl_img_remark) {
+        this.dl_img_remark = dl_img_remark;
+    }
+
+    public String getAadhar_back_remark() {
+        return aadhar_back_remark;
+    }
+
+    public void setAadhar_back_remark(String aadhar_back_remark) {
+        this.aadhar_back_remark = aadhar_back_remark;
+    }
+
+    public String getAadhar_front_remark() {
+        return aadhar_front_remark;
+    }
+
+    public void setAadhar_front_remark(String aadhar_front_remark) {
+        this.aadhar_front_remark = aadhar_front_remark;
+    }
+
+    public String getPicture_remark() {
+        return picture_remark;
+    }
+
+    public void setPicture_remark(String picture_remark) {
+        this.picture_remark = picture_remark;
+    }
+
+    public String getPicture_status() {
+        return picture_status;
+    }
+
+    public void setPicture_status(String picture_status) {
+        this.picture_status = picture_status;
+    }
+
+    public String getAadhar_front_status() {
+        return aadhar_front_status;
+    }
+
+    public void setAadhar_front_status(String aadhar_front_status) {
+        this.aadhar_front_status = aadhar_front_status;
+    }
+
+    public String getAadhar_back_status() {
+        return aadhar_back_status;
+    }
+
+    public void setAadhar_back_status(String aadhar_back_status) {
+        this.aadhar_back_status = aadhar_back_status;
+    }
+
+    public String getDl_img_status() {
+        return dl_img_status;
+    }
+
+    public void setDl_img_status(String dl_img_status) {
+        this.dl_img_status = dl_img_status;
+    }
 
     public String getAdharf() {
         return adharf;

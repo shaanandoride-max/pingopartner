@@ -119,7 +119,7 @@ public class SplashActivity extends BaseActivity {
             isLogin = true;
         }
         if (isLogin) {
-            gotoNextActivity();
+            BaseUrl.checkUserLoginKey(TAG, SplashActivity.this, Constant.getString(activity, Session.CONTACT), false);
         } else {
             overridePendingTransition(R.anim.enter, R.anim.exit);
             if (Constant.getString(this, Session.IS_FIRST_TIME).equalsIgnoreCase("")) {

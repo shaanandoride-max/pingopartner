@@ -7,7 +7,72 @@ public class CabListModel {
     private String rc_no;
     private String rc_image,rc_back,carfront,carback;
     private String ins_number;
-    private String cab_status;
+    private String cab_status, cab_img_status, cab_img_remark, cab_back_img_status, cab_back_img_remark,
+            rc_img_status, rc_img_remark, rc_img_back_status, rc_img_back_remark;
+
+    public String getRc_img_back_remark() {
+        return rc_img_back_remark;
+    }
+
+    public void setRc_img_back_remark(String rc_img_back_remark) {
+        this.rc_img_back_remark = rc_img_back_remark;
+    }
+
+    public String getRc_img_remark() {
+        return rc_img_remark;
+    }
+
+    public void setRc_img_remark(String rc_img_remark) {
+        this.rc_img_remark = rc_img_remark;
+    }
+
+    public String getCab_back_img_remark() {
+        return cab_back_img_remark;
+    }
+
+    public void setCab_back_img_remark(String cab_back_img_remark) {
+        this.cab_back_img_remark = cab_back_img_remark;
+    }
+
+    public String getCab_img_remark() {
+        return cab_img_remark;
+    }
+
+    public void setCab_img_remark(String cab_img_remark) {
+        this.cab_img_remark = cab_img_remark;
+    }
+
+    public String getCab_img_status() {
+        return cab_img_status;
+    }
+
+    public void setCab_img_status(String cab_img_status) {
+        this.cab_img_status = cab_img_status;
+    }
+
+    public String getCab_back_img_status() {
+        return cab_back_img_status;
+    }
+
+    public void setCab_back_img_status(String cab_back_img_status) {
+        this.cab_back_img_status = cab_back_img_status;
+    }
+
+    public String getRc_img_status() {
+        return rc_img_status;
+    }
+
+    public void setRc_img_status(String rc_img_status) {
+        this.rc_img_status = rc_img_status;
+    }
+
+    public String getRc_img_back_status() {
+        return rc_img_back_status;
+    }
+
+    public void setRc_img_back_status(String rc_img_back_status) {
+        this.rc_img_back_status = rc_img_back_status;
+    }
 
     public String getRc_back() {
         return rc_back;

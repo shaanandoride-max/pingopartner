@@ -81,7 +81,7 @@ public class DriverAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 leaderBoard.getId(),
                 leaderBoard.getVendor_id(), leaderBoard.getDriver_name(),
                 leaderBoard.getContact(), leaderBoard.getAlternate_contact(),
-                leaderBoard.getD_l_no(), true));
+                leaderBoard.getD_l_no(), true, leaderBoard));
 
     }
 

@@ -13,6 +13,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -25,6 +26,7 @@ import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.AppCompatEditText;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -45,6 +47,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.android.volley.DefaultRetryPolicy;
@@ -150,7 +153,9 @@ public class Cabs extends Fragment {
         floatingActionButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showAddCabDialog("", "", "", "", Constant.getString(getContext(), Session.VENDOR_ID), "", "", false, "");
+                showAddCabDialog("", "", "", "",
+                        Constant.getString(getContext(), Session.VENDOR_ID),
+                        "", "", false, "", null);
             }
         });
 
@@ -158,7 +163,10 @@ public class Cabs extends Fragment {
         getCabList(Constant.getString(getContext(), Session.VENDOR_ID), true);
     }
 
-    public void showAddCabDialog(final String rcimage, final String rcbackimage, final String cabfrontimage, final String cabbackimage, final String id, String cabmodel, String rcnumber, final boolean isUpdate, String cabType) {
+    public void showAddCabDialog(final String rcimage, final String rcbackimage,
+                                 final String cabfrontimage, final String cabbackimage,
+                                 final String id, String cabmodel, String rcnumber,
+                                 final boolean isUpdate, String cabType, CabListModel cabData) {
         final Dialog dialog = new Dialog(getContext());
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.add_cab_dialog);
@@ -187,6 +195,26 @@ public class Cabs extends Fragment {
         final AppCompatEditText rc_number = dialog.findViewById(R.id.rc_number);
         ivRcPhoto = dialog.findViewById(R.id.cabRcImage);
         cabRcbackImage = dialog.findViewById(R.id.cabRcbackImage);
+
+
+        TextView cabRcImageVerificationTag = dialog.findViewById(R.id.cabRcImageVerificationTag);
+        TextView cabRcImageVerificationReason = dialog.findViewById(R.id.cabRcImageVerificationReason);
+
+        TextView cabRcbackVerificationTag = dialog.findViewById(R.id.cabRcbackVerificationTag);
+        TextView cabRcbackVerificationReason = dialog.findViewById(R.id.cabRcbackVerificationReason);
+
+        TextView cabfrontVerificationTag = dialog.findViewById(R.id.cabfrontVerificationTag);
+        TextView cabfrontVerificationReason = dialog.findViewById(R.id.cabfrontVerificationReason);
+
+        TextView cabbackVerificationTag = dialog.findViewById(R.id.cabbackVerificationTag);
+        TextView cabbackVerificationReason = dialog.findViewById(R.id.cabbackVerificationReason);
+
+        if (isUpdate && cabData != null){
+            setDocumentStatus(cabData.getRc_img_status(), cabRcImageVerificationTag, cabRcImageVerificationReason, cabData.getRc_img_remark());
+            setDocumentStatus(cabData.getRc_img_back_status(), cabRcbackVerificationTag, cabRcbackVerificationReason, cabData.getRc_img_back_remark());
+            setDocumentStatus(cabData.getCab_img_status(), cabfrontVerificationTag, cabfrontVerificationReason, cabData.getCab_back_img_remark());
+            setDocumentStatus(cabData.getCab_back_img_status(), cabbackVerificationTag, cabbackVerificationReason, cabData.getCab_back_img_remark());
+        }
 
 
         if (!rcimage.trim().isEmpty()) {
@@ -304,6 +332,25 @@ public class Cabs extends Fragment {
         });
 
         dialog.show();
+    }
+
+    private void setDocumentStatus(String status, TextView documentStatus, TextView tvReason, String reason){
+        if (status != null && !status.isEmpty() &&
+                !status.equalsIgnoreCase("null")){
+            documentStatus.setVisibility(View.VISIBLE);
+            if (status.equalsIgnoreCase("1")){
+                documentStatus.setText("Approved");
+                documentStatus.setTextColor(ContextCompat.getColor(getContext(), R.color.green));
+            }else if (status.equalsIgnoreCase("2")){
+                documentStatus.setText("Rejected");
+                documentStatus.setTextColor(ContextCompat.getColor(getContext(), R.color.red));
+
+                if (reason != null && !reason.isEmpty()){
+                    tvReason.setVisibility(View.VISIBLE);
+                    tvReason.setText(reason);
+                }
+            }else {documentStatus.setVisibility(View.GONE);}
+        }
     }
 
     public boolean isStoragePermissionGranted() {
@@ -477,6 +524,14 @@ public class Cabs extends Fragment {
                         model.setRc_back(jsonObject.getString("rc_img_back"));
                         model.setCarfront(jsonObject.getString("cab_img"));
                         model.setCarback(jsonObject.getString("cab_back_img"));
+                        model.setCab_img_status(jsonObject.getString("cab_img_status"));
+                        model.setCab_img_remark(jsonObject.getString("cab_img_remark"));
+                        model.setCab_back_img_status(jsonObject.getString("cab_back_img_status"));
+                        model.setCab_back_img_remark(jsonObject.getString("cab_back_img_remark"));
+                        model.setRc_img_status(jsonObject.getString("rc_img_status"));
+                        model.setRc_img_remark(jsonObject.getString("rc_img_remark"));
+                        model.setRc_img_back_status(jsonObject.getString("rc_img_back_status"));
+                        model.setRc_img_back_remark(jsonObject.getString("rc_img_back_remark"));
                         cabListModelsList.add(model);
                     }
                     cabListAdapter.notifyDataSetChanged();

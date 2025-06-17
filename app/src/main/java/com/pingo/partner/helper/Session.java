@@ -68,6 +68,7 @@ public class Session {
 
     public static final String SELECTED_TAB_CHAT_FRAGMENT = "selectedTab";
     public static final String GST_NUMBER = "gst_number";
+    public static final String LOGIN_KEY = "login_key";
 
 
     private final SharedPreferences pref;

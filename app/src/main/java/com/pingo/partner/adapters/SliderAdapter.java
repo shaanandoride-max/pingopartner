@@ -39,7 +39,10 @@ import com.bumptech.glide.request.target.Target;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.CityActivity;
 import com.pingo.partner.activity.DonationPage;
+import com.pingo.partner.activity.GSTApplyPage;
+import com.pingo.partner.activity.InsuranceFormPage;
 import com.pingo.partner.activity.InvoiceActivity;
+import com.pingo.partner.activity.LoanFormPage;
 import com.pingo.partner.activity.Membership;
 import com.pingo.partner.activity.WebViewActivity;
 import com.pingo.partner.activity.postbookings.PostNewRide;
@@ -212,6 +215,15 @@ public class SliderAdapter extends PagerAdapter {
             aClass = CityActivity.class;
         }else if (type.equalsIgnoreCase("5")){
             aClass = DonationPage.class;
+        }else if (type.equalsIgnoreCase("6")){
+            aClass = LoanFormPage.class;
+        }else if (type.equalsIgnoreCase("7")){
+            aClass = InsuranceFormPage.class;
+        }else if (type.equalsIgnoreCase("8")){
+            aClass = GSTApplyPage.class;
+        }else if (type.equalsIgnoreCase("9")){
+//            itonary
+//            aClass = GSTApplyPage.class;
         }
         return aClass;
     }

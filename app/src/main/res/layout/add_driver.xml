@@ -134,13 +134,13 @@
                     android:layout_weight="1"
                     android:background="@drawable/border1">
 
-
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="0dp"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="10dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="2dp"
                         app:layout_constraintDimensionRatio="H,1:1"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -162,7 +162,32 @@
                             android:scaleType="fitCenter"
                             app:srcCompat="@drawable/dl" />
 
+                        <TextView
+                            android:id="@+id/ivDlVerificationTag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Approved"
+                            android:textStyle="bold"
+                            android:textSize="14sp"
+                            android:visibility="gone"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent" />
+
+                        <TextView
+                            android:id="@+id/ivDlVerificationReason"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Approved"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent" />
                     </LinearLayout>
+
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -179,7 +204,8 @@
                         android:layout_height="0dp"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="10dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="2dp"
                         app:layout_constraintDimensionRatio="H,1:1"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -205,7 +231,32 @@
                             app:strokeColor="@color/gray"
                             app:strokeWidth="0dp" />
 
+                        <TextView
+                            android:id="@+id/selfieVerificationTag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Approved"
+                            android:textStyle="bold"
+                            android:textSize="14sp"
+                            android:visibility="gone"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent" />
+
+                        <TextView
+                            android:id="@+id/selfieVerificationReason"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Approved"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent" />
+
                     </LinearLayout>
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
 
@@ -231,7 +282,8 @@
                         android:layout_height="0dp"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="10dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="2dp"
                         app:layout_constraintDimensionRatio="H,1:1"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -257,8 +309,31 @@
                             app:strokeColor="@color/gray"
                             app:strokeWidth="0dp" />
 
+                        <TextView
+                            android:id="@+id/adharfrontVerificationTag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Approved"
+                            android:textStyle="bold"
+                            android:textSize="14sp"
+                            android:visibility="gone"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent" />
 
+                        <TextView
+                            android:id="@+id/adharfrontVerificationReason"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Approved"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent" />
                     </LinearLayout>
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -275,7 +350,8 @@
                         android:layout_height="0dp"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="10dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="2dp"
                         app:layout_constraintDimensionRatio="H,1:1"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -302,7 +378,31 @@
                             app:strokeColor="@color/gray"
                             app:strokeWidth="0dp" />
 
+                        <TextView
+                            android:id="@+id/adharbackVerificationTag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Approved"
+                            android:textStyle="bold"
+                            android:textSize="14sp"
+                            android:visibility="gone"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent" />
+
+                        <TextView
+                            android:id="@+id/adharbackVerificationReason"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Approved"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent" />
                     </LinearLayout>
+
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
 

@@ -74,7 +74,11 @@ public class CabListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         holder1.edit_btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                cabs.showAddCabDialog(leaderBoard.getRc_image(),leaderBoard.getRc_back(),leaderBoard.getCarfront(),leaderBoard.getCarback(),leaderBoard.getId(), leaderBoard.getCab_name(), leaderBoard.getRc_no(), true, leaderBoard.getType());
+                cabs.showAddCabDialog(
+                        leaderBoard.getRc_image(),leaderBoard.getRc_back(),
+                        leaderBoard.getCarfront(),leaderBoard.getCarback(),
+                        leaderBoard.getId(), leaderBoard.getCab_name(),
+                        leaderBoard.getRc_no(), true, leaderBoard.getType(), leaderBoard);
             }
         });
 

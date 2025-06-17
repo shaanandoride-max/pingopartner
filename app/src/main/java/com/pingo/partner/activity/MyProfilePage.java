@@ -340,7 +340,7 @@ public class MyProfilePage extends AppCompatActivity {
         headerList.add(notificationModel);
 
 /////////////////////////////////////////////Logout///////////////////////////////////////////////////
-        MenuModel servicesModel = new MenuModel(getString(R.string.services), null, true, false); //Menu of Android Tutorial. No sub menus
+        /*MenuModel servicesModel = new MenuModel(getString(R.string.services), null, true, false); //Menu of Android Tutorial. No sub menus
         headerList.add(servicesModel);
 
         MenuModel vCardModel = new MenuModel(getString(R.string.free_v_card), getResources().getDrawable(R.drawable.visit_card), true, false); //Menu of Android Tutorial. No sub menus
@@ -350,7 +350,7 @@ public class MyProfilePage extends AppCompatActivity {
         headerList.add(taxiBillingModel);
 
         MenuModel taxiFleetModel = new MenuModel(getString(R.string.taxi_fleet), getResources().getDrawable(R.drawable.fleet_management), true, false); //Menu of Android Tutorial. No sub menus
-        headerList.add(taxiFleetModel);
+        headerList.add(taxiFleetModel);*/
 
         MenuModel logoutModel = new MenuModel(getString(R.string.logout), getResources().getDrawable(R.drawable.log_out), true, false); //Menu of Android Tutorial. No sub menus
         headerList.add(logoutModel);
