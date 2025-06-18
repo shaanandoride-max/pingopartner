@@ -1357,10 +1357,12 @@ public class BaseUrl {
 
                         String login_key = jsonArray.getString("login_key");
                         Intent anotherLogin = new Intent(context, MainActivity.class);
-                        if (!login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY))){
+                        if (!login_key.isEmpty() && !login_key.equalsIgnoreCase("null")
+                                && !login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY))){
                             anotherLogin = new Intent(context, AnotherLogin.class);
                         }
-                        if (!isCheck || !login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY))){
+                        if (!isCheck || (!login_key.isEmpty() && !login_key.equalsIgnoreCase("null")
+                                && !login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY)))){
                             context.finish();
                             context.startActivity(anotherLogin);
                         }
@@ -1368,16 +1370,20 @@ public class BaseUrl {
                     }
                 }
             } catch (JSONException e) {
+                if (!isCheck) {
+                    Intent anotherLogin = new Intent(context, MainActivity.class);
+                    context.finish();
+                    context.startActivity(anotherLogin);
+                    e.printStackTrace();
+                }
+            }
+        }, error -> {
+            if (!isCheck) {
                 Intent anotherLogin = new Intent(context, MainActivity.class);
                 context.finish();
                 context.startActivity(anotherLogin);
-                e.printStackTrace();
+                VolleyLog.d("TAG", "Error: " + error.getMessage());
             }
-        }, error -> {
-            Intent anotherLogin = new Intent(context, MainActivity.class);
-            context.finish();
-            context.startActivity(anotherLogin);
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -1388,5 +1394,8 @@ public class BaseUrl {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
+    public static boolean isValidPAN(String pan) {
+        return pan != null && pan.matches("[A-Z]{5}[0-9]{4}[A-Z]");
+    }
 
 }

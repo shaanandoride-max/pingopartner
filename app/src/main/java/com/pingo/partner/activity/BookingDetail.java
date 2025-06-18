@@ -418,6 +418,7 @@ public class BookingDetail extends BaseActivity {
         params.put("get_booking", "fetch");
         params.put("booking_id", string);
         params.put("updated_api_booking", "anything");
+        params.put("screen", "details");
         Log.d(TAG, "BookingList Params: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
@@ -828,7 +829,7 @@ public class BookingDetail extends BaseActivity {
 
         picked.setVisibility(View.GONE);
         endBooking.setVisibility(View.GONE);
-//        rejectBtn.setVisibility(View.GONE);
+        cancel_ride.setVisibility(View.GONE);
         whatsapp_us.setVisibility(View.VISIBLE);
         share_btn.setVisibility(View.VISIBLE);
         contactLayout.setVisibility(View.GONE);

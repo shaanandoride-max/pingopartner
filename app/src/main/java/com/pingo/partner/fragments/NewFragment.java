@@ -102,6 +102,11 @@ public class NewFragment extends Fragment {
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);
         recyclerView.setAdapter(bookingAdapter);
+        recyclerView.setHasFixedSize(true);
+        recyclerView.setItemViewCacheSize(20);
+        recyclerView.setDrawingCacheEnabled(true);
+        recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
+
         refreshLayout.setRefreshing(true);
         refreshLayout.setOnRefreshListener(() -> {
             getBookingList(Constant.getString(activity, Session.VENDOR_ID));
@@ -149,7 +154,7 @@ public class NewFragment extends Fragment {
         Log.e("TAG", "getBookingList: " + params);
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
-            Log.d(TAG, " getBookingList:- "+response.toString());
+            Log.d(TAG, " getBookingList:- " + response.toString());
             try {
                 if (refreshLayout != null) {
                     refreshLayout.setRefreshing(false);
@@ -161,11 +166,12 @@ public class NewFragment extends Fragment {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
                         BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
 
-                        if (model.getStatus().equalsIgnoreCase("confirmed")|| model.getStatus().equalsIgnoreCase("vendor_pass")){
+                        if (model.getStatus().equalsIgnoreCase("confirmed") || model.getStatus().equalsIgnoreCase("vendor_pass")) {
                             Log.d(TAG, "onSuccess: " + jsonObject);
-
-                            model.setBookingOwnerType("Pingo");
-                            bookingModels.add(model);
+                            if (!model.getPost_by_id().equalsIgnoreCase(Constant.getString(getContext(), Session.VENDOR_ID))) {
+                                model.setBookingOwnerType("Pingo");
+                                bookingModels.add(model);
+                            }
                         }
                         Log.d(TAG, String.valueOf(bookingModels.size()));
                     }
@@ -210,21 +216,20 @@ public class NewFragment extends Fragment {
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
-
-                    if (bookingModels.isEmpty() || bookingModels.size() > listCount){
-                        setListAdapter();
-                    }
-
                 }
 
-                BaseUrl.hideProgressDialog(progressDialog);
+                if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
+                    setListAdapter();
+                }
             } catch (JSONException e) {
+                setListAdapter();
                 e.printStackTrace();
             }
         }, new Response.ErrorListener() {
 
             @Override
             public void onErrorResponse(VolleyError error) {
+                setListAdapter();
                 error.printStackTrace();
                 if (refreshLayout != null) {
                     refreshLayout.setRefreshing(false);
@@ -271,7 +276,7 @@ public class NewFragment extends Fragment {
 
                         }
                     }
-                }else {
+                } else {
                     Constant.showToast(getActivity(), response.getString("message"), 1);
                 }
             } catch (JSONException e) {
@@ -293,7 +298,7 @@ public class NewFragment extends Fragment {
 
     }
 
-    public void getOthersAppBookings(String baseUrl,String bookingUrl){
+    public void getOthersAppBookings(String baseUrl, String bookingUrl) {
         String tag_json_obj1 = "json_other_api_req";
         Map<String, String> params1 = new HashMap<String, String>();
         params1.put("get_booking", "fetch");
@@ -317,7 +322,7 @@ public class NewFragment extends Fragment {
                                 jsonObject.getString("status").equalsIgnoreCase("confirmed")) {
                             BookingModel model = new Gson().fromJson(jsonObject.toString().replaceAll("\\n", ""), BookingModel.class);
                             model.setBookingOwnerType("CabZ");
-                            model.setImage(baseUrl+model.getImage());
+                            model.setImage(baseUrl + model.getImage());
                             bookingModels.add(model);
                         }
                     }
@@ -463,7 +468,7 @@ public class NewFragment extends Fragment {
                         });
 
                     } catch (Exception e) {
-                        Log.d(TAG, "Exception: "+e);
+                        Log.d(TAG, "Exception: " + e);
                         e.printStackTrace();
                     }
 

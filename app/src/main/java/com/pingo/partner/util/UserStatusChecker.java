@@ -82,16 +82,10 @@ public class UserStatusChecker {
     }
 
     private void checkUserProfileStatus(Activity activity, String mobile, String loginType) {
-        String oneSignalPlayerID = Objects.requireNonNull(OneSignal.getDeviceState()).getUserId();
-        if (oneSignalPlayerID == null || oneSignalPlayerID.isEmpty()) {
-            oneSignalPlayerID = "";
-        }
-
         Map<String, String> params = new HashMap<>();
         params.put("send_otp", "anything");
         params.put("contact", mobile);
         params.put("status", "1");
-        params.put("onesignalid", oneSignalPlayerID);
         params.put("login_type", loginType);
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,

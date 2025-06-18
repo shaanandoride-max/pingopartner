@@ -2,6 +2,9 @@ package com.pingo.partner.adapters;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,9 +26,14 @@ import com.pingo.partner.activity.LoanFormPage;
 import com.pingo.partner.activity.MainActivity;
 import com.pingo.partner.activity.WebViewActivity;
 import com.pingo.partner.model.ContentItem;
+import com.pingo.partner.templateGenerator.*;
 import com.pingo.partner.util.BaseUrl;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import kotlinx.coroutines.Job;
 
@@ -84,7 +92,49 @@ public class ContentItemAdapter extends RecyclerView.Adapter<ContentItemAdapter.
                     nextPage = DriverJobActivity.class;
                 }else if (item.getTitle().equalsIgnoreCase("Buy and Sell")){
                     nextPage = ForSalePage.class;
-                }else {
+                }/*else if (item.getTitle().equalsIgnoreCase("Itinerary")){
+                    List<TravelTemplateGenerator.ScheduleItem> scheduleList1 = Arrays.asList(
+                            new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Visit Borobudur Temple"),
+                            new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Explore local markets")
+                    );
+
+                    List<TravelTemplateGenerator.ScheduleItem> ScheduleItemList2 = Arrays.asList(
+                            new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Relax at beach"),
+                            new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Enjoy sunset dinner")
+                    );
+
+                    List<TravelTemplateGenerator.ScheduleItem> ScheduleItemList3 = Arrays.asList(
+                            new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Hiking at Mount Merapi"),
+                            new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Local museum tour")
+                    );
+
+                    Bitmap tempImage = BitmapFactory.decodeResource(context.getResources(), R.drawable.app_logo);
+
+                    List<TravelTemplateGenerator.DayContent> contentItems = Arrays.asList(
+                            new TravelTemplateGenerator.DayContent( tempImage,"Day 1 - Yogyakarta", scheduleList1),
+                            new TravelTemplateGenerator.DayContent( tempImage,"Day 2 - Bali", ScheduleItemList2),
+                            new TravelTemplateGenerator.DayContent( tempImage, "Day 3 - Lombok", ScheduleItemList3)
+                    );
+
+                    TravelTemplateGenerator.TemplateData dataSet = new TravelTemplateGenerator.TemplateData("Bali Adventure",            // Destination
+                            "3 Days",                    // Duration
+                            "2025-07-01",                // Date
+                            "2025-07-04",                // Departure
+                            contentItems);
+
+                    TravelTemplateGenerator generator = new TravelTemplateGenerator(context);
+
+                    Bitmap baseImage = BitmapFactory.decodeResource(context.getResources(), R.drawable.base_image);
+
+                    try {
+                        File pdfFile = generator.generateTemplates(context, dataSet, baseImage).pdfFile;
+                        TravelTemplateGenerator.sharePdf(context, pdfFile);
+
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                    return;
+                }*/else {
                     Toast.makeText(context, "This feature is not available", Toast.LENGTH_SHORT).show();
                     return;
                 }

@@ -4,9 +4,14 @@ import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.PopupMenu;
 import android.widget.Toast;
 
@@ -36,6 +41,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -105,8 +111,34 @@ public class LoanFormPage extends AppCompatActivity {
 
         setLoanType();
 
+        binding.editPanNumber.setFilters(new InputFilter[]{new InputFilter.LengthFilter(10)});
+
+        binding.editPanNumber.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                int length = s.length();
+
+                if (length < 5 || length == 9) {
+                    // Show uppercase alphabet keyboard
+                    binding.editPanNumber.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+                } else if (length >= 5 && length < 9) {
+                    // Show numeric keyboard
+                    binding.editPanNumber.setInputType(InputType.TYPE_CLASS_NUMBER);
+                }
+
+                // Force reapply input type to trigger keyboard refresh
+                binding.editPanNumber.setSelection(binding.editPanNumber.getText().length());
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
         binding.applyLoanButton.setOnClickListener(view -> {
-            String loanType = binding.textViewLoanType.getText().toString().trim();
+            String loanType = binding.textViewLoanType.getSelectedItem().toString();
             String loanAmount = binding.editViewLoanAmount.getText().toString().trim();
             String panNumber = binding.editPanNumber.getText().toString().trim();
             if (loanType.equalsIgnoreCase("Select Loan Type")) {
@@ -121,7 +153,7 @@ public class LoanFormPage extends AppCompatActivity {
                 return;
             }
 
-            if (panNumber.isEmpty() || panNumber.matches("[A-Z]{5}[0-9]{4}[A-Z]")) {
+            if (panNumber.isEmpty() || panNumber.length() > 10 || !BaseUrl.isValidPAN(panNumber)) {
                 Toast.makeText(this, "Please enter Valid Pan Number", Toast.LENGTH_SHORT).show();
                 binding.editPanNumber.setError("Invalid Data");
                 return;
@@ -180,8 +212,8 @@ public class LoanFormPage extends AppCompatActivity {
     }
 
     private void setLoanType() {
-        PopupMenu menu = new PopupMenu(this, binding.textViewLoanType);
-        menu.getMenu().add("Select Loan Type");
+        ArrayList<String> loanTypeList = new ArrayList<>();
+        loanTypeList.add("Select Loan Type");
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -203,18 +235,14 @@ public class LoanFormPage extends AppCompatActivity {
                         for (int i = 0; i < jsonArray.length(); i++) {
                             JSONObject jsonObject = jsonArray.getJSONObject(i);
                             if (jsonObject.getString("status").equalsIgnoreCase("1")) {
-                                menu.getMenu().add(jsonObject.getString("loan_type"));
+                                loanTypeList.add(jsonObject.getString("loan_type"));
                             }
                         }
 
-                        menu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                            @Override
-                            public boolean onMenuItemClick(MenuItem menuItem) {
-                                binding.textViewLoanType.setText(menuItem.getTitle().toString());
-                                return false;
-                            }
-                        });
-                        binding.textViewLoanType.setOnClickListener(view -> menu.show());
+
+                        ArrayAdapter adapter = new ArrayAdapter<>(LoanFormPage.this, R.layout.spinner_item_old, loanTypeList);
+                        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
+                        binding.textViewLoanType.setAdapter(adapter);
 
                     } else {
                         Toast.makeText(LoanFormPage.this, "Loan type not found", Toast.LENGTH_SHORT).show();

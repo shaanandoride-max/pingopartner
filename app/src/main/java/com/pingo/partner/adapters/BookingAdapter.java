@@ -217,7 +217,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     @SuppressLint({"ResourceType", "SetTextI18n"})
     @Override
-    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, @SuppressLint("RecyclerView") int position) {
 
         final ImageHolder holder1 = (ImageHolder) holder;
         /*
@@ -253,6 +253,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             public void onLoaded() {
                                 holder1.adContainer.setVisibility(View.VISIBLE);
                                 holder1.placeholder.setVisibility(View.VISIBLE);
+                                notifyItemChanged(position);
                             }
 
                             @Override

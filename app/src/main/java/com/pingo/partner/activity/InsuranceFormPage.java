@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.PopupMenu;
 import android.widget.Toast;
 
@@ -36,6 +37,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -104,8 +106,8 @@ public class InsuranceFormPage extends AppCompatActivity {
         setTime();
 
         binding.applyInsuranceButton.setOnClickListener(view -> {
-            String InsuranceType = binding.textViewInsuranceType.getText().toString().trim();
-            String InsuranceTime = binding.textViewTime.getText().toString().trim();
+            String InsuranceType = binding.textViewInsuranceType.getSelectedItem().toString().trim();
+            String InsuranceTime = binding.textViewTime.getSelectedItem().toString().trim();
             String vehicleNumber = binding.editVehicleNumber.getText().toString().trim();
 
             if (InsuranceType.equalsIgnoreCase("Select Insurance Type")) {
@@ -177,8 +179,8 @@ public class InsuranceFormPage extends AppCompatActivity {
     }
 
     private void setInsuranceType() {
-        PopupMenu menu = new PopupMenu(this, binding.textViewInsuranceType);
-        menu.getMenu().add("Select Insurance Type");
+        ArrayList<String> insuranceTypeList = new ArrayList<>();
+        insuranceTypeList.add("Select Insurance Type");
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -199,18 +201,13 @@ public class InsuranceFormPage extends AppCompatActivity {
                         for (int i = 0; i < jsonArray.length(); i++) {
                             JSONObject jsonObject = jsonArray.getJSONObject(i);
                             if (jsonObject.getString("status").equalsIgnoreCase("1")) {
-                                menu.getMenu().add(jsonObject.getString("insurance_type"));
+                                insuranceTypeList.add(jsonObject.getString("insurance_type"));
                             }
                         }
 
-                        menu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                            @Override
-                            public boolean onMenuItemClick(MenuItem menuItem) {
-                                binding.textViewInsuranceType.setText(menuItem.getTitle().toString());
-                                return false;
-                            }
-                        });
-                        binding.textViewInsuranceType.setOnClickListener(view -> menu.show());
+                        ArrayAdapter adapter = new ArrayAdapter<>(InsuranceFormPage.this, R.layout.spinner_item_old, insuranceTypeList);
+                        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
+                        binding.textViewInsuranceType.setAdapter(adapter);
 
                     } else {
                         Toast.makeText(InsuranceFormPage.this, "Insurance type not found", Toast.LENGTH_SHORT).show();
@@ -239,8 +236,8 @@ public class InsuranceFormPage extends AppCompatActivity {
     }
 
     private void setTime() {
-        PopupMenu menu = new PopupMenu(this, binding.textViewTime);
-        menu.getMenu().add("Select Time Period");
+        ArrayList<String> timeList = new ArrayList<>();
+        timeList.add("Select Time Period");
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_time_periods", "get_time_periods");
@@ -260,18 +257,13 @@ public class InsuranceFormPage extends AppCompatActivity {
                         for (int i = 0; i < jsonArray.length(); i++) {
                             JSONObject jsonObject = jsonArray.getJSONObject(i);
                             if (jsonObject.getString("status").equalsIgnoreCase("1")) {
-                                menu.getMenu().add(jsonObject.getString("time_period"));
+                                timeList.add(jsonObject.getString("time_period"));
                             }
                         }
 
-                        menu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                            @Override
-                            public boolean onMenuItemClick(MenuItem menuItem) {
-                                binding.textViewTime.setText(menuItem.getTitle().toString());
-                                return false;
-                            }
-                        });
-                        binding.textViewTime.setOnClickListener(view -> menu.show());
+                        ArrayAdapter adapter = new ArrayAdapter<>(InsuranceFormPage.this, R.layout.spinner_item_old, timeList);
+                        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item);
+                        binding.textViewTime.setAdapter(adapter);
 
                     } else {
                         Toast.makeText(InsuranceFormPage.this, "Insurance type not found", Toast.LENGTH_SHORT).show();

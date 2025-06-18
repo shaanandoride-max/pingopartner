@@ -413,6 +413,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         params.put("booking_id", bookingId);
         params.put("assign_price", assignPrice);
         params.put("msg", message);
+        Log.d(TAG, "Add Message params: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.VENDOR_CHAT, params, response -> {
             try {
@@ -501,6 +502,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             params.put("reciver_id", receiverId);
             params.put("booking_id", bookingId);
             params.put("msg", message);
+            Log.d(TAG, "add Message params: "+ params);
 
             // Create and send the multipart request
             VolleyMultipartRequest multipartRequest = new VolleyMultipartRequest(
@@ -573,6 +575,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         params.put("updated_api_booking", "anything");
         params.put("vendor_id", Constant.getString(ChatDetailsPage.this, Session.VENDOR_ID));
         params.put("booking_id", bookingId);
+        params.put("screen", "details");
         Log.e("TAG", "getBookingList: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {

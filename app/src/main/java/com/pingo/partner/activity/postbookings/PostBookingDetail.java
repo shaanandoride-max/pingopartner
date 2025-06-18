@@ -729,7 +729,7 @@ public class PostBookingDetail extends BaseActivity {
             builder.setPositiveButton(
                     "Yes",
                     (dialog, id) -> {
-                        CancelAssignBooking(bookingModel.getId());
+                        CancelAssignBooking(bookingModel.getId(), bookingModel.getAdmin_commission());
                     }).setNegativeButton(
                     "No",
                     (dialog, which) -> dialog.dismiss()
@@ -1207,7 +1207,7 @@ public class PostBookingDetail extends BaseActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    public void CancelAssignBooking(final String id) {
+    public void CancelAssignBooking(final String id, String adminCommision) {
         progressDialog.setTitle("Updating Data");
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";

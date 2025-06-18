@@ -7,8 +7,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
@@ -39,7 +41,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DriverJobActivity extends AppCompatActivity {
-
+    String TAG = "DriverJobActivityData";
     private RadioButton rbAllJobs, rbMyJobs;
     private ArrayList<JobsModel> arrayList;
     private JobsAdapter adapter;
@@ -47,6 +49,9 @@ public class DriverJobActivity extends AppCompatActivity {
     private Button btCreateJob;
     private String apiUrl = BaseUrl.DRIVER_JOBS;
     private String GoogleAPIKEY;
+
+    RecyclerView rvJobs;
+    LinearLayout emptyLayout;
 
     @Override
     protected void onResume() {
@@ -78,10 +83,11 @@ public class DriverJobActivity extends AppCompatActivity {
 
         progressDialog = BaseUrl.createProgressDialog(DriverJobActivity.this);
 
-        RecyclerView rvJobs = findViewById(R.id.rvJobs);
+        rvJobs = findViewById(R.id.rvJobs);
         rbAllJobs = findViewById(R.id.all_job);
         btCreateJob = findViewById(R.id.buttonCreateJob);
         rbMyJobs = findViewById(R.id.my_job);
+        emptyLayout = findViewById(R.id.emptyLayout);
         // google api initialize
         getGoogleApiKey();
 
@@ -131,8 +137,12 @@ public class DriverJobActivity extends AppCompatActivity {
         if(apiUrl.equalsIgnoreCase(BaseUrl.NEED_A_JOB)){
             params.put("vendor_id", vendorId);
         }
+
+        Log.d(TAG, "getAllJobs params: "+params);
+
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 apiUrl, params, response -> {
+            Log.d(TAG, "getAllJobs response: "+response);
             BaseUrl.hideProgressDialog(progressDialog);
             try {
                 arrayList.clear();
@@ -142,10 +152,12 @@ public class DriverJobActivity extends AppCompatActivity {
                 if (etat.equals("1")) {
                     for (int i = 0; i < (msg.length() - 1); i++) {
                         JobsModel model = new Gson().fromJson(msg.getJSONObject(String.valueOf(i)).toString(), JobsModel.class);
-                        if (vendorId.isEmpty()) {
-                            arrayList.add(model);
-                        } else if (vendorId.equalsIgnoreCase(model.getVendor_id())) {
-                            arrayList.add(model);
+                        if(!model.getStatus().equalsIgnoreCase("close")){
+                            if (vendorId.isEmpty()) {
+                                arrayList.add(model);
+                            } else if (vendorId.equalsIgnoreCase(model.getVendor_id())) {
+                                arrayList.add(model);
+                            }
                         }
                     }
                     adapter.notifyDataSetChanged();
@@ -155,13 +167,21 @@ public class DriverJobActivity extends AppCompatActivity {
 
                 e.printStackTrace();
             }
+
+            if (arrayList.isEmpty()) {
+                emptyLayout.setVisibility(View.VISIBLE);
+                rvJobs.setVisibility(View.GONE);
+            } else {
+                emptyLayout.setVisibility(View.GONE);
+                rvJobs.setVisibility(View.VISIBLE);
+            }
         }, error -> {
             error.printStackTrace();
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            Log.d(TAG, "Volley Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(DriverJobActivity.this, getResources().getString(R.string.connection_time_out), 1);
-            }
+
+            emptyLayout.setVisibility(View.VISIBLE);
+            rvJobs.setVisibility(View.GONE);
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,

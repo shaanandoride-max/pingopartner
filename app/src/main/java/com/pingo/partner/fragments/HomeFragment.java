@@ -366,6 +366,12 @@ public class HomeFragment extends Fragment {
         recyclerView.setLayoutManager(manager);
         recyclerView.setAdapter(bookingAdapter);
 
+        recyclerView.setHasFixedSize(true);
+        recyclerView.setItemViewCacheSize(20);
+        recyclerView.setDrawingCacheEnabled(true);
+        recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
+
+
         refreshLayout.setRefreshing(true);
         refreshLayout.setOnRefreshListener(() -> {
             Log.d(TAG, "selectedTab: " + selectedTab);
@@ -696,6 +702,7 @@ public class HomeFragment extends Fragment {
     private void getBookingList(String string) {
         bookingModels.clear();
         listCount = 0;
+        bookingAdapter.notifyDataSetChanged();
         BaseUrl.showProgressDialog(progressDialog);
         getOtherAppsUrlLiat();
 
@@ -718,16 +725,17 @@ public class HomeFragment extends Fragment {
 
                 boolean status = response.getBoolean("status");
                 if (status) {
-                    bookingAdapter.notifyDataSetChanged();
                     JSONArray jsonArray = response.getJSONArray("0");
 
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
                         BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
-                        if (model.getStatus().equalsIgnoreCase("confirmed") ||
-                                model.getStatus().equalsIgnoreCase("vendor_pass")) {
-                            model.setBookingOwnerType("Pingo");
-                            bookingModels.add(model);
+                        if ((model.getStatus().equalsIgnoreCase("confirmed") ||
+                                model.getStatus().equalsIgnoreCase("vendor_pass"))) {
+                            if (!model.getPost_by_id().equalsIgnoreCase(Constant.getString(getContext(), Session.VENDOR_ID))) {
+                                model.setBookingOwnerType("Pingo");
+                                bookingModels.add(model);
+                            }
                         }
                     }
 
@@ -771,15 +779,17 @@ public class HomeFragment extends Fragment {
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
+                }
 
-                    if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
-                        setListAdapter();
-                    }
+                if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
+                    setListAdapter();
                 }
             } catch (JSONException e) {
+                setListAdapter();
                 e.printStackTrace();
             }
         }, error -> {
+            setListAdapter();
             error.printStackTrace();
             if (refreshLayout != null) {
                 refreshLayout.setRefreshing(false);
@@ -1147,6 +1157,7 @@ public class HomeFragment extends Fragment {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     public void setListAdapter() {
         if (refreshLayout != null) {
             refreshLayout.setRefreshing(false);
