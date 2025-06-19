@@ -73,6 +73,7 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.tasks.Task;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.libraries.places.api.model.Place;
@@ -560,46 +561,33 @@ public class MainActivity extends AppCompatActivity {
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode == 100 && resultCode == RESULT_OK) {
+        if (requestCode == 100 && resultCode == RESULT_OK && data != null) {
             Place place = Autocomplete.getPlaceFromIntent(data);
-            try {
-                // Handle address and lat/lng
-                String sSource = String.valueOf(place.getLatLng());
-                sSource = sSource.replaceAll("lat/lng: ", "");
-                sSource = sSource.replace("(", "");
-                sSource = sSource.replace(")", "");
-                String[] split = sSource.split(",");
-                double lat = Double.parseDouble(split[0]);
-                double lng = Double.parseDouble(split[1]);
 
-                String userLocationString = BaseUrl.getAddressFromLatLng(MainActivity.this,
-                        lat, lng);
+            try {
+                LatLng latLng = place.getLatLng();
+                if (latLng == null) throw new Exception("Location not found");
+
+                double lat = latLng.latitude;
+                double lng = latLng.longitude;
+
+                String userLocationString = BaseUrl.getAddressFromLatLng(MainActivity.this, lat, lng);
                 tvLocation.setText(userLocationString);
 
                 Constant.setString(MainActivity.this, Session.USER_LOCATION, userLocationString);
                 Constant.setString(MainActivity.this, Session.USER_LOCATION_LATITUDE, String.valueOf(lat));
                 Constant.setString(MainActivity.this, Session.USER_LOCATION_LONGITUDE, String.valueOf(lng));
 
-                FragmentTransaction ft = fm.beginTransaction();
-                ft.remove(homeFragment);
-                homeFragment = new HomeFragment(); // create a new instance
-                ft.add(R.id.content_frame, homeFragment);
-                ft.hide(active);
-                ft.show(homeFragment);
-                ft.commit();
-                active = homeFragment;
+                // 🔄 Instead of removing & re-adding fragment, call update method
+                if (homeFragment instanceof HomeFragment) {
+                    ((HomeFragment) homeFragment).refreshWithNewLocation();
+                }
 
-
-                /*// Check distance
-                if (flag >= 2) {
-                    distance = Double.parseDouble(getDistance(lat1, long1, lat2, long2)) / 1000;
-                }*/
             } catch (Exception e) {
                 e.printStackTrace();
-                Log.d(TAG, "MainActivityData: " + e.getMessage());
-                Toast.makeText(MainActivity.this, "Error handling place data: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Log.e(TAG, "Place selection error: " + e.getMessage());
+                Toast.makeText(MainActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
-
         } else if (requestCode == AutocompleteActivity.RESULT_ERROR) {
             Status status = Autocomplete.getStatusFromIntent(data);
             Toast.makeText(MainActivity.this, status.getStatusMessage(), Toast.LENGTH_SHORT).show();
@@ -808,34 +796,40 @@ public class MainActivity extends AppCompatActivity {
         locationCallback = new LocationCallback() {
             @Override
             public void onLocationResult(LocationResult locationResult) {
-                if (locationResult == null) {
-                    return;
-                }
-                for (Location location : locationResult.getLocations()) {
-                    String cityName = getCityNameFromLocation(MainActivity.this, location.getLatitude(), location.getLongitude());
-                    tvLocation.setText(cityName);
+                if (locationResult == null || locationResult.getLocations().isEmpty()) return;
 
-                    Constant.setString(MainActivity.this, Session.USER_LOCATION, cityName);
-                    Constant.setString(MainActivity.this, Session.USER_LOCATION_LATITUDE, String.valueOf(location.getLatitude()));
-                    Constant.setString(MainActivity.this, Session.USER_LOCATION_LONGITUDE, String.valueOf(location.getLongitude()));
+                // Stop further updates
+                fusedLocationProviderClient.removeLocationUpdates(locationCallback);
+                Log.d(TAG, "requestLocationUpdates - one-time update");
 
-                    FragmentTransaction ft = fm.beginTransaction();
-                    ft.remove(homeFragment);
-                    homeFragment = new HomeFragment(); // create a new instance
-                    ft.add(R.id.content_frame, homeFragment);
-                    ft.hide(active);
-                    ft.show(homeFragment);
-                    ft.commit();
-                    active = homeFragment;
+                Location location = locationResult.getLastLocation();
+                String cityName = getCityNameFromLocation(MainActivity.this, location.getLatitude(), location.getLongitude());
+
+                tvLocation.setText(cityName);
+
+                Constant.setString(MainActivity.this, Session.USER_LOCATION, cityName);
+                Constant.setString(MainActivity.this, Session.USER_LOCATION_LATITUDE, String.valueOf(location.getLatitude()));
+                Constant.setString(MainActivity.this, Session.USER_LOCATION_LONGITUDE, String.valueOf(location.getLongitude()));
+
+                if (homeFragment instanceof HomeFragment) {
+                    ((HomeFragment) homeFragment).refreshWithNewLocation();
                 }
             }
         };
 
         LocationRequest locationRequest = LocationRequest.create();
         locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-        locationRequest.setInterval(10000); // 10 seconds
-        fusedLocationProviderClient.requestLocationUpdates(locationRequest, locationCallback, null);
+        locationRequest.setInterval(10000); // This value is irrelevant now as we only need 1 update
+
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // Handle permission request
+            return;
+        }
+
+        fusedLocationProviderClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper());
     }
+
+
 
     private String getCityNameFromLocation(Context context, double latitude, double longitude) {
         Geocoder geocoder = new Geocoder(context, Locale.getDefault());
@@ -865,7 +859,7 @@ public class MainActivity extends AppCompatActivity {
         timerHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                BaseUrl.checkUserLoginKey(TAG, MainActivity.this, Constant.getString(activity, Session.CONTACT), true);
+//                BaseUrl.checkUserLoginKey(TAG, MainActivity.this, Constant.getString(activity, Session.CONTACT), true);
                 setNewBookingBadge();
                 setNewNotifBadge();
                 timerHandler.postDelayed(this, 10000);

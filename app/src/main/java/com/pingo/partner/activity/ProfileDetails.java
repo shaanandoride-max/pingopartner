@@ -176,13 +176,11 @@ public class ProfileDetails extends AppCompatActivity {
         }
     }
 
-    public int checkField(int count, String value){
-        if (session.getUserDetails().get(value) != null &&
-                !(Objects.requireNonNull(session.getUserDetails().get(value)).isEmpty() &&
-                                !Objects.requireNonNull(session.getUserDetails().get(value)).equalsIgnoreCase("null"))){
+    public int checkField(int count, String key) {
+        String value = session.getUserDetails().get(key);
+        if (value != null && !value.trim().isEmpty() && !value.equalsIgnoreCase("null")) {
             count++;
         }
-
         return count;
     }
 }

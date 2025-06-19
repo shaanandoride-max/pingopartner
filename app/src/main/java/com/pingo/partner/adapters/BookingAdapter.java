@@ -19,6 +19,7 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -50,6 +51,8 @@ import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.bumptech.glide.Glide;
+import com.google.android.gms.ads.nativead.NativeAd;
+import com.google.android.gms.ads.nativead.NativeAdView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.pingo.partner.R;
@@ -130,6 +133,8 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private int adsAfter = 2, AdPositionsGap = 2;
 
     private Set<Integer> invalidAdPositions = new HashSet<>();
+
+    private SparseArray<NativeAd> adCache = new SparseArray<>();
 
 
     public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment, boolean post_booking, boolean show_status) {
@@ -240,7 +245,23 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             return;
         }*/
 
+        // === AD HANDLING WITH PRELOADED CACHE ===
         if (AdsConstants.SHOW_ADMOB.equalsIgnoreCase("1") && context instanceof Activity) {
+            NativeAd cachedAd = adCache.get(position); // from preloaded cache
+            if (cachedAd != null) {
+                NativeAdView adView = (NativeAdView) LayoutInflater.from(context).inflate(R.layout.native_ads_item, null);
+                Admob.setAdmobNative(cachedAd, adView);
+                holder1.adContainer.removeAllViews();
+                holder1.adContainer.addView(adView);
+                holder1.adContainer.setVisibility(View.VISIBLE);
+                holder1.placeholder.setVisibility(View.GONE);
+            } else {
+                holder1.adContainer.setVisibility(View.GONE);
+                holder1.placeholder.setVisibility(View.GONE);
+            }
+        }
+
+        /*if (AdsConstants.SHOW_ADMOB.equalsIgnoreCase("1") && context instanceof Activity) {
             int itemPosition = position + 1;
             if (AdPositionsGap <= itemPosition && itemPosition%AdPositionsGap == 0) {
                 Admob.loadNativeAd(
@@ -252,8 +273,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             @Override
                             public void onLoaded() {
                                 holder1.adContainer.setVisibility(View.VISIBLE);
-                                holder1.placeholder.setVisibility(View.VISIBLE);
-                                notifyItemChanged(position);
+                                holder1.placeholder.setVisibility(View.GONE);
                             }
 
                             @Override
@@ -267,7 +287,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 holder1.adContainer.setVisibility(View.GONE);
                 holder1.placeholder.setVisibility(View.GONE);
             }
-        }
+        }*/
 
 
         /*if (position >= bookingModels.size()) {
@@ -1943,7 +1963,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         params.put("booking_id", id);
         Log.d(TAG, "SetBookingClickCount params: "+params);
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
-                BaseUrl.APP_SETTINGS, params, response -> {
+                BaseUrl.BOOKING_CLICK_COUNT, params, response -> {
             Log.d(TAG, "SetBookingClickCount response: " + response.toString());
             /*try {
                 if (response.getBoolean("status") && response.getJSONObject("msg").getBoolean("vendor_profile_complete_status")) {

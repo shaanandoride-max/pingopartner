@@ -48,7 +48,7 @@ import java.util.Map;
 
 public class MultiLanguageApp extends OpenAds {
 
-    public static final String TAG = MultiLanguageApp.class.getSimpleName();
+    public static final String TAG = "MultiLanguageAppData";
 
     private RequestQueue mRequestQueue;
 
@@ -311,11 +311,11 @@ public class MultiLanguageApp extends OpenAds {
 
         params.put("get_mob", "anything");
 
-        Log.e("TAG", "fetchSupportData: " + params);
+        Log.e(TAG, "fetchSupportData: " + params);
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.AdsSettings, params, response -> {
-            Log.d("TAG", response.toString());
+            Log.d(TAG, response.toString());
 
             try {
                 boolean status = response.getBoolean("status");

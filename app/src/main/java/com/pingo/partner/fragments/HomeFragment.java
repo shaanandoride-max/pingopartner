@@ -160,7 +160,7 @@ public class HomeFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
         activity = getActivity();
 
-        session = new Session(getActivity());
+        session = new Session(requireActivity());
 
         if (getArguments() != null) {
             try {
@@ -390,6 +390,12 @@ public class HomeFragment extends Fragment {
         setProfileStages();
         return view;
     }
+
+    public void refreshWithNewLocation() {
+        // Optionally, reload nearby bookings or refresh lists
+        getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+    }
+
 
     @SuppressLint("SetTextI18n")
     private void setProfileStages(){
@@ -699,11 +705,16 @@ public class HomeFragment extends Fragment {
 
 
 
+    @SuppressLint("NotifyDataSetChanged")
     private void getBookingList(String string) {
+        listLayout.setVisibility(View.GONE);
+        if (refreshLayout != null) {
+            refreshLayout.setRefreshing(true);
+        }
         bookingModels.clear();
         listCount = 0;
         bookingAdapter.notifyDataSetChanged();
-        BaseUrl.showProgressDialog(progressDialog);
+//        BaseUrl.showProgressDialog(progressDialog);
         getOtherAppsUrlLiat();
 
         String tag_json_obj = "json_login_req";
@@ -1029,7 +1040,11 @@ public class HomeFragment extends Fragment {
 
     @SuppressLint("NotifyDataSetChanged")
     private void getLeadsBookingList(String id) {
-        BaseUrl.showProgressDialog(progressDialog);
+        listLayout.setVisibility(View.GONE);
+//        BaseUrl.showProgressDialog(progressDialog);
+        if (refreshLayout != null) {
+            refreshLayout.setRefreshing(true);
+        }
         bookingModels.clear();
         listCount = 0;
         bookingAdapter.notifyDataSetChanged();
@@ -1134,15 +1149,22 @@ public class HomeFragment extends Fragment {
                     setListAdapter();
                     Log.e(TAG, "Status is false: " + response.getString("msg"));
                 }
+
             } catch (JSONException e) {
                 setListAdapter();
                 e.printStackTrace();
                 Log.e(TAG, "JSON Parsing error: " + e.getMessage());
             }
+            if (refreshLayout != null) {
+                refreshLayout.setRefreshing(false);
+            }
         }, error -> {
             setListAdapter();
             error.printStackTrace();
             Log.d(TAG, "Volley Error: " + error.getMessage());
+            if (refreshLayout != null) {
+                refreshLayout.setRefreshing(false);
+            }
            /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
             }*/

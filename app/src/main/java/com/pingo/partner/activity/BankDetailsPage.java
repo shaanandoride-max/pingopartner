@@ -80,7 +80,13 @@ public class BankDetailsPage extends AppCompatActivity {
             e.printStackTrace();
         }
 
-        if (!session.getUserDetails().get(Session.BANK_NAME).equalsIgnoreCase("null")) {
+        Log.d(TAG, "BANK_NAME: " + session.getUserDetails().get(Session.BANK_NAME));
+        Log.d(TAG, "BENIFICIARY_NAME: " + session.getUserDetails().get(Session.BENIFICIARY_NAME));
+        Log.d(TAG, "ACCOUNT_NUMBER: " + session.getUserDetails().get(Session.ACCOUNT_NUMBER));
+        Log.d(TAG, "IFSC_CODE: " + session.getUserDetails().get(Session.IFSC_CODE));
+        Log.d(TAG, "UPIID: " + session.getUserDetails().get(Session.UPIID));
+
+        if (!Objects.requireNonNull(session.getUserDetails().get(Session.BANK_NAME)).equalsIgnoreCase("null")) {
             binding.bankname.setText(session.getUserDetails().get(Session.BANK_NAME));
         }
 

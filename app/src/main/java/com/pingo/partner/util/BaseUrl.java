@@ -1357,12 +1357,14 @@ public class BaseUrl {
 
                         String login_key = jsonArray.getString("login_key");
                         Intent anotherLogin = new Intent(context, MainActivity.class);
-                        if (!login_key.isEmpty() && !login_key.equalsIgnoreCase("null")
-                                && !login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY))){
+
+                        if ((!login_key.isEmpty() && !login_key.equalsIgnoreCase("null")
+                                && !login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY)))) {
                             anotherLogin = new Intent(context, AnotherLogin.class);
                         }
+
                         if (!isCheck || (!login_key.isEmpty() && !login_key.equalsIgnoreCase("null")
-                                && !login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY)))){
+                                && !login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY)))) {
                             context.finish();
                             context.startActivity(anotherLogin);
                         }

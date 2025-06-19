@@ -416,7 +416,7 @@
                              android:layout_height="wrap_content"
                              android:layout_marginStart="10dp"
                              android:layout_weight="1"
-                             android:backgroundTint="@color/blue"
+                             android:backgroundTint="@color/sky_blue"
                              android:contentDescription="Call Icon"
                              android:gravity="center"
                              android:padding="2dp"
