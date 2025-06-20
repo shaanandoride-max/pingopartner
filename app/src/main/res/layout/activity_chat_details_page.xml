@@ -394,7 +394,7 @@
                                 android:layout_marginBottom="10dp"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
-                                android:visibility="gone">
+                                android:visibility="visible">
 
                                 <LinearLayout
                                     android:id="@+id/booking_price_layout"
@@ -508,7 +508,7 @@
                                 android:text="Share Details"
                                 android:textAllCaps="false"
                                 android:textSize="@dimen/_16ssp"
-                                android:visibility="visible"
+                                android:visibility="gone"
                                 app:cornerRadius="24dp"
                                 app:elevation="@dimen/_8sdp" />
 
@@ -516,6 +516,7 @@
                                 android:id="@+id/assign_payment_layout"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:visibility="gone"
                                 android:orientation="vertical">
 
                                 <EditText

@@ -837,6 +837,9 @@ public class CabZBookingDetails extends AppCompatActivity {
             finish();
         });
 
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(view1 -> dialog.dismiss());
+
         dialog.show();
     }
 

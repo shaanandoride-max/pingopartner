@@ -133,7 +133,9 @@ public class Membership extends BaseActivity implements PaymentResultListener {
         recycler.addItemDecoration(new VerticalSpaceItemDecoration(15));
         recycler.setAdapter(membershipAdapter);
 
-        Admob.setBanner(this,findViewById(R.id.banner));
+        if (Constant.getString(Membership.this, Session.MEMBERSHIP_ADS_STATUS).equalsIgnoreCase("1")) {
+            Admob.setBanner(this, findViewById(R.id.banner));
+        }
 
         setToolBar(toolbar);
         getData();
@@ -217,29 +219,31 @@ public class Membership extends BaseActivity implements PaymentResultListener {
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
-        params.put("get_memberships", "anything");
-        params.put("vendor_id", Constant.getString(Membership.this, Session.VENDOR_ID));
+        params.put("get_plan", "anything");
         Log.e(TAG, "getData: params : " + params);
 
         @SuppressLint("NotifyDataSetChanged")
-        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.MEMBERSHIP, params,
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.GET_PLANS, params,
                 response -> {
                     Log.e(TAG, "MEMBERSHIP getData: " + response);
                     try {
                         boolean status = response.getBoolean("status");
                         if (status) {
-                            JSONArray jsonArray = response.getJSONArray("0");
+                            JSONArray jsonArray = response.getJSONObject("msg").getJSONArray("items");
                             for (int i = 0; i < jsonArray.length(); i++) {
                                 JSONObject jsonObject = jsonArray.getJSONObject(i);
                                 MembershipModel model = new MembershipModel();
                                 model.setId(jsonObject.getString("id"));
-                                model.setMembership_name(jsonObject.getString("name"));
-                                model.setPrice(jsonObject.getString("price"));
-                                model.setduration(jsonObject.getString("duration"));
-                                model.setDescription(jsonObject.getString("description"));
-                                model.setGst_status(jsonObject.getString("gst"));
-                                model.setGst_amount(jsonObject.getString("gst_amount"));
-                                model.setStatus(jsonObject.getString("status"));
+                                model.setduration(jsonObject.getString("period"));
+
+                                JSONObject dataSet = jsonObject.getJSONObject("item");
+                                model.setMembership_name(dataSet.getString("name"));
+                                model.setPrice(String.valueOf(Integer.parseInt(dataSet.getString("amount")) / 100));
+
+                                model.setDescription(dataSet.getString("description"));
+                                /*model.setGst_status(jsonObject.getString("gst"));
+                                model.setGst_amount(jsonObject.getString("gst_amount"));*/
+                                model.setStatus(dataSet.getString("active"));
                                 list.add(model);
                             }
                         }
@@ -249,7 +253,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
                     membershipAdapter.notifyDataSetChanged();
                     BaseUrl.hideProgressDialog(progressDialog);
                 }, error -> {
-            Log.e("Volley", "" + error);
+            Log.e(TAG, "Volley " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -334,24 +338,13 @@ public class Membership extends BaseActivity implements PaymentResultListener {
         }
     }
 
-    public void getPaymentMethod(String name, String amount, String email, String phone, String key, String description, String id, String duration, String orderId) {
+    public void getPaymentMethod(String name, String amount, String email, String phone,
+                                 String key, String description, String id, String duration,
+                                 String subscriptionId, String startDate, String endDate) {
         memberShipPlanAmount = amount;
         membership_id = id;
-        Calendar cal = Calendar.getInstance();
-        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        start_datetime = format.format(cal.getTime());
-        try{
-            if(duration.split(" ")[1].equalsIgnoreCase("Month") || duration.split(" ")[1].equalsIgnoreCase("Months")){
-                cal.add(Calendar.MONTH, Integer.parseInt(duration.split(" ")[0]));
-            }else if(duration.split(" ")[1].equalsIgnoreCase("Year") || duration.split(" ")[1].equalsIgnoreCase("Years")){
-                cal.add(Calendar.YEAR, Integer.parseInt(duration.split(" ")[0]));
-            }
-        } catch (NumberFormatException e) {
-
-            Log.e(TAG, "\n\n\n\n\ngetPaymentMethod: "+ " ERRORRR : " + e );
-            e.printStackTrace();
-        }
-        end_datetime =  format.format(cal.getTime());
+        start_datetime = startDate;
+        end_datetime =  endDate;
         Log.e(TAG, "\n\n\n\n\ngetPaymentMethod: "+ "Start : " + start_datetime + " End : " + end_datetime );
 
         final Checkout co = new Checkout();
@@ -366,7 +359,9 @@ public class Membership extends BaseActivity implements PaymentResultListener {
             options.put("currency", "INR");
 
             options.put("amount", amount);
-            options.put("order_id", orderId);
+//            options.put("order_id", orderId);
+
+            options.put("subscription_id", subscriptionId);
 
             JSONObject preFill = new JSONObject();
 

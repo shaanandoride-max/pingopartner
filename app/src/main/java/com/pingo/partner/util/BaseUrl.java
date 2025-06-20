@@ -84,6 +84,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -126,6 +127,7 @@ public class BaseUrl {
     public static final String POST_BOOKING = BASE_URL + "post_booking.php";
     public static final String POST_BOOKING_EDIT = BASE_URL + "post_booking_edit.php";
     public static final String MEMBERSHIP = BASE_URL + "get_membership.php";
+    public static final String GET_PLANS = BASE_URL + "get_plans.php";
     public static final String VENDOR_ACTIVITY = BASE_URL + "vendor_activity.php";
     public static final String ITEM_MEMBERSHIP = BASE_URL + "get_items_membership.php";
     public static final String SUPPORT_DETAILS =  BASE_URL + "vendor_support.php";
@@ -142,6 +144,7 @@ public class BaseUrl {
     public static final String GOOGLE_API_KEY = BASE_URL + "google_api_key.php";
     public static final String oneSignalId = BASE_URL + "onesignal_id.php";
     public static final String razorpayOrder = BASE_URL + "razorpay.php";
+    public static final String createSubscription = BASE_URL + "create_subscription.php";
     public static final String GET_CITY = BASE_URL + "get_vendor_city.php";
     public static final String get_version = BASE_URL + "get_version.php";
     public static final String AdsSettings = BASE_URL + "admob.php";
@@ -151,6 +154,7 @@ public class BaseUrl {
     public static final String App_rating = BASE_URL + "app_rating.php";
     public static final String Manage_city = BASE_URL + "manage_city.php";
     public static final String Leads_contact_count = BASE_URL + "leads_contact_count.php";
+    public static final String Booking_contact_click_count = BASE_URL + "booking_contact_click_count.php";
     public static final String  CONTACT_COUNT = BASE_URL + "contact_count.php";
     public static final String  FAILED_TRANSACTION = BASE_URL + "failed_transaction.php";
 
@@ -623,6 +627,18 @@ public class BaseUrl {
         return city != null && !city.matches("\\d+");
 
     }
+
+    public static String formatTimestamp(long timestampInSeconds, String pattern) {
+        // Convert timestamp (in seconds) to milliseconds
+        Date date = new Date(timestampInSeconds * 1000L);
+
+        // Create formatter with desired pattern
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern, Locale.getDefault());
+        formatter.setTimeZone(TimeZone.getDefault()); // Adjust to local time zone if needed
+
+        return formatter.format(date);
+    }
+
 
     public static String convertDateFormat(String date, String inputFormat, String outputFormat) {
         String changedDate = "";
@@ -1357,6 +1373,7 @@ public class BaseUrl {
 
                         String login_key = jsonArray.getString("login_key");
                         Intent anotherLogin = new Intent(context, MainActivity.class);
+                        anotherLogin.putExtra("appOpen", true);
 
                         if ((!login_key.isEmpty() && !login_key.equalsIgnoreCase("null")
                                 && !login_key.equalsIgnoreCase(Constant.getString(context, Session.LOGIN_KEY)))) {

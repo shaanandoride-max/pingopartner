@@ -70,58 +70,68 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
         holder.planName.setBackgroundResource(colorResId);
 
         holder.planDuration.setText(list.getDuration());
-        if (list.getGst_status().equals("1")) {
+
+        /*if (list.getGst_status().equals("1")) {
             int GST = Integer.parseInt(list.getGst_amount());
             holder.price.setText(list.getPrice() + " + " + GST + " % GST");
         }else{
             holder.price.setText(list.getPrice());
-        }
+        }*/
+
+        holder.price.setText(list.getPrice());
+
         holder.validity.setText(list.getduration());
         mList.get(position).getduration();
         String[] descriptions = mList.get(position).getDescription();
         setDescription(descriptions, holder);
 
         holder.buy.setOnClickListener(view1 -> {
-            if (list.getGst_status().equals("1")) {
+            /*if (list.getGst_status().equals("1")) {
                 int GST = Integer.parseInt(list.getGst_amount());
                 int GSTAmount = (GST*(Integer.parseInt(list.getPrice())))/100;
                 ActualPrice=  GSTAmount+Integer.parseInt(list.getPrice());
             }else{
                 ActualPrice=  Integer.parseInt(list.getPrice());
-            }
+            }*/
+
+            ActualPrice =  Integer.parseInt(list.getPrice());
 
             session = new Session(context);
             if (session.isLogin(Constant.IS_LOGIN)) {
 
                 String tag_json_obj = "json_login_req";
                 Map<String, String> params = new HashMap<String, String>();
-                params.put("anything", "1");
+                params.put("create_subscription", "create_subscription");
+                params.put("plan_id", list.getId());
                 params.put("amount", String.valueOf(ActualPrice));
+                params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
 
                 /////////GETTING RAZORPAY KEY/////////////
                 CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
-                        BaseUrl.razorpayOrder, params, response -> {
+                        BaseUrl.createSubscription, params, response -> {
                     Log.d(TAG, "response" + response.toString());
                     try {
                         // Parse the response string into a JSONObject
-                        JSONObject responseObject = new JSONObject(String.valueOf(response));
+                        /*JSONObject responseObject = new JSONObject(String.valueOf(response));
                         if (responseObject.getJSONObject("orders").has("error")){
                             Log.d(TAG, "attemptWallet response error");
                             Constant.showToast(context, "Server not responding, please try after some time", 1);
                             BaseUrl.transactionFailed(TAG, context, String.valueOf(ActualPrice), "Membership",  "razorpay key not working");
                             return;
-                        }
+                        }*/
 
                         boolean status = response.getBoolean("status");
                         if (status) {
 
                             // Get the "orders" JSONObject from the response
-                            JSONObject ordersObject = responseObject.getJSONObject("orders");
+                            JSONObject ordersObject = response.getJSONObject("msg");
 
                             // Extract the "id" field from the "orders" object
-                            String orderId = ordersObject.getString("id");
-                            ordersObject.getString("amount");
-                            GetApiKey(mList.get(position).getPrice(), mList.get(position).getId(), mList.get(position).getMembership_name(), mList.get(position).getduration(),orderId);
+                            String subscriptionId = ordersObject.getString("id");
+                            String startDate = BaseUrl.formatTimestamp(Long.parseLong(ordersObject.getString("start_at")), "yyyy-MM-dd HH:mm:ss");
+                            String endDate = BaseUrl.formatTimestamp(Long.parseLong(ordersObject.getString("end_at")), "yyyy-MM-dd HH:mm:ss");
+                            GetApiKey(String.valueOf(ActualPrice), mList.get(position).getId(), mList.get(position).getMembership_name(),
+                                    mList.get(position).getduration(), subscriptionId, startDate, endDate);
                         } else {
                             Constant.showToast(context, "Something went wrong... Please Try Again Later!", 1);
                         }
@@ -129,10 +139,7 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
                         e.printStackTrace();
                     }
                 }, error -> {
-                    VolleyLog.d("TAG", "Error: " + error.getMessage());
-                    if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                        Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                    }
+                    Log.d(TAG, "Volley Error: " + error.getMessage());
                 });
                 jsonObjReq.setRetryPolicy(new
                         DefaultRetryPolicy(
@@ -156,7 +163,8 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
         });
     }
 
-    private void GetApiKey(final String Amount, final String id, final String Name, final String duration, String orderId) {
+    private void GetApiKey(final String Amount, final String id, final String Name,
+                           final String duration, String subscriptionId, String startDate, String endDate) {
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("anything", "anything");
@@ -177,7 +185,7 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
                                 rzr_pay_key,
                                 "Payment For " + Name + " Membership(" + duration + ")",
                                 id,
-                                duration, orderId);
+                                duration, subscriptionId, startDate, endDate);
                     } else Constant.showToast(context, "Something went wrong...", 1);
                 } else {
                     Constant.showToast(context, "Something went wrong... Please Try Again Later!", 1);

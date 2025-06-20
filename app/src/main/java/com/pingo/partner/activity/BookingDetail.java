@@ -38,8 +38,10 @@ import androidx.core.content.ContextCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
+import com.android.volley.ParseError;
 import com.android.volley.Request;
 import com.android.volley.Response;
+import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
@@ -1650,6 +1652,9 @@ public class BookingDetail extends BaseActivity {
             finish();
         });
 
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(view1 -> dialog.dismiss());
+
         dialog.show();
     }
 
@@ -1833,7 +1838,7 @@ public class BookingDetail extends BaseActivity {
                             JSONArray jsonArray = response.getJSONArray("0");
                             for (int i = 0; i < jsonArray.length(); i++) {
                                 JSONObject jsonObject = jsonArray.getJSONObject(i);
-                                if (isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Bookings") ||
+                                if (isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Booking Accept") ||
                                         !isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Leads booking")) {
                                     if (jsonObject.getString("status").equalsIgnoreCase("1")) {
                                         Log.d(TAG, "checkMemberShipStatus: "+" isPingoBooking: "+isPingoBooking+" type "+jsonObject.getString("name"));
@@ -1848,12 +1853,14 @@ public class BookingDetail extends BaseActivity {
                             checkActiveMemberShipStatus(bookingModel, checkType, isPingoBooking);
                         } else {
                             if (checkType.equalsIgnoreCase("0")){
+                                bookingContactCount(bookingModel.getId(), "1", "0");
                                 Intent intent = new Intent(BookingDetail.this, ChatDetailsPage.class);
                                 intent.putExtra("receiverId", bookingModel.getPost_by_id());
                                 intent.putExtra("bookingId", bookingModel.getId());
                                 intent.putExtra("userName", bookingModel.getPost_by_name());
                                 context.startActivity(intent);
                             }else if (checkType.equalsIgnoreCase("1")){
+                                bookingContactCount(bookingModel.getId(), "0", "1");
                                 BaseUrl.call(BookingDetail.this, bookingModel.getContact());
                             }else if (checkType.equalsIgnoreCase("2")){
                                 BaseUrl.call(BookingDetail.this, bookingModel.getPost_vendor_contact());
@@ -1875,6 +1882,50 @@ public class BookingDetail extends BaseActivity {
                 1000 * 30,
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    public void bookingContactCount(String bookingId, String ChatClickCountStatus, String callCountStatus) {
+        String tag_json_obj = "json_leadsContactCount_req";
+        Map<String, String> params = new HashMap<String, String>();
+
+        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+        params.put("booking_id", bookingId);
+        params.put("chat", ChatClickCountStatus);
+        params.put("call", callCountStatus);
+
+        Log.e(TAG, "fetchSupportData: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.Booking_contact_click_count, params, response -> {
+            Log.d(TAG, response.toString());
+
+            try {
+                response.getBoolean("status");
+                response.getJSONObject("msg");
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            VolleyLog.d("TAG", "Error: " + error.getLocalizedMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
+            }
+            if (error instanceof ServerError) {
+                VolleyLog.d("TAG", "Error: server Error");
+            }
+            if (error instanceof ParseError) {
+                VolleyLog.d("TAG", "Error: ParseError Error");
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 

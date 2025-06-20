@@ -37,7 +37,7 @@
             android:visibility="visible">
 
             <RadioButton
-                android:id="@+id/postBooking"
+                android:id="@+id/myBooking"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -47,12 +47,12 @@
                 android:fontFamily="@font/roboto_slab_bold"
                 android:gravity="center"
                 android:maxLines="1"
-                android:text="Post Bookings"
+                android:text="Received"
                 android:textColor="@color/radiobuttoncolor2"
                 android:textSize="14sp" />
 
             <RadioButton
-                android:id="@+id/myBooking"
+                android:id="@+id/postBooking"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -62,7 +62,7 @@
                 android:fontFamily="@font/roboto_slab_bold"
                 android:gravity="center"
                 android:maxLines="1"
-                android:text="Received"
+                android:text="Post Bookings"
                 android:textColor="@color/radiobuttoncolor2"
                 android:textSize="14sp" />
 

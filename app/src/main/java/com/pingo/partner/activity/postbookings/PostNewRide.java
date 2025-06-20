@@ -97,7 +97,7 @@ public class PostNewRide extends BaseActivity {
     EditText et_pickup_time;
     EditText et_drop_date;
     EditText et_drop_time;
-    private RadioButton rbQuote;
+//    private RadioButton rbQuote;
     DatePickerDialog datePickerDialog;
     String response;
     String parsedDistance;
@@ -126,7 +126,7 @@ public class PostNewRide extends BaseActivity {
     private String GoogleAPIKEY;
     LinearLayout llCityLayout, llPackage;
     private String selectedCityId = "", selctedpackageId = "";
-    private Spinner CitySpinner, PackageSpinner;
+    private Spinner CitySpinner, PackageSpinner, amountCondition;
     private ArrayList<String> cityArrayList = new ArrayList();
     private final ArrayList<String> packgeArrayList = new ArrayList();
 
@@ -177,13 +177,13 @@ public class PostNewRide extends BaseActivity {
         chatButton = findViewById(R.id.chatButton);
         llCityLayout = findViewById(R.id.llCityLayout);
         llPackage = findViewById(R.id.llPackage);
+        this.amountCondition = findViewById(R.id.amountCondition);
         this.CitySpinner = findViewById(R.id.citySpinner);
         this.PackageSpinner = findViewById(R.id.packageSpinner);
         this.et_pick_up_address = findViewById(R.id.et_pick_address);
         this.et_reciver_address = findViewById(R.id.et_reciver_address);
         RadioButton rbAmount = findViewById(R.id.rbAmount);
-        this.rbQuote = findViewById(R.id.rbQuote);
-        this.rbQuote = findViewById(R.id.rbQuote);
+//        this.rbQuote = findViewById(R.id.rbQuote);
         this.llPriceSection = findViewById(R.id.llPriceSection);
         this.moreReceivingAddressBtn = findViewById(R.id.moreReceivingAddressBtn);
         this.multiReceivingAddressLayout = findViewById(R.id.multiReceivingAddressLayout);
@@ -294,18 +294,18 @@ public class PostNewRide extends BaseActivity {
                 Constant.showToast(activity, "Parking Required", 0);
                 return;
             }
-            if (TextUtils.isEmpty(tax) || Objects.equals(tax, "-1")) {
+            /*if (TextUtils.isEmpty(tax) || Objects.equals(tax, "-1")) {
                 et_tax.performClick();
                 Constant.showToast(activity, "Tax Required", 0);
                 return;
-            }
+            }*/
             if (TextUtils.isEmpty(toll_Tax) || Objects.equals(toll_Tax, "-1")) {
                 et_toll_Tax.performClick();
                 Constant.showToast(activity, "Toll Tax Required", 0);
                 return;
             }
 
-            if (!rbQuote.isChecked()) {
+            if (amountCondition.getSelectedItem().toString().equalsIgnoreCase("Amount")) {
                 if (TextUtils.isEmpty(et_price.getText().toString())) {
                     et_price.setError("Price Required!");
                     Constant.showToast(activity, "Missing Field Required!!Required", 0);
@@ -506,15 +506,35 @@ public class PostNewRide extends BaseActivity {
             }
         });
 
-        rbQuote.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        ArrayAdapter adapter1 = ArrayAdapter.createFromResource(this, R.array.price_conditions, R.layout.spinner_item_old);
+        adapter1.setDropDownViewResource(R.layout.spinner_dropdown_item);
+        amountCondition.setAdapter(adapter1);
+
+        amountCondition.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+                if (i == 0) {
+                    llPriceSection.setVisibility(View.VISIBLE);
+                } else {
+                    llPriceSection.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
+
+       /* rbQuote.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 if (isChecked) {
                     llPriceSection.setVisibility(View.GONE);
-                    contactButtonCheck.setVisibility(View.VISIBLE);
+//                    contactButtonCheck.setVisibility(View.VISIBLE);
                 }
             }
-        });
+        });*/
 
         rbAmount.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -610,12 +630,29 @@ public class PostNewRide extends BaseActivity {
             date2 = bookingModel.getPickup_date();
         }
 
+         /*// condition in case of edit
+        if (bookingModel != null && bookingModel.getAmount_condition().equalsIgnoreCase("Quote Best Price")) {
+            amountCondition.setSelection(1);
+        } else {
+            amountCondition.setSelection(0);
+        }*/
+
         if (bookingModel.getPrice() != null && !bookingModel.getPrice().trim().isEmpty() &&
                 !bookingModel.getPrice().equalsIgnoreCase("0")) {
             et_price.setText(bookingModel.getPrice());
             et_commission.setText(bookingModel.getAdmin_commission());
+            try {
+                amountCondition.setSelection(0);
+            } catch (Exception e) {
+//                throw new RuntimeException(e);
+            }
         } else {
-            rbQuote.setChecked(true);
+            try {
+                amountCondition.setSelection(1);
+            } catch (Exception e) {
+//                throw new RuntimeException(e);
+            }
+//            rbQuote.setChecked(true);
             if (bookingModel.getChat_btn() != null && bookingModel.getChat_btn().equalsIgnoreCase("true") &&
                     bookingModel.getCall_btn() != null && bookingModel.getCall_btn().equalsIgnoreCase("true")) {
                 callChatButton.setChecked(true);

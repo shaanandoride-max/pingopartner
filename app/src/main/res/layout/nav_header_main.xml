@@ -168,7 +168,7 @@
                         </LinearLayout>
 
 
-                        <com.skydoves.androidribbon.ShimmerRibbonView
+                        <!--<com.skydoves.androidribbon.ShimmerRibbonView
                             android:id="@+id/membership_ribbon"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -184,8 +184,7 @@
                             app:shimmer_ribbon_padding_top="@dimen/_5sdp"
                             app:shimmer_ribbon_text="Membership"
                             app:shimmer_ribbon_textColor="@android:color/white"
-                            app:shimmer_ribbon_textStyle="bold" />
-
+                            app:shimmer_ribbon_textStyle="bold" />-->
 
                     </LinearLayout>
 
@@ -257,6 +256,18 @@
 
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/membership_ribbon"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_margin="10dp"
+                    android:gravity="center_horizontal"
+                    android:background="@drawable/gradient_bg"
+                    android:text="Upgrade to premium user"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:visibility="visible" />
 
             </LinearLayout>
         </FrameLayout>

@@ -20,6 +20,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -42,6 +43,7 @@ import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.LocaleManager;
 import com.pingo.partner.util.MultiLanguageApp;
+import com.skydoves.androidribbon.ShimmerRibbonView;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -587,7 +589,7 @@ public class MyProfilePage extends AppCompatActivity {
 
         findViewById(R.id.headerLayout);
 
-        findViewById(R.id.membership_ribbon);
+        TextView membership_ribbon = findViewById(R.id.membership_ribbon);
         CircleImageView profileImage = findViewById(R.id.ivProfilePic);
 
         username.setText(session.getUserDetails().get(Session.FULL_NAME));
@@ -596,6 +598,8 @@ public class MyProfilePage extends AppCompatActivity {
         wallet.setText(getString(R.string.wallet_balance) + session.getUserDetails().get(Session.WALLET_AMOUNT));
 
         if (session.getString(Session.MEMBERSHIP).equalsIgnoreCase("0")) {
+            profileImage.setBorderColor(ContextCompat.getColor(MyProfilePage.this, android.R.color.transparent));
+
             username.setTextColor(Color.parseColor(getString(R.color.black)));
             user_id.setTextColor(Color.parseColor(getString(R.color.black)));
             company_name.setTextColor(Color.parseColor(getString(R.color.black)));
@@ -603,13 +607,21 @@ public class MyProfilePage extends AppCompatActivity {
             days_left_tv.setTextColor(Color.parseColor(getString(R.color.black)));
             leftDaysString.setTextColor(Color.parseColor(getString(R.color.black)));
 
-//            membership_ribbon.setVisibility(View.GONE);
+            membership_ribbon.setVisibility(View.VISIBLE);
+            membership_ribbon.setOnClickListener(view -> {
+                overridePendingTransition(R.anim.enter, R.anim.exit);
+                Constant.goToNextActivity(activity, Membership.class);
+                onPause();
+            });
             line.setVisibility(View.GONE);
             leftDaysLayout.setVisibility(View.GONE);
             memberShipBackground.setVisibility(View.GONE);
 
 //            headerLayout.setBackgroundColor(Color.parseColor(getString(R.color.white)));
         } else {
+            membership_ribbon.setVisibility(View.GONE);
+
+            profileImage.setBorderColor(ContextCompat.getColor(MyProfilePage.this, R.color.yellow));
             username.setTextColor(Color.parseColor(getString(R.color.white)));
             user_id.setTextColor(Color.parseColor(getString(R.color.white)));
             company_name.setTextColor(Color.parseColor(getString(R.color.white)));

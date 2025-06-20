@@ -232,10 +232,10 @@ public class MainActivity extends AppCompatActivity {
                     active = chatFragment;
                     return true;
 
-                case R.id.accept_menu:
-                   /* Intent intent = new Intent(MainActivity.this, AllBookingActivity.class);
+                /*case R.id.accept_menu:
+                   *//* Intent intent = new Intent(MainActivity.this, AllBookingActivity.class);
                     startActivity(intent);
-                    finish();*/
+                    finish();*//*
                     loadFragment(getString(R.string.accept));
                     if (!accecptClicked) {
                         fm.beginTransaction().add(R.id.content_frame, accecptFragment).show(accecptFragment).hide(active).commit();
@@ -246,7 +246,7 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
                     active = accecptFragment;
-                    return true;
+                    return true;*/
 
                 case R.id.nav_profile:
                     Intent intent = new Intent(MainActivity.this, AllBookingActivity.class);
@@ -634,7 +634,6 @@ public class MainActivity extends AppCompatActivity {
                 Log.d(TAG, "fragmentName: "+fragmentName);
                 if (fragmentName != null) {
                     if (fragmentName.equalsIgnoreCase("new")) {
-                        speed_dial_main_activity.setVisibility(View.VISIBLE);
                         loadFragment("New Bookings");
                         if (!newClicked) {
                             fm.beginTransaction().add(R.id.content_frame, newFragment).show(newFragment).hide(active).commit();
@@ -674,7 +673,7 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }
                         active = accecptFragment;
-                        bottomNavigationView.getMenu().findItem(R.id.accept_menu).setChecked(true);
+//                        bottomNavigationView.getMenu().findItem(R.id.accept_menu).setChecked(true);
                     } else if (fragmentName.equalsIgnoreCase("complete")) {
                         loadFragment("Complete Bookings");
                         if (!completeClicked) {
@@ -698,11 +697,13 @@ public class MainActivity extends AppCompatActivity {
                         }
                         active = rejectFragment;
                     }else {
+                        speed_dial_main_activity.setVisibility(View.VISIBLE);
                         fm.beginTransaction().hide(active).show(homeFragment).commit();
                         active = homeFragment;
                         loadFragment(getResources().getString(R.string.pending1));
                     }
                 }else {
+                    speed_dial_main_activity.setVisibility(View.VISIBLE);
                     fm.beginTransaction().hide(active).show(homeFragment).commit();
                     active = homeFragment;
                     loadFragment(getResources().getString(R.string.pending1));
@@ -946,7 +947,7 @@ public class MainActivity extends AppCompatActivity {
         params.put("get_booking", "fetch");
         params.put("updated_api_booking", "anything");
         params.put("vendor_id", session.getString(Session.VENDOR_ID));
-        Log.e("MAIN", "setNewBookingBadge: " + params);
+        Log.e(TAG, "setNewBookingBadge: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.BOOKING_API, params, response -> {
             try {
                 int Count = 0;
@@ -986,8 +987,10 @@ public class MainActivity extends AppCompatActivity {
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_notification", "get_notification");
+        Log.d(TAG, "setNewNotifBadge params : "+params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.GET_NOTIFICATION, params, response -> {
             try {
+                Log.d(TAG, "setNewNotifBadge response : "+response);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -1007,8 +1010,8 @@ public class MainActivity extends AppCompatActivity {
                             session.setInt(Session.LAST_NOTI_SEEN, Integer.parseInt(jsonObject.getString("id")));
                         }
                     }
-                    Log.e("NOTI", "NOTI SEEN: " + LAST_NOTI_SEEN);
-                    Log.e("NOTI", "NOTI UnSEEN: " + Last_Noti_Unseen);
+                    Log.e(TAG, "NOTI SEEN: " + LAST_NOTI_SEEN);
+                    Log.e(TAG, "NOTI UnSEEN: " + Last_Noti_Unseen);
                     /*if (LAST_NOTI_SEEN != Last_Noti_Unseen)
                         bottomNavigationView.getOrCreateBadge(R.id.inbox_menu).setNumber(Count);*/
                 }
@@ -1017,7 +1020,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }, error -> {
             error.printStackTrace();
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            Log.d(TAG, "Volley Error: " + error.getMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(MainActivity.this, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -1173,6 +1176,10 @@ public class MainActivity extends AppCompatActivity {
             dialog.dismiss();
             finishAffinity();
         });
+
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(view1 -> dialog.dismiss());
+
         dialog.show();
     }
 

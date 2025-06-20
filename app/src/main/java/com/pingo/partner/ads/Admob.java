@@ -42,6 +42,8 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.pingo.partner.helper.Pref;
 import com.pingo.partner.util.Constants;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -50,6 +52,9 @@ public class Admob {
 
 
     public static InterstitialAd mInterstitialAd;
+
+    public static Map<Integer, NativeAd> adCache = new HashMap<>();
+
 
 
     public static void setBanner(Activity context, LinearLayout bannerContainer) {
@@ -469,6 +474,7 @@ public class Admob {
         adLoader.loadAd(new AdRequest.Builder().build());
 
     }
+
 
     public static void setAdmobNative(NativeAd nativeAd, NativeAdView adView) {
 

@@ -38,8 +38,14 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
 
     private OnPayButtonClickListener listener;
     BookingModel bookingModel;
+    boolean chatStatus = true;
 
-    public ChatListAdapter(Context context, ArrayList<ChatItemModel> list, OnPayButtonClickListener listener, ImageView viewImage, ImageView viewImageCrossIcon) {
+    public void setChatStatus(boolean chatStatus) {
+        this.chatStatus = chatStatus;
+    }
+
+    public ChatListAdapter(Context context, ArrayList<ChatItemModel> list, OnPayButtonClickListener listener,
+                           ImageView viewImage, ImageView viewImageCrossIcon) {
         this.context = context;
         this.list = list;
         this.listener = listener;
@@ -112,7 +118,7 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
             ChatImageAdapter adapter = new ChatImageAdapter(context, paths, viewImage, viewImageCrossIcon);
             holder.senderRecyclerView.setAdapter(adapter);
 
-            if (!paths.isEmpty()){
+            if (chatStatus && !paths.isEmpty()){
                 holder.shareImageButton.setVisibility(View.VISIBLE);
                 holder.shareImageButton.setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -159,7 +165,9 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
                         holder.receiverPaidText.setText("Booking accepted by: " + bookingModel.getFull_name());
                     }
                 }else {
-                    holder.payButton.setVisibility(View.VISIBLE);
+                    if (chatStatus) {
+                        holder.payButton.setVisibility(View.VISIBLE);
+                    }else {holder.payButton.setVisibility(View.GONE);}
                 }
                 // Handle payButton click
                 holder.payButton.setOnClickListener(v -> {
@@ -198,7 +206,8 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
         TextView senderMessage, senderTime, receiverMessage, receiverTime, receiverPaidText,senderPaidText;
         LinearLayout senderLayout, receiverLayout;
         RecyclerView senderRecyclerView, receiverRecyclerView;
-        MaterialButton payButton, shareImageButton, shareContentButton;
+        MaterialButton payButton;
+        ImageView shareImageButton, shareContentButton;
         public ChatViewHolder(@NonNull View itemView) {
             super(itemView);
 

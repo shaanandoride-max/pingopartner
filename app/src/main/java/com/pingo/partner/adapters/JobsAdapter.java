@@ -17,6 +17,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -171,6 +172,9 @@ public class JobsAdapter extends RecyclerView.Adapter<JobsAdapter.ViewHolder> {
             dialog.cancel();
             Constant.goToNextActivity(context, Membership.class);
         });
+
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(view1 -> dialog.dismiss());
 
         dialog.show();
     }

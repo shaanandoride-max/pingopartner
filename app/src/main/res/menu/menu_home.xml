@@ -15,10 +15,10 @@
         android:icon="@drawable/chat"
         android:title="@string/chat" />
 
-    <item
+    <!--<item
         android:id="@+id/accept_menu"
         android:icon="@drawable/accepted"
-        android:title="@string/accept" />
+        android:title="@string/accept" />-->
 
     <item
         android:id="@+id/nav_profile"

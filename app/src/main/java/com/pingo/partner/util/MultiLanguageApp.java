@@ -333,14 +333,19 @@ public class MultiLanguageApp extends OpenAds {
                             Constants.ADMOB_NATIVE_AD = data.getString("google_native_unit_id");
                             Constants.ADMOB_OPEN_AD = data.getString("google_open_id");
 
-                            /*// test keys or ides
+                           /* // test keys or ides
                             Constants.ADMOB_BANNER_AD = "ca-app-pub-3940256099942544/6300978111";
                             Constants.ADMOB_INTERSTITIAL_AD = "ca-app-pub-3940256099942544/1033173712";
                             Constants.ADMOB_NATIVE_AD = "ca-app-pub-3940256099942544/2247696110";
                             Constants.ADMOB_OPEN_AD = "ca-app-pub-1368442877934651/6653289908";*/
 
                             Constant.setString(this, Session.APP_START_STATUS, data.getString("app_start_status"));
-                            Constant.setString(this, Session.LEAD_STATUS, data.getString("lead_status"));
+                            Constant.setString(this, Session.LEAD_CALL_CHAT_ADS_STATUS, data.getString("lead_status"));
+                            Constant.setString(this, Session.LEAD_NATIVE_ADS_STATUS, data.getString("lead_native_status"));
+                            Constant.setString(this, Session.BOOKING_ADS_STATUS, data.getString("booking_status"));
+                            Constant.setString(this, Session.MEMBERSHIP_ADS_STATUS, data.getString("membership_status"));
+                            Constant.setString(this, Session.WALLET_ADS_STATUS, data.getString("wallet_status"));
+                            Constant.setString(this, Session.INVOICE_ADS_STATUS, data.getString("invoice_status"));
 
                         }
 

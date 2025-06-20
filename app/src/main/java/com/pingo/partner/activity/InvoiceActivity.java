@@ -24,6 +24,7 @@ import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CompoundButton;
+import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -795,19 +796,22 @@ public class InvoiceActivity extends AppCompatActivity {
     }
 
     private void ShowAds() {
-        ProgressDialog progressDialog = new ProgressDialog(this);
-        progressDialog.setMessage("Loading Ad...");
-        progressDialog.setCancelable(false);
-        try {
-            if (AdsHelper.getIsAds(InvoiceActivity.this) && AdsHelper.getOpenId(InvoiceActivity.this).length() > 5) {
-                progressDialog.show();
-                new Handler(Looper.getMainLooper()).postDelayed(() -> runOnUiThread(() -> {
-                    Application application = getApplication();
-                    ((OpenAds) application).showAdIfAvailable(InvoiceActivity.this, () -> {
-                        progressDialog.dismiss();
+        if (!Constant.getString(InvoiceActivity.this, Session.INVOICE_ADS_STATUS).equalsIgnoreCase("1")) {
+            saveInvoiceToDataBase();
+        }else {
+            ProgressDialog progressDialog = new ProgressDialog(this);
+            progressDialog.setMessage("Loading Ad...");
+            progressDialog.setCancelable(false);
+            try {
+                if (AdsHelper.getIsAds(InvoiceActivity.this) && AdsHelper.getOpenId(InvoiceActivity.this).length() > 5) {
+                    progressDialog.show();
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> runOnUiThread(() -> {
+                        Application application = getApplication();
+                        ((OpenAds) application).showAdIfAvailable(InvoiceActivity.this, () -> {
+                            progressDialog.dismiss();
 
 //                        generateInvoicePDF();
-                        saveInvoiceToDataBase();
+                            saveInvoiceToDataBase();
 
                         /*File invoiceFile = generateInvoicePDF();
                         if (invoiceFile != null) {
@@ -816,10 +820,10 @@ public class InvoiceActivity extends AppCompatActivity {
                         } else {
                             Toast.makeText(InvoiceActivity.this, "Failed to generate invoice.", Toast.LENGTH_SHORT).show();
                         }*/
-                    });
-                }), 3500);
-            } else {
-                saveInvoiceToDataBase();
+                        });
+                    }), 3500);
+                } else {
+                    saveInvoiceToDataBase();
                 /*File invoiceFile = generateInvoicePDF();
                 if (invoiceFile != null) {
                     // Show the dialog with options to save or share the generated invoice
@@ -827,9 +831,9 @@ public class InvoiceActivity extends AppCompatActivity {
                 } else {
                     Toast.makeText(InvoiceActivity.this, "Failed to generate invoice.", Toast.LENGTH_SHORT).show();
                 }*/
-            }
-        } catch (Exception e) {
-            saveInvoiceToDataBase();
+                }
+            } catch (Exception e) {
+                saveInvoiceToDataBase();
             /*File invoiceFile = generateInvoicePDF();
             if (invoiceFile != null) {
                 // Show the dialog with options to save or share the generated invoice
@@ -837,6 +841,7 @@ public class InvoiceActivity extends AppCompatActivity {
             } else {
                 Toast.makeText(InvoiceActivity.this, "Failed to generate invoice.", Toast.LENGTH_SHORT).show();
             }*/
+            }
         }
     }
 
@@ -1126,6 +1131,8 @@ public class InvoiceActivity extends AppCompatActivity {
             }
         });
 
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(view1 -> dialog.dismiss());
 
         dialog.show();
     }

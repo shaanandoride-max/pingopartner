@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
@@ -19,6 +20,13 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.NoConnectionError;
+import com.android.volley.ParseError;
+import com.android.volley.Request;
+import com.android.volley.ServerError;
+import com.android.volley.TimeoutError;
+import com.android.volley.VolleyLog;
 import com.google.android.material.snackbar.Snackbar;
 import com.pingo.partner.R;
 import com.pingo.partner.ads.AdsHelper;
@@ -27,8 +35,16 @@ import com.pingo.partner.databinding.ActivityLeadsBookingDetailBinding;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
+import com.pingo.partner.util.BaseUrl;
+import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.InternetConnection;
+import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
+
+import org.json.JSONException;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class LeadsBookingDetail extends AppCompatActivity {
 
@@ -162,6 +178,7 @@ public class LeadsBookingDetail extends AppCompatActivity {
 
                         // Optional: perform actions after the ad is shown
                         if (isCallClicked) {
+                            leadsContactCount(bookingModel.getId(), "0", "1");
                             startActivity(callIntent);
                         } else {
                             openWhatsAppChat(chatContact);
@@ -175,6 +192,7 @@ public class LeadsBookingDetail extends AppCompatActivity {
                 }
                 // Optional: perform actions after the ad is shown
                 if (isCallClicked) {
+                    leadsContactCount(bookingModel.getId(), "0", "1");
                     startActivity(callIntent);
                 } else {
                     openWhatsAppChat(chatContact);
@@ -187,6 +205,7 @@ public class LeadsBookingDetail extends AppCompatActivity {
             }
             // Optional: perform actions after the ad is shown
             if (isCallClicked) {
+                leadsContactCount(bookingModel.getId(), "0", "1");
                 startActivity(callIntent);
             } else {
                 openWhatsAppChat(chatContact);
@@ -194,7 +213,52 @@ public class LeadsBookingDetail extends AppCompatActivity {
         }
     }
 
+    public void leadsContactCount(String leadsId, String whatsAppCountStatus, String callCountStatus) {
+        String tag_json_obj = "json_leadsContactCount_req";
+        Map<String, String> params = new HashMap<String, String>();
+
+        params.put("vendor_id", Constant.getString(LeadsBookingDetail.this, Session.VENDOR_ID));
+        params.put("lead_id", leadsId);
+        params.put("whatsapp", whatsAppCountStatus);
+        params.put("call", callCountStatus);
+
+        Log.e("TAG", "fetchSupportData: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.Leads_contact_count, params, response -> {
+            Log.d("TAG", response.toString());
+
+            try {
+                response.getBoolean("status");
+                response.getJSONObject("msg");
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            VolleyLog.d("TAG", "Error: " + error.getLocalizedMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(LeadsBookingDetail.this, getResources().getString(R.string.connection_time_out), 1);
+            }
+            if (error instanceof ServerError) {
+                VolleyLog.d("TAG", "Error: server Error");
+            }
+            if (error instanceof ParseError) {
+                VolleyLog.d("TAG", "Error: ParseError Error");
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
     public void openWhatsAppChat(String phoneNumber) {
+        leadsContactCount(bookingModel.getId(), "1", "0");
         try {
             // Check if WhatsApp is installed
             Intent intent = new Intent(Intent.ACTION_VIEW);

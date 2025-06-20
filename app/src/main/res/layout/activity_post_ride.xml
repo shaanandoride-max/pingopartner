@@ -427,6 +427,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
+                        android:visibility="gone"
                         android:layout_marginBottom="10dp"
                         android:orientation="horizontal">
 
@@ -457,40 +458,23 @@
                     </RadioGroup>
 
 
-                    <RadioGroup
-                        android:id="@+id/contactButtonCheck"
+
+                    <RelativeLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:visibility="gone"
-                        android:layout_marginBottom="10dp"
-                        android:orientation="horizontal">
+                        android:layout_height="45dp"
+                        android:layout_marginVertical="10dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/theme_border">
 
-                        <RadioButton
-                            android:id="@+id/chatButton"
+                        <Spinner
+                            android:id="@+id/amountCondition"
                             android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:layout_marginEnd="8dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/spinner_bg"
-                            android:buttonTint="@color/colorPrimaryDark"
-                            android:checked="true"
-                            android:gravity="center_vertical"
-                            android:paddingStart="16dp"
-                            android:text="Only Chat" />
+                            android:layout_height="match_parent"
+                            android:entries="@array/price_conditions"
+                            android:padding="@dimen/_2sdp"
+                            android:prompt="@string/trip_prompt" />
 
-                        <RadioButton
-                            android:id="@+id/callChatButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/spinner_bg"
-                            android:buttonTint="@color/colorPrimaryDark"
-                            android:gravity="center_vertical"
-                            android:paddingStart="16dp"
-                            android:text="Call &amp; Chat" />
-
-                    </RadioGroup>
+                    </RelativeLayout>
 
 
                     <LinearLayout
@@ -531,10 +515,45 @@
                             android:textSize="14sp" />
                     </LinearLayout>
 
+                    <RadioGroup
+                        android:id="@+id/contactButtonCheck"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="visible"
+                        android:layout_marginVertical="10dp"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/chatButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:buttonTint="@color/colorPrimaryDark"
+                            android:checked="true"
+                            android:gravity="center_vertical"
+                            android:paddingStart="16dp"
+                            android:text="Only Chat" />
+
+                        <RadioButton
+                            android:id="@+id/callChatButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/spinner_bg"
+                            android:buttonTint="@color/colorPrimaryDark"
+                            android:gravity="center_vertical"
+                            android:paddingStart="16dp"
+                            android:text="Call &amp; Chat" />
+
+                    </RadioGroup>
+
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
+                        android:visibility="gone"
                         android:text="Tax"
                         android:textColor="@color/black" />
 
@@ -543,53 +562,79 @@
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:layout_marginTop="10dp"
+                        android:visibility="gone"
                         android:background="@drawable/spinner_bg"
                         android:entries="@array/incl_tax"
                         android:padding="@dimen/_2sdp"
                         android:prompt="@string/tax_prompt"
                         android:textColor="@color/black"
                         android:textSize="@dimen/_10sdp" />
-
-                    <TextView
+                    
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Toll Tax"
-                        android:textColor="@color/black" />
+                        android:orientation="horizontal">
+                        
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="4dp"
+                            android:orientation="vertical">
 
-                    <Spinner
-                        android:id="@+id/et_toll_Tax"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="10dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/spinner_bg"
-                        android:entries="@array/incl_toll_tax"
-                        android:padding="@dimen/_2sdp"
-                        android:prompt="@string/toll_tax_prompt"
-                        android:textColor="@color/black"
-                        android:textSize="@dimen/_10sdp" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:text="Toll Tax"
+                                android:textColor="@color/black" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Parking"
-                        android:textColor="@color/black" />
+                            <Spinner
+                                android:id="@+id/et_toll_Tax"
+                                android:layout_width="match_parent"
+                                android:layout_height="40dp"
+                                android:layout_marginTop="10dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:entries="@array/incl_toll_tax"
+                                android:padding="@dimen/_2sdp"
+                                android:prompt="@string/toll_tax_prompt"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/_10sdp" />
 
-                    <Spinner
-                        android:id="@+id/driver_allowance"
-                        style="@style/spinnerItemStyle"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginBottom="10dp"
-                        android:background="@drawable/spinner_bg"
-                        android:entries="@array/parking"
-                        android:gravity="center"
-                        android:padding="@dimen/_2sdp"
-                        android:textColor="@color/black"
-                        android:textSize="@dimen/_10sdp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="4dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:text="Parking"
+                                android:textColor="@color/black" />
+
+                            <Spinner
+                                android:id="@+id/driver_allowance"
+                                style="@style/spinnerItemStyle"
+                                android:layout_width="match_parent"
+                                android:layout_height="40dp"
+                                android:layout_marginTop="10dp"
+                                android:layout_marginBottom="10dp"
+                                android:background="@drawable/spinner_bg"
+                                android:entries="@array/parking"
+                                android:gravity="center"
+                                android:padding="@dimen/_2sdp"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/_10sdp" />
+
+                        </LinearLayout>
+                        
+                    </LinearLayout>
 
                     <EditText
                         android:id="@+id/remark_et"

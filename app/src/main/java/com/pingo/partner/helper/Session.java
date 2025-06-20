@@ -64,7 +64,12 @@ public class Session {
     public static final String APP_RATING = "app_rating";
 
     public static final String APP_START_STATUS = "app_start_status";
-    public static final String LEAD_STATUS = "lead_status";
+    public static final String LEAD_CALL_CHAT_ADS_STATUS = "lead_status";
+    public static final String LEAD_NATIVE_ADS_STATUS = "lead_native_ads_status";
+    public static final String BOOKING_ADS_STATUS = "booking_status";
+    public static final String MEMBERSHIP_ADS_STATUS = "membership_status";
+    public static final String WALLET_ADS_STATUS = "wallet_status";
+    public static final String INVOICE_ADS_STATUS = "invoice_status";
 
     public static final String SELECTED_TAB_CHAT_FRAGMENT = "selectedTab";
     public static final String GST_NUMBER = "gst_number";

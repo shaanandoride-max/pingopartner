@@ -36,7 +36,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
@@ -52,21 +51,16 @@ import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.bumptech.glide.Glide;
 import com.google.android.gms.ads.nativead.NativeAd;
-import com.google.android.gms.ads.nativead.NativeAdView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.AccountActivity;
-import com.pingo.partner.activity.BankDetailsPage;
 import com.pingo.partner.activity.BookingActivity;
 import com.pingo.partner.activity.BookingDetail;
 import com.pingo.partner.activity.CabZBookingDetails;
 import com.pingo.partner.activity.ChatDetailsPage;
-import com.pingo.partner.activity.CompanyDetails;
 import com.pingo.partner.activity.LeadsBookingDetail;
 import com.pingo.partner.activity.Membership;
-import com.pingo.partner.activity.ProfileActivity;
-import com.pingo.partner.activity.UserDocumentPage;
 import com.pingo.partner.activity.postbookings.PostBookingDetail;
 import com.pingo.partner.ads.Admob;
 import com.pingo.partner.ads.AdsConstants;
@@ -245,23 +239,10 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             return;
         }*/
 
-        // === AD HANDLING WITH PRELOADED CACHE ===
-        if (AdsConstants.SHOW_ADMOB.equalsIgnoreCase("1") && context instanceof Activity) {
-            NativeAd cachedAd = adCache.get(position); // from preloaded cache
-            if (cachedAd != null) {
-                NativeAdView adView = (NativeAdView) LayoutInflater.from(context).inflate(R.layout.native_ads_item, null);
-                Admob.setAdmobNative(cachedAd, adView);
-                holder1.adContainer.removeAllViews();
-                holder1.adContainer.addView(adView);
-                holder1.adContainer.setVisibility(View.VISIBLE);
-                holder1.placeholder.setVisibility(View.GONE);
-            } else {
-                holder1.adContainer.setVisibility(View.GONE);
-                holder1.placeholder.setVisibility(View.GONE);
-            }
-        }
+        if (bookingModels.get(position) != null &&context instanceof Activity &&
+                (bookingModels.get(position).getBookingOwnerType().equalsIgnoreCase("Leads") && Constant.getString(context, Session.LEAD_NATIVE_ADS_STATUS).equalsIgnoreCase("1") ||
+                        !bookingModels.get(position).getBookingOwnerType().equalsIgnoreCase("Leads") && Constant.getString(context, Session.BOOKING_ADS_STATUS).equalsIgnoreCase("1"))) {
 
-        /*if (AdsConstants.SHOW_ADMOB.equalsIgnoreCase("1") && context instanceof Activity) {
             int itemPosition = position + 1;
             if (AdPositionsGap <= itemPosition && itemPosition%AdPositionsGap == 0) {
                 Admob.loadNativeAd(
@@ -287,7 +268,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 holder1.adContainer.setVisibility(View.GONE);
                 holder1.placeholder.setVisibility(View.GONE);
             }
-        }*/
+        }
 
 
         /*if (position >= bookingModels.size()) {
@@ -716,7 +697,6 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 holder1.from.setText(bookingModel.getBooking_from());
                 holder1.to.setText(bookingModel.getBooking_to());
                 holder1.message.setText(bookingModel.getMessage());
-
                 if (bookingModel.getStatus().equalsIgnoreCase("0")) {
                     holder1.contactLayout.setVisibility(View.VISIBLE);
                     holder1.status.setVisibility(View.GONE);
@@ -724,10 +704,12 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId(), "1");
                     }
                 } else if (bookingModel.getStatus().equalsIgnoreCase("1")) {
+                    holder1.contactLayout.setVisibility(View.GONE);
                     holder1.status.setText("Booked");
                     holder1.status.setBackgroundColor(Color.parseColor(context.getString(R.color.green)));
                     holder1.reportButton.setVisibility(View.GONE);
                 } else if (bookingModel.getStatus().equalsIgnoreCase("2")) {
+                    holder1.contactLayout.setVisibility(View.GONE);
                     holder1.status.setBackgroundColor(Color.parseColor(context.getString(R.color.red)));
                     holder1.status.setText("cancelled");
                 }
@@ -745,7 +727,6 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     Intent serviceIntent = new Intent(context, LeadsBookingDetail.class);
                     serviceIntent.putExtra("bookingData", bookingModel);
                     context.startActivity(serviceIntent);
-
                 });
 
 
@@ -1614,6 +1595,50 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     }
 
 
+    public void bookingContactCount(String bookingId, String ChatClickCountStatus, String callCountStatus) {
+        String tag_json_obj = "json_leadsContactCount_req";
+        Map<String, String> params = new HashMap<String, String>();
+
+        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+        params.put("booking_id", bookingId);
+        params.put("chat", ChatClickCountStatus);
+        params.put("call", callCountStatus);
+
+        Log.e(TAG, "fetchSupportData: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.Booking_contact_click_count, params, response -> {
+            Log.d(TAG, response.toString());
+
+            try {
+                response.getBoolean("status");
+                response.getJSONObject("msg");
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            VolleyLog.d("TAG", "Error: " + error.getMessage());
+            VolleyLog.d("TAG", "Error: " + error.getLocalizedMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
+            }
+            if (error instanceof ServerError) {
+                VolleyLog.d("TAG", "Error: server Error");
+            }
+            if (error instanceof ParseError) {
+                VolleyLog.d("TAG", "Error: ParseError Error");
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
     public void leadsContactCount(String leadsId, String whatsAppCountStatus, String callCountStatus) {
         String tag_json_obj = "json_leadsContactCount_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -1692,7 +1717,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             JSONArray jsonArray = response.getJSONArray("0");
                             for (int i = 0; i < jsonArray.length(); i++) {
                                 JSONObject jsonObject = jsonArray.getJSONObject(i);
-                                if (isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Bookings") ||
+                                if (isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Booking Chat and Call") ||
                                         !isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Leads booking")) {
                                     if (jsonObject.getString("status").equalsIgnoreCase("1")) {
                                         Log.d(TAG, "checkMemberShipStatus: "+" isPingoBooking: "+isPingoBooking+" type "+jsonObject.getString("name"));
@@ -1708,6 +1733,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         } else {
                             if (checkType.equalsIgnoreCase("0")){
                                 if (isPingoBooking){
+                                    bookingContactCount(bookingModel.getId(), "1", "0");
                                     Intent intent = new Intent(context, ChatDetailsPage.class);
                                     intent.putExtra("receiverId", bookingModel.getPost_by_id());
                                     intent.putExtra("bookingId", bookingModel.getId());
@@ -1718,7 +1744,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                     chatContact = bookingModel.getContact();
                                     leadsContactCount(bookingModel.getId(), "1", "0");
 
-                                    if (Constant.getString(context, Session.LEAD_STATUS).equalsIgnoreCase("1")) {
+                                    if (Constant.getString(context, Session.LEAD_CALL_CHAT_ADS_STATUS).equalsIgnoreCase("1")) {
                                         check();
                                     } else {
                                         openWhatsAppChat(chatContact);
@@ -1726,6 +1752,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                 }
                             }else if (checkType.equalsIgnoreCase("1")){
                                 if (isPingoBooking){
+                                    bookingContactCount(bookingModel.getId(), "0", "1");
                                     Log.d(TAG, "Pingo");
                                     Log.d(TAG, bookingModel.getCust_mob());
                                     callIntent = new Intent(Intent.ACTION_CALL);
@@ -1773,7 +1800,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                             isCallClicked = true;
                                             leadsContactCount(bookingModel.getId(), "0", "1");
 
-                                            if (Constant.getString(context, Session.LEAD_STATUS).equalsIgnoreCase("1")) {
+                                            if (Constant.getString(context, Session.LEAD_CALL_CHAT_ADS_STATUS).equalsIgnoreCase("1")) {
                                                 check();
                                             } else {
                                                 context.startActivity(callIntent);
@@ -1819,6 +1846,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 if (status) {
                     if (checkType.equalsIgnoreCase("0")){
                         if (isPingoBooking){
+                            bookingContactCount(bookingModel.getId(), "1", "0");
                             Intent intent = new Intent(context, ChatDetailsPage.class);
                             intent.putExtra("receiverId", bookingModel.getPost_by_id());
                             intent.putExtra("bookingId", bookingModel.getId());
@@ -1829,7 +1857,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             chatContact = bookingModel.getContact();
                             leadsContactCount(bookingModel.getId(), "1", "0");
 
-                            if (Constant.getString(context, Session.LEAD_STATUS).equalsIgnoreCase("1")) {
+                            if (Constant.getString(context, Session.LEAD_CALL_CHAT_ADS_STATUS).equalsIgnoreCase("1")) {
                                 check();
                             } else {
                                 openWhatsAppChat(chatContact);
@@ -1837,6 +1865,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         }
                     }else if (checkType.equalsIgnoreCase("1")){
                         if (isPingoBooking){
+                            bookingContactCount(bookingModel.getId(), "0", "1");
                             Log.d(TAG, "Pingo");
                             Log.d(TAG, bookingModel.getCust_mob());
                             callIntent = new Intent(Intent.ACTION_CALL);
@@ -1884,7 +1913,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                     isCallClicked = true;
                                     leadsContactCount(bookingModel.getId(), "0", "1");
 
-                                    if (Constant.getString(context, Session.LEAD_STATUS).equalsIgnoreCase("1")) {
+                                    if (Constant.getString(context, Session.LEAD_CALL_CHAT_ADS_STATUS).equalsIgnoreCase("1")) {
                                         check();
                                     } else {
                                         context.startActivity(callIntent);
@@ -1950,6 +1979,9 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 dialog.dismiss();
             }
         });
+
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(view1 -> dialog.dismiss());
 
 
         dialog.show();

@@ -129,7 +129,9 @@ public class AccountActivity extends BaseActivity implements PaymentResultListen
 //        commission_add_now = findViewById(R.id.commission_add_now);
 //        debit_req_now = findViewById(R.id.debit_req_now);
 
-        Admob.setBanner(this,findViewById(R.id.banner));
+        if (Constant.getString(AccountActivity.this, Session.WALLET_ADS_STATUS).equalsIgnoreCase("1")) {
+            Admob.setBanner(this, findViewById(R.id.banner));
+        }
 
         progressDialog = new ProgressDialog(activity);
         progressDialog.setTitle("Getting Data");

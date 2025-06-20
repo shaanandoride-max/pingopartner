@@ -1,5 +1,7 @@
 package com.pingo.partner.activity;
 
+import static com.pingo.partner.CommonLogic.compressImage;
+
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.app.ProgressDialog;
@@ -35,6 +37,7 @@ import com.android.volley.VolleyLog;
 import com.google.android.material.button.MaterialButton;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.pingo.partner.CommonLogic;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.ChatListAdapter;
 import com.pingo.partner.databinding.ActivityChatDetailsPageBinding;
@@ -57,12 +60,16 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Type;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -241,10 +248,18 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                     bookingStatus = false;
                 }
 
+                chatListAdapter.setChatStatus(bookingStatus);
 
                 if (bookingStatus) {
                     binding.sendMessageLayout.setVisibility(View.VISIBLE);
                     binding.chatStatus.setVisibility(View.GONE);
+                    if (bookingModel.getPost_by_id().equalsIgnoreCase(Constant.getString(ChatDetailsPage.this, Session.VENDOR_ID))) {
+                        binding.assignPaymentLayout.setVisibility(View.VISIBLE);
+                        binding.shareDetailsButton.setVisibility(View.GONE);
+                    } else {
+                        binding.assignPaymentLayout.setVisibility(View.GONE);
+                        binding.shareDetailsButton.setVisibility(View.VISIBLE);
+                    }
                 } else {
                     binding.chatStatus.setVisibility(View.VISIBLE);
                     binding.sendMessageLayout.setVisibility(View.GONE);
@@ -268,11 +283,13 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
 
                     Log.d(TAG, "showDetailsPage:- " + String.valueOf(showDetailsPage) + " isPosted:- " + String.valueOf(isPosted) + " bookingStatus:- " + String.valueOf(bookingStatus));
 
-                    if (showDetailsPage && !isPosted && bookingStatus) {
-                        binding.shareDetailsButton.setVisibility(View.VISIBLE);
-                    } else if (!showDetailsPage && !isPosted && bookingStatus) {
+                    if (!showDetailsPage && !isPosted && bookingStatus) {
                         binding.shareDetailsButton.setVisibility(View.GONE);
                     }
+                    
+                    /*if (showDetailsPage && !isPosted && bookingStatus) {
+                        binding.shareDetailsButton.setVisibility(View.VISIBLE);
+                    } else */
 
                     if (isReset) {
                         chatList.clear(); // Clear old data
@@ -294,6 +311,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                     binding.sendMessageLayout.setVisibility(View.VISIBLE);
                     binding.chatStatus.setVisibility(View.GONE);
                 }
+
             } catch (JSONException e) {
                 e.printStackTrace();
                 Toast.makeText(ChatDetailsPage.this, "Parsing error", Toast.LENGTH_SHORT).show();
@@ -453,10 +471,10 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
     }
 
 
+    @SuppressLint("StaticFieldLeak")
     private class FetchImagesTask extends AsyncTask<Void, Void, Map<String, VolleyMultipartRequest.DataPart>> {
         private String senderId, receiverId, bookingId, message;
         private ArrayList<String> imageUrls;
-        private ProgressDialog progressDialog;
 
 
         public FetchImagesTask(String senderId, String receiverId, String bookingId, String message, ArrayList<String> imageUrls) {
@@ -471,27 +489,68 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         protected void onPreExecute() {
             super.onPreExecute();
             // Initialize and show the progress dialog
-            progressDialog = new ProgressDialog(ChatDetailsPage.this);
+            if (progressDialog == null) {
+                progressDialog = new ProgressDialog(ChatDetailsPage.this);
+            }
             progressDialog.setMessage("Uploading images, please wait...");
             progressDialog.setCancelable(false);
-            progressDialog.show();
+            if (progressDialog != null && !progressDialog.isShowing()) {
+                progressDialog.show();
+            }
         }
 
         @Override
         protected Map<String, VolleyMultipartRequest.DataPart> doInBackground(Void... voids) {
             Map<String, VolleyMultipartRequest.DataPart> fileParams = new HashMap<>();
+            long maxSize = 1024 * 1024;
+
             for (int i = 0; i < imageUrls.size(); i++) {
                 try {
-                    byte[] imageData = readFileAsByteArray(imageUrls.get(i));
-                    if (imageData != null) {
-                        fileParams.put("files[" + i + "]", new VolleyMultipartRequest.DataPart("image" + i + ".jpg", imageData, "image/jpeg"));
+                    URL url = new URL(imageUrls.get(i));
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.connect();
+                    InputStream input = new BufferedInputStream(conn.getInputStream());
+
+                    // Save original file
+                    File tempFile = File.createTempFile("original_" + i, ".jpg", getCacheDir());
+                    BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(tempFile));
+                    byte[] buffer = new byte[1024];
+                    int bytesRead;
+                    while ((bytesRead = input.read(buffer)) != -1) {
+                        out.write(buffer, 0, bytesRead);
                     }
-                } catch (IOException e) {
+                    out.close();
+                    input.close();
+
+                    long originalSize = tempFile.length();
+                    Log.d(TAG, "Original image [" + i + "] size: " + (originalSize / 1024) + " KB");
+
+                    // Compress
+                    String compressedName = "compressed_image_" + i + ".jpg";
+                    CommonLogic.CompressedImageResult result = compressImage(tempFile, maxSize, compressedName);
+                    if (result == null || result.file == null) continue;
+
+                    long compressedSize = result.file.length();
+                    Log.d(TAG, "Compressed image [" + i + "] size: " + (compressedSize / 1024) + " KB");
+
+                    // Convert to byte[]
+                    byte[] imageData = readFileAsByteArray(result.file.getAbsolutePath());
+
+                    // Add to request
+                    fileParams.put("files[" + i + "]", new VolleyMultipartRequest.DataPart(compressedName, imageData, "image/jpeg"));
+
+                    // Clean up
+                    tempFile.delete();
+                    result.file.delete();
+
+                } catch (Exception e) {
                     e.printStackTrace();
                 }
             }
+
             return fileParams;
         }
+
 
         @Override
         protected void onPostExecute(Map<String, VolleyMultipartRequest.DataPart> fileParams) {
@@ -512,9 +571,8 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                     fileParams,
                     response -> {
                         // Dismiss the progress dialog
-                        if (progressDialog != null && progressDialog.isShowing()) {
-                            progressDialog.dismiss();
-                        }
+                        dismissDialog();
+                        Log.d(TAG, "Message onPostExecute response: "+response);
                         try {
                             boolean status = response.getBoolean("status");
                             if (status) {
@@ -529,10 +587,9 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                         }
                     },
                     error -> {
+                        Log.d(TAG, "Message onPostExecute error: "+error.getMessage());
                         // Dismiss the progress dialog
-                        if (progressDialog != null && progressDialog.isShowing()) {
-                            progressDialog.dismiss();
-                        }
+                        dismissDialog();
                         error.printStackTrace();
                         Toast.makeText(ChatDetailsPage.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -542,6 +599,13 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             MultiLanguageApp.getInstance().addToRequestQueue(multipartRequest, "json_addMessage_req");
         }
     }
+
+    private void dismissDialog() {
+        if (progressDialog != null && progressDialog.isShowing()) {
+            progressDialog.dismiss();
+        }
+    }
+
 
     // Helper function to convert image file path or URL to byte array
     private byte[] readFileAsByteArray(String pathOrUrl) throws IOException {
@@ -576,10 +640,10 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         params.put("vendor_id", Constant.getString(ChatDetailsPage.this, Session.VENDOR_ID));
         params.put("booking_id", bookingId);
         params.put("screen", "details");
-        Log.e("TAG", "getBookingList: " + params);
+        Log.e(TAG, "getBookingList params: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
-            Log.d("getBookingListData", response.toString());
+            Log.d(TAG,"getBookingListData response: " + response.toString());
             try {
                 boolean status = response.getBoolean("status");
                 if (status) {
@@ -729,12 +793,6 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             binding.commissionLayout.setVisibility(View.GONE);
         }
 
-        if (isPosted) {
-            binding.assignPaymentLayout.setVisibility(View.VISIBLE);
-            binding.shareDetailsButton.setVisibility(View.GONE);
-        } else {
-            binding.assignPaymentLayout.setVisibility(View.GONE);
-        }
         binding.shareDetailsButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

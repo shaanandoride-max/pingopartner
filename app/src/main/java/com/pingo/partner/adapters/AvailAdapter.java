@@ -406,6 +406,9 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             Constant.goToNextActivity(context, Membership.class);
         });
 
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(view1 -> dialog.dismiss());
+
         dialog.show();
     }
 

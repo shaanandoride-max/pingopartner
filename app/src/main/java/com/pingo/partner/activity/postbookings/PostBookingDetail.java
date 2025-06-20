@@ -1109,6 +1109,9 @@ public class PostBookingDetail extends BaseActivity {
             }
         });
 
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(view1 -> dialog.dismiss());
+
         dialog.show();
     }
 

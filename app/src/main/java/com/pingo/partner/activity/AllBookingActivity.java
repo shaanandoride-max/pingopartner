@@ -93,12 +93,12 @@ public class AllBookingActivity extends AppCompatActivity {
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
 //                BaseUrl.hideKeyboard(requireContext(), view);
                 if (checkedId == R.id.postBooking) {
-                    postBooking.setBackground(getDrawable(R.drawable.rb_bg_path_selected));
+                    postBooking.setBackground(getDrawable(R.drawable.rb_bg_urgent_selected));
                     myBooking.setBackground(null);
                     selectedTab = 0;
                     getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, true);
                 } else {
-                    myBooking.setBackground(getDrawable(R.drawable.rb_bg_urgent_selected));
+                    myBooking.setBackground(getDrawable(R.drawable.rb_bg_path_selected));
                     postBooking.setBackground(null);
                     selectedTab = 1;
                     getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, false);
@@ -106,7 +106,7 @@ public class AllBookingActivity extends AppCompatActivity {
             }
         });
 
-        getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, true);
+        getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, false);
     }
 
     public void back(){
