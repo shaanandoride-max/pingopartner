@@ -13,11 +13,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.RelativeLayout;
 
-import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -30,19 +30,13 @@ import com.android.volley.Response;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.AdLoader;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.LoadAdError;
 import com.google.gson.Gson;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.BookingAdapter;
-import com.pingo.partner.ads.Admob;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
 import com.pingo.partner.util.BaseUrl;
-import com.pingo.partner.util.Constants;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.MultiLanguageApp;
 
@@ -59,11 +53,12 @@ import java.util.Map;
 public class NewFragment extends Fragment {
 
     private final List<BookingModel> bookingModels = new ArrayList<>();
+    private final List<BookingModel> leadsBookedBookingModels = new ArrayList<>();
     private BookingAdapter bookingAdapter;
     private RecyclerView recyclerView;
     private SwipeRefreshLayout refreshLayout;
     private Context activity;
-    private ProgressDialog progressDialog;
+    private ProgressBar progressBar;
     private NewFragment fragment;
     private RelativeLayout pendingText;
     LinearLayout listLayout;
@@ -88,14 +83,6 @@ public class NewFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_new, container, false);
         activity = getActivity();
 
-        if (activity != null) {
-            progressDialog = new ProgressDialog(getContext());
-            progressDialog.setTitle("Updating Data");
-            progressDialog.setMessage("Please Wait...");
-            progressDialog.setCancelable(false);
-            progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
-        }
-
         fragment = this;
         bookingAdapter = new BookingAdapter(bookingModels, activity, null, fragment, null, false, false, true);
         recyclerView = view.findViewById(R.id.recyclerviewhome);
@@ -105,16 +92,18 @@ public class NewFragment extends Fragment {
         radio = view.findViewById(R.id.radio);
         allBooking = view.findViewById(R.id.allBooking);
         leadsBooking = view.findViewById(R.id.leadsBooking);
+        progressBar = view.findViewById(R.id.progressBar);
 
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);
         recyclerView.setAdapter(bookingAdapter);
+
         recyclerView.setHasFixedSize(true);
         recyclerView.setItemViewCacheSize(20);
         recyclerView.setDrawingCacheEnabled(true);
         recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
 
-        refreshLayout.setRefreshing(true);
+
         refreshLayout.setOnRefreshListener(() -> {
             getBookingList(Constant.getString(activity, Session.VENDOR_ID));
         });
@@ -124,6 +113,9 @@ public class NewFragment extends Fragment {
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
                 listLayout.setVisibility(View.GONE);
+                if (progressBar.getVisibility() != View.VISIBLE) {
+                    progressBar.setVisibility(View.VISIBLE);
+                }
 //                BaseUrl.hideKeyboard(requireContext(), view);
                 if (checkedId == R.id.allBooking) {
                     allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
@@ -134,9 +126,6 @@ public class NewFragment extends Fragment {
                     leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
                     allBooking.setBackground(null);
                     selectedTab = 1;
-                    if (refreshLayout != null) {
-                        refreshLayout.setRefreshing(true);
-                    }
                     getLeadsBookingList();
                 }
                 Constant.setString(getContext(), Session.SELECTED_TAB_CHAT_FRAGMENT, String.valueOf(selectedTab));
@@ -149,9 +138,6 @@ public class NewFragment extends Fragment {
     }
 
     private void getBookingList(String string) {
-        if (refreshLayout != null) {
-            refreshLayout.setRefreshing(true);
-        }
 //        BaseUrl.showProgressDialog(progressDialog);
         bookingModels.clear();
         listCount = 0;
@@ -395,6 +381,7 @@ public class NewFragment extends Fragment {
     private void getLeadsBookingList() {
 //        BaseUrl.showProgressDialog(progressDialog);
         bookingModels.clear();
+        leadsBookedBookingModels.clear();
         listCount = 0;
         bookingAdapter.notifyDataSetChanged();
         String tag_json_obj = "json_login_req";
@@ -431,11 +418,17 @@ public class NewFragment extends Fragment {
                         model.setLongitude_to(leadJson.getString("long_to"));
 
                         model.setBookingOwnerType("Leads");
-                        bookingModels.add(model);
+
+                        if (model.getStatus().equalsIgnoreCase("1")){
+                            leadsBookedBookingModels.add(model);
+                        }
+                        else {
+                            bookingModels.add(model);
+                        }
 
                     }
 
-                    /*// Now sort based on user location proximity
+                    // Now sort based on user location proximity
                     try {
                         double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
                         double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
@@ -476,7 +469,9 @@ public class NewFragment extends Fragment {
                     } catch (Exception e) {
                         Log.d(TAG, "Exception: " + e);
                         e.printStackTrace();
-                    }*/
+                    }
+
+                    bookingModels.addAll(leadsBookedBookingModels);
 
                     if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
                         setListAdapter();
@@ -487,7 +482,6 @@ public class NewFragment extends Fragment {
                     Log.e("TAG", "Status is false: " + response.getString("msg"));
                 }
 
-                BaseUrl.hideProgressDialog(progressDialog);
             } catch (JSONException e) {
                 setListAdapter();
                 e.printStackTrace();
@@ -511,27 +505,16 @@ public class NewFragment extends Fragment {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    private void hideProgressDialog() {
-        if (progressDialog != null && progressDialog.isShowing()) {
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                if (progressDialog != null && progressDialog.isShowing()) {
-                    progressDialog.dismiss();
-                }
-            }, 1000); // 2-second delay
-        }
-    }
-
-    private void showProgressDialog() {
-        if (progressDialog != null && !progressDialog.isShowing()) {
-            progressDialog.show();
-        }
-    }
-
     @SuppressLint("NotifyDataSetChanged")
     public void setListAdapter() {
         if (refreshLayout != null) {
             refreshLayout.setRefreshing(false);
         }
+
+        if (progressBar.getVisibility() == View.VISIBLE){
+            progressBar.setVisibility(View.GONE);
+        }
+
         Log.d(TAG, "Working");
         listCount = bookingModels.size();
         bookingAdapter.notifyDataSetChanged();
@@ -545,9 +528,6 @@ public class NewFragment extends Fragment {
             pendingText.setVisibility(View.GONE);
             listLayout.setVisibility(View.VISIBLE);
         }
-        BaseUrl.hideProgressDialog(progressDialog);
-
-
     }
 
 }

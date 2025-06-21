@@ -25,7 +25,6 @@
                 android:paddingStart="@dimen/_10sdp"
                 android:paddingTop="@dimen/_2sdp"
                 android:paddingEnd="@dimen/_10sdp"
-                android:paddingBottom="@dimen/_5sdp"
                 android:visibility="visible"
                 >
 
@@ -73,6 +72,17 @@
 
             </RelativeLayout>
 
+<!--            style="@android:style/Widget.DeviceDefault.Light.ProgressBar.Large"-->
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="5dp"
+                android:layout_gravity="center"
+                android:visibility="gone"
+                android:indeterminate="true" />
+
+
             <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -85,6 +95,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:visibility="gone"
+                    android:layout_marginTop="-5dp"
                     android:orientation="vertical">
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -100,6 +111,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingStart="20dp"
+                        android:layout_marginTop="5dp"
                         android:text="Grow\n    your\n        busines."
                         android:textColor="@color/gray_purple"
                         android:textSize="40dp"

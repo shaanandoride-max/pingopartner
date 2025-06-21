@@ -1,7 +1,7 @@
 package com.pingo.partner.model;
 
 public class MembershipModel {
-    String id;
+    String id, plan_id;
     String price;
     String membership_name;
     String duration;
@@ -11,6 +11,22 @@ public class MembershipModel {
     String gst_status;
 
     public MembershipModel() {
+    }
+
+    public String getPlan_id() {
+        return plan_id;
+    }
+
+    public void setPlan_id(String plan_id) {
+        this.plan_id = plan_id;
+    }
+
+    public void setDuration(String duration) {
+        this.duration = duration;
+    }
+
+    public String getStatus() {
+        return status;
     }
 
     public String getDuration() {

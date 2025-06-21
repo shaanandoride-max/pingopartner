@@ -2,6 +2,7 @@ package com.pingo.partner.adapters;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,6 +29,7 @@ import com.squareup.picasso.Picasso;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class NotificationCabListAdapter extends RecyclerView.Adapter<NotificationCabListAdapter.NCViewHolder> {
@@ -68,25 +70,24 @@ public class NotificationCabListAdapter extends RecyclerView.Adapter<Notificatio
         holder.switchBtn.setChecked(data.isChecked() && notificationStatus);
 
         Picasso.get().load(BaseUrl.ADMIN_URL + data.getImg()).placeholder(R.drawable.cab).into(holder.cabImage);
+        holder.cabImage.setVisibility(View.VISIBLE);
 
         holder.itemView.setOnClickListener(view -> {
             list.get(position).setChecked(!data.isChecked());
             holder.switchBtn.setChecked(list.get(position).isChecked());
-            StringBuilder selectedCabs = new StringBuilder();
 
-            for (int loop = 0; loop < list.size(); loop++){
-                if (list.get(loop).isChecked()) {
-                    selectedCabs.append(list.get(loop).getType());
-
-                    if (loop != list.size()-1){
-                        selectedCabs.append(" ,");
-                    }
+            List<String> selectedTypes = new ArrayList<>();
+            for (NotificationCabListItem item : list) {
+                if (item.isChecked()) {
+                    selectedTypes.add(item.getType());
                 }
             }
 
-            saveNotificationData(selectedCabs.toString());
+            String selectedTripType = TextUtils.join(",", selectedTypes);
 
+            saveNotificationData(selectedTripType);
         });
+
     }
 
     @Override

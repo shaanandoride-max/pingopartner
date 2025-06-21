@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
@@ -52,6 +53,7 @@ public class AllBookingActivity extends AppCompatActivity {
     int selectedTab = 0;
     RecyclerView recyclerView;
     LinearLayout emptyLayout;
+    private ProgressBar progressBar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +65,8 @@ public class AllBookingActivity extends AppCompatActivity {
         myBooking = findViewById(R.id.myBooking);
         radio = findViewById(R.id.radio);
 
+        progressBar = findViewById(R.id.progressBar);
+
         bookingAdapter = new BookingAdapter(bookingModels, activity, null, null, null, true, true);
         bookingAdapter.showStatus(true);
         recyclerView = findViewById(R.id.booking_recyclerview);
@@ -72,6 +76,7 @@ public class AllBookingActivity extends AppCompatActivity {
         recyclerView.setHasFixedSize(true);
         recyclerView.setAdapter(bookingAdapter);
         progressDialog = new ProgressDialog(activity);
+
         progressDialog.setTitle("Getting Data");
         progressDialog.setMessage("Please Wait...");
         progressDialog.setCancelable(false);
@@ -92,6 +97,9 @@ public class AllBookingActivity extends AppCompatActivity {
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
 //                BaseUrl.hideKeyboard(requireContext(), view);
+                if (progressBar.getVisibility() != View.VISIBLE) {
+                    progressBar.setVisibility(View.VISIBLE);
+                }
                 if (checkedId == R.id.postBooking) {
                     postBooking.setBackground(getDrawable(R.drawable.rb_bg_urgent_selected));
                     myBooking.setBackground(null);
@@ -106,6 +114,7 @@ public class AllBookingActivity extends AppCompatActivity {
             }
         });
 
+        BaseUrl.showProgressDialog(progressDialog);
         getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, false);
     }
 
@@ -122,10 +131,8 @@ public class AllBookingActivity extends AppCompatActivity {
     }
 
     public void getBookingList(String vendorID, boolean isProgress, boolean isPostBooking) {
-        progressDialog.setTitle("Getting Data");
-        if (isProgress) {
-            BaseUrl.showProgressDialog(progressDialog);
-        }
+        bookingModels.clear();
+        bookingAdapter.notifyDataSetChanged();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("updated_api_booking", "anything");
@@ -145,8 +152,6 @@ public class AllBookingActivity extends AppCompatActivity {
                 BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
-                    bookingModels.clear();
-                    bookingAdapter.notifyDataSetChanged();
                     JSONArray jsonArray = response.getJSONArray("0");
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
@@ -212,7 +217,6 @@ public class AllBookingActivity extends AppCompatActivity {
             } catch (JSONException e) {
                 Log.d(TAG, "getBookingList Error: " + e.getMessage());
                 showNoData();
-                BaseUrl.hideProgressDialog(progressDialog);
                 e.printStackTrace();
 //                throw new RuntimeException(e);
             }
@@ -220,7 +224,6 @@ public class AllBookingActivity extends AppCompatActivity {
             error.printStackTrace();
             showNoData();
             Log.d(TAG, "Volley Error: " + error.getMessage());
-            BaseUrl.hideProgressDialog(progressDialog);
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
             }
@@ -236,10 +239,18 @@ public class AllBookingActivity extends AppCompatActivity {
     public void showData(){
         recyclerView.setVisibility(View.VISIBLE);
         emptyLayout.setVisibility(View.GONE);
+
+        if (progressBar.getVisibility() == View.VISIBLE) {
+            progressBar.setVisibility(View.GONE);
+        }
     }
 
     public void showNoData(){
         recyclerView.setVisibility(View.GONE);
         emptyLayout.setVisibility(View.VISIBLE);
+
+        if (progressBar.getVisibility() == View.VISIBLE) {
+            progressBar.setVisibility(View.GONE);
+        }
     }
 }

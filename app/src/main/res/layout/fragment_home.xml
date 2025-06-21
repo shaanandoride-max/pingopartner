@@ -724,7 +724,6 @@
                     android:paddingStart="@dimen/_10sdp"
                     android:paddingTop="@dimen/_2sdp"
                     android:paddingEnd="@dimen/_10sdp"
-                    android:paddingBottom="@dimen/_5sdp"
                     android:visibility="visible"
                     app:layout_constraintTop_toBottomOf="@+id/searchLayout">
 
@@ -772,6 +771,15 @@
 
                 </RelativeLayout>
 
+                <ProgressBar
+                    android:id="@+id/progressBar"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="5dp"
+                    android:layout_gravity="center"
+                    android:visibility="gone"
+                    android:indeterminate="true" />
+
                 <TextView
                     android:id="@+id/pending_text"
                     android:layout_width="match_parent"
@@ -790,7 +798,7 @@
                     android:id="@+id/listLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:visibility="gone"
+                    android:visibility="visible"
                     android:orientation="vertical">
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -798,6 +806,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@color/gray"
+                        android:layout_marginTop="-5dp"
                         android:padding="@dimen/_5sdp"
                         android:visibility="visible" />
 

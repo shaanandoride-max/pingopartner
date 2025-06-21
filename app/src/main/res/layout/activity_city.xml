@@ -258,12 +258,12 @@
                             android:layout_marginVertical="12dp"
                             android:background="#DDDDDD" />
 
-                        <LinearLayout
+                        <!--<LinearLayout
                             android:id="@+id/oneWayLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
-                            <!-- Sound toggle -->
+                            &lt;!&ndash; Sound toggle &ndash;&gt;
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -307,7 +307,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
-                            <!-- Sound toggle -->
+                            &lt;!&ndash; Sound toggle &ndash;&gt;
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -344,9 +344,26 @@
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
                             android:layout_marginVertical="12dp"
-                            android:background="#DDDDDD" />
+                            android:background="#DDDDDD" />-->
 
                     </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginBottom="16dp"
+                    app:cardCornerRadius="@dimen/_10sdp"
+                    app:cardElevation="@dimen/_5sdp"
+                    app:cardUseCompatPadding="true">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/tripTypeList"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="5dp"
+                        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
                 </androidx.cardview.widget.CardView>
 
                 <androidx.cardview.widget.CardView

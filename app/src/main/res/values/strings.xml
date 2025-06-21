@@ -63,6 +63,7 @@
     <string name="chat">Chat</string>
     <string name="pending1">New Booking</string>
     <string name="accept">Accepted</string>
+    <string name="reel">Reel</string>
     <string name="rejected">Rejected Booking</string>
     <string name="completed">Completed Booking</string>
     <string name="empty_complete">No Completed Booking</string>

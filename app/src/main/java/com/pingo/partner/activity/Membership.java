@@ -2,8 +2,10 @@ package com.pingo.partner.activity;
 
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,6 +15,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
@@ -75,7 +78,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
     TextView price;
     TextView planName, planStatus;
     TextView start;
-    TextView days_left_tv;
+    TextView days_left_tv, dayTitle;
     TextView end;
     TextView validity;
 
@@ -120,6 +123,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
         validity = findViewById(R.id.duration);
         start = findViewById(R.id.start);
         days_left_tv = findViewById(R.id.days_left_tv);
+        dayTitle = findViewById(R.id.dayTitle);
         end = findViewById(R.id.end);
 
         progressDialog = BaseUrl.createProgressDialog(Membership.this);
@@ -215,7 +219,58 @@ public class Membership extends BaseActivity implements PaymentResultListener {
         Log.e("GetSlider", "GetSlider END");
     }
 
+
     private void getData() {
+        BaseUrl.showProgressDialog(progressDialog);
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("get_memberships", "anything");
+        params.put("vendor_id", Constant.getString(Membership.this, Session.VENDOR_ID));
+        Log.e(TAG, "getData: params : " + params);
+
+        @SuppressLint("NotifyDataSetChanged")
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.MEMBERSHIP, params,
+                response -> {
+                    Log.e(TAG, "MEMBERSHIP getData: " + response);
+                    try {
+                        boolean status = response.getBoolean("status");
+                        if (status) {
+                            JSONArray jsonArray = response.getJSONArray("0");
+                            for (int i = 0; i < jsonArray.length(); i++) {
+                                JSONObject jsonObject = jsonArray.getJSONObject(i);
+                                MembershipModel model = new MembershipModel();
+                                model.setId(jsonObject.getString("id"));
+                                model.setPlan_id(jsonObject.getString("plan_id"));
+                                model.setMembership_name(jsonObject.getString("name"));
+                                model.setPrice(jsonObject.getString("price"));
+                                model.setduration(jsonObject.getString("duration"));
+                                model.setDescription(jsonObject.getString("description"));
+                                model.setGst_status(jsonObject.getString("gst"));
+                                model.setGst_amount(jsonObject.getString("gst_amount"));
+                                model.setStatus(jsonObject.getString("status"));
+
+                                if (model.getPlan_id() != null && !model.getPlan_id().trim().isEmpty() && !model.getPlan_id().equalsIgnoreCase("null")) {
+                                    list.add(model);
+                                }
+                            }
+                        }
+                    } catch (JSONException e) {
+                        e.printStackTrace();
+                    }
+                    membershipAdapter.notifyDataSetChanged();
+                    BaseUrl.hideProgressDialog(progressDialog);
+                }, error -> {
+            Log.e("Volley", "" + error);
+            BaseUrl.hideProgressDialog(progressDialog);
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    /*private void getData() {
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
@@ -239,10 +294,11 @@ public class Membership extends BaseActivity implements PaymentResultListener {
                                 JSONObject dataSet = jsonObject.getJSONObject("item");
                                 model.setMembership_name(dataSet.getString("name"));
                                 model.setPrice(String.valueOf(Integer.parseInt(dataSet.getString("amount")) / 100));
+//                                model.setPrice(String.valueOf(Integer.parseInt(dataSet.getString("amount"))));
 
                                 model.setDescription(dataSet.getString("description"));
-                                /*model.setGst_status(jsonObject.getString("gst"));
-                                model.setGst_amount(jsonObject.getString("gst_amount"));*/
+                                *//*model.setGst_status(jsonObject.getString("gst"));
+                                model.setGst_amount(jsonObject.getString("gst_amount"));*//*
                                 model.setStatus(dataSet.getString("active"));
                                 list.add(model);
                             }
@@ -261,7 +317,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
-    }
+    }*/
 
     private void getActive() {
         final ProgressDialog progressDialog = new ProgressDialog(this);
@@ -324,7 +380,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
         }else {
             planStatus.setText("(Expired)");
             planStatus.setTextColor(Color.RED);
-
+            dayTitle.setText("Days Ago");
         }
     }
 
@@ -338,9 +394,36 @@ public class Membership extends BaseActivity implements PaymentResultListener {
         }
     }
 
+    /*public void getPaymentMethod(String name, String amount, String email, String phone,
+                                 String key, String description, String id, String duration,
+                                 String subscriptionShortUrl, String startDate, String endDate) {
+
+        memberShipPlanAmount = amount;
+        membership_id = id;
+        start_datetime = startDate;
+        end_datetime = endDate;
+
+        Log.e(TAG, "getPaymentMethod: Start : " + start_datetime + " End : " + end_datetime);
+
+        try {
+            if (subscriptionShortUrl != null && !subscriptionShortUrl.isEmpty()) {
+                // Launch hosted Razorpay page in browser for UPI and all methods
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(subscriptionShortUrl));
+                Membership.this.startActivity(browserIntent);
+            } else {
+                Constant.showToast(this, "Subscription link is missing.", 1);
+            }
+        } catch (Exception e) {
+            Constant.showToast(this, "Error in opening payment link: " + e.getMessage(), 1);
+            e.printStackTrace();
+        }
+    }*/
+
+
     public void getPaymentMethod(String name, String amount, String email, String phone,
                                  String key, String description, String id, String duration,
-                                 String subscriptionId, String startDate, String endDate) {
+                                 String subscriptionId, String startDate, String endDate, ProgressDialog paymentProgressDialog) {
+
         memberShipPlanAmount = amount;
         membership_id = id;
         start_datetime = startDate;
@@ -349,6 +432,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
 
         final Checkout co = new Checkout();
         co.setKeyID(key);
+
         try {
             JSONObject options = new JSONObject();
 
@@ -359,6 +443,8 @@ public class Membership extends BaseActivity implements PaymentResultListener {
             options.put("currency", "INR");
 
             options.put("amount", amount);
+            Log.d(TAG, "memberShip purchase amount: " + amount);
+
 //            options.put("order_id", orderId);
 
             options.put("subscription_id", subscriptionId);
@@ -371,9 +457,18 @@ public class Membership extends BaseActivity implements PaymentResultListener {
 
             options.put("prefill", preFill);
 
+            options.put("method", new JSONObject().put("upi", true));
+
             co.open(Membership.this, options);
 
+            if (paymentProgressDialog != null && paymentProgressDialog.isShowing()) {
+                paymentProgressDialog.dismiss();
+            }
+
         } catch (Exception e) {
+            if (paymentProgressDialog != null && paymentProgressDialog.isShowing()) {
+                paymentProgressDialog.dismiss();
+            }
             Constant.showToast(this, "Error in payment: " + e.getMessage(), 1);
             e.printStackTrace();
         }
@@ -432,7 +527,10 @@ public class Membership extends BaseActivity implements PaymentResultListener {
     public void onPaymentSuccess(String s) {
         try {
             audioPlayer();
-            showSuccessDialog();
+            Toast.makeText(this, "Plan purchased successfully", Toast.LENGTH_SHORT).show();
+
+
+            /*showSuccessDialog();
             String tag_json_obj = "json_login_req";
             Map<String, String> params = new HashMap<String, String>();
             params.put("add_membership", "anything");
@@ -466,7 +564,7 @@ public class Membership extends BaseActivity implements PaymentResultListener {
                     DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
 
             // Adding request to request queue
-            MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+            MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);*/
 
         } catch (Exception e) {
             e.printStackTrace();

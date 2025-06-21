@@ -232,6 +232,11 @@ public class MainActivity extends AppCompatActivity {
                     active = chatFragment;
                     return true;
 
+
+                case R.id.reel_menu:
+                    Toast.makeText(activity, "Under development", Toast.LENGTH_SHORT).show();
+                    return true;
+
                 /*case R.id.accept_menu:
                    *//* Intent intent = new Intent(MainActivity.this, AllBookingActivity.class);
                     startActivity(intent);
@@ -845,13 +850,13 @@ public class MainActivity extends AppCompatActivity {
         return "Unknown";
     }
 
-    /*@Override
+    @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             requestLocationUpdates();
         }
-    }*/
+    }
 
     @Override
     protected void onResume() {

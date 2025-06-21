@@ -1,5 +1,6 @@
 package com.pingo.partner.adapters;
 
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
@@ -43,7 +44,9 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
     ArrayList<MembershipModel> mList;
     Context context;
     Membership activity;
-    private int ActualPrice =0;
+    private int ActualPrice = 0;
+
+    private ProgressDialog paymentProgressDialog;
     private final int[] colorSet = {R.drawable.membership_plan_duration_bg1, R.drawable.membership_plan_duration_bg, R.drawable.membership_plan_duration_bg2};
 
 
@@ -51,6 +54,13 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
         this.mList = mList;
         this.context = context;
         this.activity = activity;
+
+        if (paymentProgressDialog == null) {
+            paymentProgressDialog = new ProgressDialog(context);
+            paymentProgressDialog.setMessage("Processing your payment...");
+            paymentProgressDialog.setCancelable(false);
+            paymentProgressDialog.setIndeterminate(true);
+        }
     }
 
     @NonNull
@@ -86,6 +96,7 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
         setDescription(descriptions, holder);
 
         holder.buy.setOnClickListener(view1 -> {
+            paymentProgressDialog.show();
             /*if (list.getGst_status().equals("1")) {
                 int GST = Integer.parseInt(list.getGst_amount());
                 int GSTAmount = (GST*(Integer.parseInt(list.getPrice())))/100;
@@ -94,22 +105,22 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
                 ActualPrice=  Integer.parseInt(list.getPrice());
             }*/
 
-            ActualPrice =  Integer.parseInt(list.getPrice());
+            ActualPrice = Integer.parseInt(list.getPrice());
 
             session = new Session(context);
             if (session.isLogin(Constant.IS_LOGIN)) {
-
                 String tag_json_obj = "json_login_req";
                 Map<String, String> params = new HashMap<String, String>();
                 params.put("create_subscription", "create_subscription");
-                params.put("plan_id", list.getId());
+                params.put("membership_id", list.getId());
+                params.put("plan_id", list.getPlan_id());
                 params.put("amount", String.valueOf(ActualPrice));
                 params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
 
                 /////////GETTING RAZORPAY KEY/////////////
                 CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                         BaseUrl.createSubscription, params, response -> {
-                    Log.d(TAG, "response" + response.toString());
+                    Log.d(TAG, "memberShip purchase response" + response.toString());
                     try {
                         // Parse the response string into a JSONObject
                         /*JSONObject responseObject = new JSONObject(String.valueOf(response));
@@ -122,23 +133,29 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
 
                         boolean status = response.getBoolean("status");
                         if (status) {
-
                             // Get the "orders" JSONObject from the response
                             JSONObject ordersObject = response.getJSONObject("msg");
 
                             // Extract the "id" field from the "orders" object
                             String subscriptionId = ordersObject.getString("id");
+                            String subscriptionUrl = ordersObject.getString("short_url");
                             String startDate = BaseUrl.formatTimestamp(Long.parseLong(ordersObject.getString("start_at")), "yyyy-MM-dd HH:mm:ss");
                             String endDate = BaseUrl.formatTimestamp(Long.parseLong(ordersObject.getString("end_at")), "yyyy-MM-dd HH:mm:ss");
                             GetApiKey(String.valueOf(ActualPrice), mList.get(position).getId(), mList.get(position).getMembership_name(),
-                                    mList.get(position).getduration(), subscriptionId, startDate, endDate);
+                                    mList.get(position).getduration(), subscriptionId
+//                                    subscriptionUrl
+                                    , startDate, endDate);
                         } else {
+                            hidePaymentProgressDialog();
                             Constant.showToast(context, "Something went wrong... Please Try Again Later!", 1);
                         }
                     } catch (JSONException e) {
+                        hidePaymentProgressDialog();
                         e.printStackTrace();
                     }
-                }, error -> {
+                }
+                        , error -> {
+                    hidePaymentProgressDialog();
                     Log.d(TAG, "Volley Error: " + error.getMessage());
                 });
                 jsonObjReq.setRetryPolicy(new
@@ -151,6 +168,7 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
                 MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
 
             } else {
+                hidePaymentProgressDialog();
                 Intent intent = new Intent(context, LoginActivity.class);
                 context.startActivity(intent);
             }
@@ -161,6 +179,12 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
                 holder.expandLayout.setVisibility(View.GONE);
             else holder.expandLayout.setVisibility(View.VISIBLE);
         });
+    }
+
+    private void hidePaymentProgressDialog() {
+        if (paymentProgressDialog != null && paymentProgressDialog.isShowing()) {
+            paymentProgressDialog.dismiss();
+        }
     }
 
     private void GetApiKey(final String Amount, final String id, final String Name,
@@ -185,20 +209,23 @@ public class MembershipAdapter extends RecyclerView.Adapter<MembershipAdapter.MY
                                 rzr_pay_key,
                                 "Payment For " + Name + " Membership(" + duration + ")",
                                 id,
-                                duration, subscriptionId, startDate, endDate);
-                    } else Constant.showToast(context, "Something went wrong...", 1);
+                                duration, subscriptionId, startDate, endDate, paymentProgressDialog);
+                    } else{
+                        hidePaymentProgressDialog();
+                        Constant.showToast(context, "Something went wrong...", 1);}
                 } else {
+                    hidePaymentProgressDialog();
                     Constant.showToast(context, "Something went wrong... Please Try Again Later!", 1);
                 }
             } catch (JSONException e) {
+                hidePaymentProgressDialog();
                 e.printStackTrace();
             }
-        }, error -> {
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
-        });
+        },
+                error -> {
+                    VolleyLog.d("TAG", "Error: " + error.getMessage());
+                    hidePaymentProgressDialog();
+                });
         jsonObjReq.setRetryPolicy(new
                 DefaultRetryPolicy(
                 1000 * 20,

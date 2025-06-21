@@ -12,6 +12,7 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
@@ -35,15 +36,19 @@ import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.onesignal.OneSignal;
 import com.pingo.partner.App;
 import com.pingo.partner.R;
+import com.pingo.partner.activity.postbookings.PostNewRide;
 import com.pingo.partner.adapters.NotificationCabListAdapter;
+import com.pingo.partner.adapters.NotificationTripTypeListAdapter;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.NotificationCabListItem;
+import com.pingo.partner.model.NotificationTripTypeListItem;
 import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
@@ -73,16 +78,21 @@ public class CityActivity extends BaseActivity {
     CheckBox selectAllCities;
     boolean soundStatus = true, notificationStatus = true, oneWayStatus = true, roundTripStatus = true;
 
-    Switch soundSwitchBtn, notificationStatusSwitch, oneWaySwitchBtn, roundTripSwitchBtn;
-    LinearLayout soundButton, notificationBlockBtn, oneWayLayout, roundTripLayout;
+    Switch soundSwitchBtn, notificationStatusSwitch;
+//    , oneWaySwitchBtn, roundTripSwitchBtn;
+    LinearLayout soundButton, notificationBlockBtn;
+//    , oneWayLayout, roundTripLayout;
 
     NotificationCabListAdapter notificationCabListAdapter;
+    NotificationTripTypeListAdapter notificationTripTypeListAdapter;
 
     ArrayList<NotificationCabListItem> cab_type_list;
+    ArrayList<NotificationTripTypeListItem> trip_type_list;
 
     String selectedCabs = "";
+    String selectedTripType = "";
 
-    RecyclerView cabList;
+    RecyclerView cabList, tripTypeList;
 
 
     @Override
@@ -117,16 +127,21 @@ public class CityActivity extends BaseActivity {
         soundButton = findViewById(R.id.notificationSoundLayout);
         notificationStatusSwitch = findViewById(R.id.notificationStatusSwitch);
         cabList = findViewById(R.id.cabList);
+        tripTypeList = findViewById(R.id.tripTypeList);
         notificationBlockBtn = findViewById(R.id.notificationBlockBtn);
-        oneWayLayout = findViewById(R.id.oneWayLayout);
-        roundTripLayout = findViewById(R.id.roundTripLayout);
-        oneWaySwitchBtn = findViewById(R.id.oneWaySwitchBtn);
-        roundTripSwitchBtn = findViewById(R.id.roundTripSwitchBtn);
+//        oneWayLayout = findViewById(R.id.oneWayLayout);
+//        roundTripLayout = findViewById(R.id.roundTripLayout);
+//        oneWaySwitchBtn = findViewById(R.id.oneWaySwitchBtn);
+//        roundTripSwitchBtn = findViewById(R.id.roundTripSwitchBtn);
 
 
         cab_type_list = new ArrayList<>();
         notificationCabListAdapter = new NotificationCabListAdapter(CityActivity.this, cab_type_list);
         cabList.setAdapter(notificationCabListAdapter);
+
+        trip_type_list = new ArrayList<>();
+        notificationTripTypeListAdapter = new NotificationTripTypeListAdapter(CityActivity.this, trip_type_list);
+        tripTypeList.setAdapter(notificationTripTypeListAdapter);
 
         getOldCity();
         getCityList();
@@ -150,6 +165,7 @@ public class CityActivity extends BaseActivity {
             soundStatus = Constant.getBoolean(CityActivity.this, Session.NOTIFICATION_SOUND) && notificationStatus;
 
             notificationCabListAdapter.setAllCabsStatus(notificationStatus);
+            notificationTripTypeListAdapter.setAllTripTypeStatus(notificationStatus);
             oneWayStatus = Constant.getBoolean(CityActivity.this, Session.ONEWAY_STATUS) && notificationStatus;
             roundTripStatus = Constant.getBoolean(CityActivity.this, Session.ROUND_TRIP_STATUS) && notificationStatus;
         } catch (Exception e) {
@@ -159,8 +175,8 @@ public class CityActivity extends BaseActivity {
 
         soundSwitchBtn.setChecked(soundStatus);
         notificationStatusSwitch.setChecked(notificationStatus);
-        oneWaySwitchBtn.setChecked(oneWayStatus);
-        roundTripSwitchBtn.setChecked(roundTripStatus);
+//        oneWaySwitchBtn.setChecked(oneWayStatus);
+//        roundTripSwitchBtn.setChecked(roundTripStatus);
 
 
         soundButton.setOnClickListener(new View.OnClickListener() {
@@ -181,6 +197,7 @@ public class CityActivity extends BaseActivity {
                 Log.d(TAG, "notificationStatus: " + notificationStatus);
                 if (notificationStatus) {
                     notificationCabListAdapter.setAllCabsStatus(notificationStatus);
+                    notificationTripTypeListAdapter.setAllTripTypeStatus(notificationStatus);
                     getNotificationData();
                     fetchOneSignalAppId();
                 } else {
@@ -189,15 +206,15 @@ public class CityActivity extends BaseActivity {
             }
         });
 
-        oneWayLayout.setOnClickListener(new View.OnClickListener() {
+        /*oneWayLayout.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 oneWayStatus = !oneWayStatus;
                 oneWaySwitchBtn.setChecked(oneWayStatus);
                 saveNotificationData("0", String.valueOf(oneWayStatus));
             }
-        });
-
+        });*/
+/*
         roundTripLayout.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -205,7 +222,7 @@ public class CityActivity extends BaseActivity {
                 roundTripSwitchBtn.setChecked(roundTripStatus);
                 saveNotificationData("1", String.valueOf(roundTripStatus));
             }
-        });
+        });*/
     }
 
     private void blockNotification() {
@@ -215,13 +232,14 @@ public class CityActivity extends BaseActivity {
         soundSwitchBtn.setChecked(statusValue);
         Constant.setBoolean(CityActivity.this, Session.NOTIFICATION_SOUND, statusValue);
 
-        oneWaySwitchBtn.setChecked(statusValue);
+       /* oneWaySwitchBtn.setChecked(statusValue);
         saveNotificationData("0", String.valueOf(statusValue));
 
         roundTripSwitchBtn.setChecked(statusValue);
-        saveNotificationData("1", String.valueOf(statusValue));
+        saveNotificationData("1", String.valueOf(statusValue));*/
 
         notificationCabListAdapter.setAllCabsStatus(statusValue);
+        notificationTripTypeListAdapter.setAllTripTypeStatus(statusValue);
     }
 
     private void fetchOneSignalAppId() {
@@ -302,19 +320,22 @@ public class CityActivity extends BaseActivity {
                 boolean status = response.getBoolean("status");
                 if (status) {
                     selectedCabs = response.getJSONObject("data").getString("cabtype");
+                    selectedTripType = response.getJSONObject("data").getString("triptype");
                     oneWayStatus = response.getJSONObject("data").getBoolean("one_way");
                     roundTripStatus = response.getJSONObject("data").getBoolean("round_trip");
-                    oneWaySwitchBtn.setChecked(oneWayStatus);
-                    roundTripSwitchBtn.setChecked(roundTripStatus);
+//                    oneWaySwitchBtn.setChecked(oneWayStatus);
+//                    roundTripSwitchBtn.setChecked(roundTripStatus);
                     Log.d(TAG, "selectedCabs: " + selectedCabs);
                 }
             } catch (JSONException e) {
 //                throw new RuntimeException(e);
             }
             getCabItems();
+            getTripType();
 
         }, error -> {
             getCabItems();
+            getTripType();
             error.printStackTrace();
             VolleyLog.d(TAG, "Error: " + error.getMessage());
         });
@@ -325,6 +346,49 @@ public class CityActivity extends BaseActivity {
 
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void getTripType() {
+        trip_type_list.clear();
+        Volley.newRequestQueue(CityActivity.this).add(new StringRequest(Request.Method.GET,
+                BaseUrl.TRIP_TYPE + "?get_trip_type=1", response -> {
+            try {
+                JSONObject jsonObject = new JSONObject(response);
+                Log.d(TAG, "getTripType response: "+jsonObject);
+                if (jsonObject.getBoolean("status")) {
+                    JSONArray jsonArray = jsonObject.getJSONArray("0");
+                    for (int i = 0; i < jsonArray.length(); i++) {
+                        JSONObject objSet = jsonArray.getJSONObject(i);
+                        Log.d(TAG, "getTripType object: "+objSet);
+                        NotificationTripTypeListItem item = new NotificationTripTypeListItem();
+                        item.setId(objSet.optString("id"));
+                        item.setParent_id(objSet.optString("parent_id"));
+                        item.setType(objSet.optString("type"));
+                        item.setStatus(objSet.optString("status"));
+                        if (selectedTripType.contains(objSet.getString("type"))) {
+                            item.setChecked(true);
+                        }
+                        trip_type_list.add(item);
+
+                    }
+                    notificationTripTypeListAdapter.notifyDataSetChanged();
+                } else {
+                    Constant.showToast(activity, "Something Went Wrong...", 1);
+                }
+            } catch (Exception e) {
+                Log.d(TAG, "getTripType error: "+e);
+                e.printStackTrace();
+            }
+
+        }, error -> {
+            error.printStackTrace();
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+            BaseUrl.hideProgressDialog(progressDialog);
+        })).setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
     }
 
 
@@ -353,8 +417,8 @@ public class CityActivity extends BaseActivity {
                         }
                         Log.e(TAG, "onResponse: " + jsonObject.getString("id") + " type: " + jsonObject.getString("type"));
                         cab_type_list.add(cabTypeModel);
-                        notificationCabListAdapter.notifyDataSetChanged();
                     }
+                    notificationCabListAdapter.notifyDataSetChanged();
                 } else {
                     Constant.showToast(activity, "Something Went Wrong...", 1);
                 }
@@ -642,6 +706,7 @@ public class CityActivity extends BaseActivity {
             });
             mChip.setOnCheckedChangeListener((compoundButton, b) -> {
             });
+            mChip.setCheckable(false);
             chipsPrograms.addView(mChip);
         }
     }

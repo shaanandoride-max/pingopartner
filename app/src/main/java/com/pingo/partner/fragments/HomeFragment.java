@@ -19,6 +19,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.RatingBar;
@@ -103,7 +104,7 @@ import java.util.TimerTask;
 public class HomeFragment extends Fragment {
 
     private final List<BookingModel> bookingModels = new ArrayList<>();
-    private final List<BookingModel> leadsBookingModels = new ArrayList<>();
+    private final List<BookingModel> leadsBookedBookingModels = new ArrayList<>();
     private BookingAdapter bookingAdapter;
     private RecyclerView recyclerView;
     private SwipeRefreshLayout refreshLayout;
@@ -142,6 +143,8 @@ public class HomeFragment extends Fragment {
 
     LinearLayout listLayout, profileProgressStages, CDProgressStages;
     FrameLayout profileProgress, CDProgress;
+
+    private ProgressBar progressBar;
 
     public HomeFragment() {
         // Required empty public constructor
@@ -183,6 +186,7 @@ public class HomeFragment extends Fragment {
         postBookingButtonImage = view.findViewById(R.id.postBookingButtonImage);
         freeVehicleButtonImage = view.findViewById(R.id.freeVehicleButtonImage);
         memberShipButtonImage = view.findViewById(R.id.memberShipButtonImage);
+        progressBar = view.findViewById(R.id.progressBar);
         temp = view.findViewById(R.id.temp);
         driverJobButtonImage = view.findViewById(R.id.driverJobButtonImage);
         cabDriverButtonImage = view.findViewById(R.id.cabDriverButtonImage);
@@ -216,6 +220,10 @@ public class HomeFragment extends Fragment {
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
 //                BaseUrl.hideKeyboard(requireContext(), view);
+
+                if (progressBar.getVisibility() != View.VISIBLE) {
+                    progressBar.setVisibility(View.VISIBLE);
+                }
                 if (checkedId == R.id.allBooking) {
                     listLayout.setVisibility(View.GONE);
                     allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
@@ -393,7 +401,11 @@ public class HomeFragment extends Fragment {
 
     public void refreshWithNewLocation() {
         // Optionally, reload nearby bookings or refresh lists
-        getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+        if (selectedTab == 0) {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+        } else {
+            getLeadsBookingList(notificationBookingId);
+        }
     }
 
 
@@ -708,9 +720,6 @@ public class HomeFragment extends Fragment {
     @SuppressLint("NotifyDataSetChanged")
     private void getBookingList(String string) {
         listLayout.setVisibility(View.GONE);
-        if (refreshLayout != null) {
-            refreshLayout.setRefreshing(true);
-        }
         bookingModels.clear();
         listCount = 0;
         bookingAdapter.notifyDataSetChanged();
@@ -1042,10 +1051,8 @@ public class HomeFragment extends Fragment {
     private void getLeadsBookingList(String id) {
         listLayout.setVisibility(View.GONE);
 //        BaseUrl.showProgressDialog(progressDialog);
-        if (refreshLayout != null) {
-            refreshLayout.setRefreshing(true);
-        }
         bookingModels.clear();
+        leadsBookedBookingModels.clear();
         listCount = 0;
         bookingAdapter.notifyDataSetChanged();
         String tag_json_obj = "json_login_req";
@@ -1094,7 +1101,13 @@ public class HomeFragment extends Fragment {
                         }
 
                         model.setBookingOwnerType("Leads");
-                        bookingModels.add(model);
+
+                        if (model.getStatus().equalsIgnoreCase("1")){
+                            leadsBookedBookingModels.add(model);
+                        }
+                        else {
+                            bookingModels.add(model);
+                        }
 
                     }
 
@@ -1139,6 +1152,8 @@ public class HomeFragment extends Fragment {
                         e.printStackTrace();
                     }
 
+                    bookingModels.addAll(leadsBookedBookingModels);
+
                     if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
                         setListAdapter();
                     }
@@ -1155,16 +1170,10 @@ public class HomeFragment extends Fragment {
                 e.printStackTrace();
                 Log.e(TAG, "JSON Parsing error: " + e.getMessage());
             }
-            if (refreshLayout != null) {
-                refreshLayout.setRefreshing(false);
-            }
         }, error -> {
             setListAdapter();
             error.printStackTrace();
             Log.d(TAG, "Volley Error: " + error.getMessage());
-            if (refreshLayout != null) {
-                refreshLayout.setRefreshing(false);
-            }
            /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
             }*/
@@ -1184,6 +1193,11 @@ public class HomeFragment extends Fragment {
         if (refreshLayout != null) {
             refreshLayout.setRefreshing(false);
         }
+
+        if (progressBar.getVisibility() == View.VISIBLE) {
+            progressBar.setVisibility(View.GONE);
+        }
+
         listCount = bookingModels.size();
         bookingAdapter.notifyDataSetChanged();
 
