@@ -18,7 +18,7 @@ import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.MultiLanguageApp;
 
 import org.json.JSONException;
 

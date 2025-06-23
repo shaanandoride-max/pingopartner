@@ -23,6 +23,7 @@ import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.google.android.libraries.places.api.Places;
 import com.google.gson.Gson;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.JobsAdapter;
 import com.pingo.partner.helper.Constant;
@@ -30,7 +31,6 @@ import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.JobsModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONException;

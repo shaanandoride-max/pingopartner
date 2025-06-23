@@ -3,16 +3,22 @@ package com.pingo.partner.activity;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Application;
+import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,27 +33,37 @@ import com.android.volley.Request;
 import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyLog;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.initialization.InitializationStatus;
+import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
+import com.pingo.partner.ads.AdsConstants;
 import com.pingo.partner.ads.AdsHelper;
 import com.pingo.partner.ads.OpenAds;
 import com.pingo.partner.databinding.ActivityLeadsBookingDetailBinding;
 import com.pingo.partner.helper.Constant;
+import com.pingo.partner.helper.Pref;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
 import com.pingo.partner.util.BaseUrl;
+import com.pingo.partner.util.Constants;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.InternetConnection;
-import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
+import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class LeadsBookingDetail extends AppCompatActivity {
 
+    String TAG = "LeadsBookingDetailData";
     ActivityLeadsBookingDetailBinding binding;
     Intent callIntent;
     private final static int MY_PERMISSIONS_REQUEST_CALL_PHONE = 23;
@@ -79,6 +95,11 @@ public class LeadsBookingDetail extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbar);
         setUpViews();
 
+        progressDialog = new ProgressDialog(LeadsBookingDetail.this);
+        progressDialog.setTitle("Please Wait...");
+        progressDialog.setCancelable(false);
+        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+
         try {
             bookingModel = (BookingModel) getIntent().getSerializableExtra("bookingData");
 
@@ -104,35 +125,210 @@ public class LeadsBookingDetail extends AppCompatActivity {
             binding.message.setText(bookingModel.getMessage());
 
             binding.call.setOnClickListener(view -> {
-                callIntent = new Intent(Intent.ACTION_CALL);
-                callIntent.setData(Uri.parse("tel:" + bookingModel.getContact()));
-                if (ContextCompat.checkSelfPermission(this,
-                        Manifest.permission.CALL_PHONE)
-                        != PackageManager.PERMISSION_GRANTED) {
-
-                    ActivityCompat.requestPermissions(this,
-                            new String[]{Manifest.permission.CALL_PHONE},
-                            MY_PERMISSIONS_REQUEST_CALL_PHONE);
-
-                    // MY_PERMISSIONS_REQUEST_CALL_PHONE is an
-                    // app-defined int constant. The callback method gets the
-                    // result of the request.
-                } else {
-                    //You already have permission
-                    try {
-                        isCallClicked = true;
-                        check();
-                    } catch (SecurityException e) {
-                        e.printStackTrace();
-                    }
-                }
+                checkMemberShipStatus(bookingModel, "1");
             });
 
             binding.whatsappUs.setOnClickListener(view -> {
-                isCallClicked = false;
-                chatContact = bookingModel.getContact();
-                check();
+                checkMemberShipStatus(bookingModel, "0");
             });
+        }
+    }
+
+
+    private void checkMemberShipStatus(BookingModel bookingModel, String checkType) {
+        // 0 for chat, 1 for call
+        showProgressDialog();
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("get_items_membership", "get_items_membership");
+//        params.put("vendor_id", Constant.getString(context, Session.VENDOR_ID));
+        Log.e(TAG, "checkMemberShipStatus params: " + params);
+
+        @SuppressLint("NotifyDataSetChanged")
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.ITEM_MEMBERSHIP, params,
+                response -> {
+                    Log.e(TAG, "checkMemberShipStatus response: " + response);
+                    try {
+                        boolean status = response.getBoolean("status");
+                        boolean ismMemberShipAvailable = false;
+                        if (status) {
+                            JSONArray jsonArray = response.getJSONArray("0");
+                            for (int i = 0; i < jsonArray.length(); i++) {
+                                JSONObject jsonObject = jsonArray.getJSONObject(i);
+                                Log.d(TAG, "checkMemberShipStatus: "+" type "+jsonObject.getString("name") + " status: " + jsonObject.getString("status"));
+                                if (jsonObject.getString("name").equalsIgnoreCase("Leads booking")) {
+                                    if (jsonObject.getString("status").equalsIgnoreCase("1")) {
+                                        ismMemberShipAvailable = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (ismMemberShipAvailable) {
+                            checkActiveMemberShipStatus(bookingModel, checkType);
+                        } else {
+                            hideProgressDialog();
+                            if (checkType.equalsIgnoreCase("0")){
+                                isCallClicked = false;
+                                chatContact = bookingModel.getContact();
+                                check();
+                            }else if (checkType.equalsIgnoreCase("1")){
+                                callIntent = new Intent(Intent.ACTION_CALL);
+                                callIntent.setData(Uri.parse("tel:" + bookingModel.getContact()));
+                                if (ContextCompat.checkSelfPermission(this,
+                                        Manifest.permission.CALL_PHONE)
+                                        != PackageManager.PERMISSION_GRANTED) {
+
+                                    ActivityCompat.requestPermissions(this,
+                                            new String[]{Manifest.permission.CALL_PHONE},
+                                            MY_PERMISSIONS_REQUEST_CALL_PHONE);
+
+                                    // MY_PERMISSIONS_REQUEST_CALL_PHONE is an
+                                    // app-defined int constant. The callback method gets the
+                                    // result of the request.
+                                } else {
+                                    //You already have permission
+                                    try {
+                                        isCallClicked = true;
+                                        check();
+                                    } catch (SecurityException e) {
+                                        e.printStackTrace();
+                                    }
+                                }
+                            }
+                        }
+                    } catch (JSONException e) {
+                        Toast.makeText(LeadsBookingDetail.this, "Service is not available", Toast.LENGTH_SHORT).show();
+                        Log.e(TAG, "checkMemberShipStatus error" + e);
+                        hideProgressDialog();
+                        e.printStackTrace();
+                    }
+                }, error -> {
+            Toast.makeText(LeadsBookingDetail.this, "Service is not available", Toast.LENGTH_SHORT).show();
+            hideProgressDialog();
+            Log.e(TAG, "Volley error: " + error);
+            hideProgressDialog();
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 30,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void checkActiveMemberShipStatus(BookingModel bookingModel, String checkType) {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_active", "fetch");
+        params.put("vendor_id", Constant.getString(LeadsBookingDetail.this, Session.VENDOR_ID));
+        Log.e(TAG, "acceptBtn membership check: " + params);
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.MEMBERSHIP, params, response -> {
+            Log.d(TAG, response.toString());
+            try {
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    hideProgressDialog();
+                    if (checkType.equalsIgnoreCase("0")){
+                        isCallClicked = false;
+                        chatContact = bookingModel.getContact();
+                        check();
+                    }else if (checkType.equalsIgnoreCase("1")){
+                        callIntent = new Intent(Intent.ACTION_CALL);
+                        callIntent.setData(Uri.parse("tel:" + bookingModel.getContact()));
+                        if (ContextCompat.checkSelfPermission(this,
+                                Manifest.permission.CALL_PHONE)
+                                != PackageManager.PERMISSION_GRANTED) {
+
+                            ActivityCompat.requestPermissions(this,
+                                    new String[]{Manifest.permission.CALL_PHONE},
+                                    MY_PERMISSIONS_REQUEST_CALL_PHONE);
+
+                            // MY_PERMISSIONS_REQUEST_CALL_PHONE is an
+                            // app-defined int constant. The callback method gets the
+                            // result of the request.
+                        } else {
+                            //You already have permission
+                            try {
+                                isCallClicked = true;
+                                check();
+                            } catch (SecurityException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                } else {
+                    showSecurityDialog();
+                }
+            } catch (JSONException e) {
+                hideProgressDialog();
+                Toast.makeText(LeadsBookingDetail.this, "Server not responding", Toast.LENGTH_SHORT).show();
+                hideProgressDialog();
+                e.printStackTrace();
+            }
+        }, error -> {
+            hideProgressDialog();
+            error.printStackTrace();
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+            Toast.makeText(LeadsBookingDetail.this, "Server not responding", Toast.LENGTH_SHORT).show();
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(LeadsBookingDetail.this, getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void showSecurityDialog() {
+        hideProgressDialog();
+        final Dialog dialog = new Dialog(LeadsBookingDetail.this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.block_dialog);
+        Window window = dialog.getWindow();
+
+        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        dialog.setCancelable(false);
+
+        MaterialButton button = dialog.findViewById(R.id.exit_btn);
+        MaterialButton membership_btn = dialog.findViewById(R.id.membership_btn);
+        button.setVisibility(View.GONE);
+        membership_btn.setVisibility(View.VISIBLE);
+        TextView titleView = dialog.findViewById(R.id.title_text);
+        TextView descView = dialog.findViewById(R.id.desc_text);
+
+        titleView.setText("Buy a Membership Plan");
+        descView.setText("By membership to use this service.");
+
+        membership_btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Constant.goToNextActivity(LeadsBookingDetail.this, Membership.class);
+                dialog.dismiss();
+            }
+        });
+
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setOnClickListener(view1 -> dialog.dismiss());
+
+
+        dialog.show();
+    }
+
+    private void hideProgressDialog() {
+        if (progressDialog != null && progressDialog.isShowing()) {
+            progressDialog.dismiss();
+        }
+    }
+
+    private void showProgressDialog() {
+        if (progressDialog != null && !progressDialog.isShowing()) {
+            progressDialog.show();
         }
     }
 
@@ -149,13 +345,56 @@ public class LeadsBookingDetail extends AppCompatActivity {
     }
 
     private void check() {
-        if (InternetConnection.checkConnection(this)) {
-            // Replace `view` with a suitable view in your adapter.
-            Snackbar.make(binding.getRoot(), "No internet connection available", Snackbar.LENGTH_INDEFINITE)
-                    .setAction("Retry", v -> check())
-                    .show();
-        } else {
-            timer();
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_mob", "anything");
+        Log.e(TAG, "fetchSupportData: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.AdsSettings, params, response -> {
+            Log.d(TAG, response.toString());
+
+            try {
+                boolean status = response.getBoolean("status");
+                JSONObject data = response.getJSONObject("msg");
+                runLeadsContact(status && data.getString("status").equalsIgnoreCase("1") &&
+                        !data.getString("lead_status").equalsIgnoreCase("null") &&
+                        data.getString("lead_status").equalsIgnoreCase("1"));
+            } catch (JSONException e) {
+                e.printStackTrace();
+                runLeadsContact(false);
+            }
+        }, error -> {
+            error.printStackTrace();
+            runLeadsContact(false);
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void runLeadsContact(boolean showAds){
+        if (showAds) {
+            if (InternetConnection.checkConnection(this)) {
+                // Replace `view` with a suitable view in your adapter.
+                Snackbar.make(binding.getRoot(), "No internet connection available", Snackbar.LENGTH_INDEFINITE)
+                        .setAction("Retry", v -> runLeadsContact(showAds))
+                        .show();
+            }else {
+                timer();
+            }
+        }else {
+            if (isCallClicked) {
+                leadsContactCount(bookingModel.getId(), "0", "1");
+                startActivity(callIntent);
+            } else {
+                openWhatsAppChat(chatContact);
+            }
         }
     }
 

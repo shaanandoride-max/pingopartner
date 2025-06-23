@@ -2,17 +2,13 @@ package com.pingo.partner.activity;
 
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
-import android.content.Context;
 import android.content.Intent;
-import android.location.Address;
-import android.location.Geocoder;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
@@ -20,29 +16,23 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.Switch;
-import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.Toolbar;
-import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
 import com.android.volley.Request;
-import com.android.volley.Response;
 import com.android.volley.TimeoutError;
-import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.onesignal.OneSignal;
-import com.pingo.partner.App;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
-import com.pingo.partner.activity.postbookings.PostNewRide;
 import com.pingo.partner.adapters.NotificationCabListAdapter;
 import com.pingo.partner.adapters.NotificationTripTypeListAdapter;
 import com.pingo.partner.helper.Constant;
@@ -52,18 +42,15 @@ import com.pingo.partner.model.NotificationTripTypeListItem;
 import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 public class CityActivity extends BaseActivity {

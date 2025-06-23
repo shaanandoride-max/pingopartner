@@ -6,7 +6,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
-import android.app.ProgressDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -57,7 +56,7 @@ import com.pingo.partner.model.CabListModel;
 import com.pingo.partner.model.DriverList;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.MultiLanguageApp;
 
 import org.json.JSONArray;
 import org.json.JSONException;

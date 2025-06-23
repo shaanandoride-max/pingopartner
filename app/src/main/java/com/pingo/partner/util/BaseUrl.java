@@ -23,6 +23,7 @@ import android.location.Geocoder;
 import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
+import android.os.CountDownTimer;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
@@ -55,11 +56,12 @@ import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
-import com.onesignal.OneSignal;
+import com.google.android.material.button.MaterialButton;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.AnotherLogin;
+import com.pingo.partner.activity.LoginActivity;
 import com.pingo.partner.activity.MainActivity;
-import com.pingo.partner.activity.SplashActivity;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.CompressFileData;
@@ -130,7 +132,7 @@ public class BaseUrl {
     public static final String GET_PLANS = BASE_URL + "get_plans.php";
     public static final String VENDOR_ACTIVITY = BASE_URL + "vendor_activity.php";
     public static final String ITEM_MEMBERSHIP = BASE_URL + "get_items_membership.php";
-    public static final String SUPPORT_DETAILS =  BASE_URL + "vendor_support.php";
+    public static final String SUPPORT_DETAILS = BASE_URL + "vendor_support.php";
     public static final String COMPLETE_RIDE = BASE_URL + "complete_ride.php";
     public static final String LOGOUT_USER = BASE_URL + "logout.php";
     public static final String VENDOR_SERVICE = BASE_URL + "get_vendor_service.php";
@@ -155,8 +157,8 @@ public class BaseUrl {
     public static final String Manage_city = BASE_URL + "manage_city.php";
     public static final String Leads_contact_count = BASE_URL + "leads_contact_count.php";
     public static final String Booking_contact_click_count = BASE_URL + "booking_contact_click_count.php";
-    public static final String  CONTACT_COUNT = BASE_URL + "contact_count.php";
-    public static final String  FAILED_TRANSACTION = BASE_URL + "failed_transaction.php";
+    public static final String CONTACT_COUNT = BASE_URL + "contact_count.php";
+    public static final String FAILED_TRANSACTION = BASE_URL + "failed_transaction.php";
 
     public static final String VENDOR_CHAT = BASE_URL + "vendor_chat.php";
     public static final String OTHER_API = BASE_URL + "other_api.php";
@@ -167,10 +169,13 @@ public class BaseUrl {
     public static final String LOGIN_KEY = BASE_URL + "login_key.php";
     public static final String GET_SLIDER = BASE_URL + "get_slider.php";
 
+    public static final String CHECK_ASSIGN_BOOKING = BASE_URL + "check_assign_booking.php";
+    public static final String GET_CURRENT_TIME = BASE_URL + "get_current_time.php";
+    public static final String BOOKING_PAYMENT_ATTEMPT = BASE_URL + "booking_payment_attempt.php";
 
 
-    public static void contactCount(String logText ,Context context, String id, String whatsAppCountStatus,
-                             String callCountStatus, String type) {
+    public static void contactCount(String logText, Context context, String id, String whatsAppCountStatus,
+                                    String callCountStatus, String type) {
         String tag_json_obj = "json_leadsContactCount_req";
         Map<String, String> params = new HashMap<String, String>();
 
@@ -184,7 +189,7 @@ public class BaseUrl {
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.CONTACT_COUNT, params, response -> {
-            Log.d(logText,"contactCount response:- " + response.toString());
+            Log.d(logText, "contactCount response:- " + response.toString());
 
             try {
                 response.getBoolean("status");
@@ -215,7 +220,7 @@ public class BaseUrl {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    public static void transactionFailed(String logText ,Context context,
+    public static void transactionFailed(String logText, Context context,
                                          String amount,
                                          String type, String status) {
         String tag_json_obj = "json_leadsContactCount_req";
@@ -229,7 +234,7 @@ public class BaseUrl {
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.FAILED_TRANSACTION, params, response -> {
-            Log.d(logText,"transactionFailed response:- " + response.toString());
+            Log.d(logText, "transactionFailed response:- " + response.toString());
             try {
                 response.getBoolean("status");
                 response.getJSONObject("msg");
@@ -303,12 +308,12 @@ public class BaseUrl {
                         titleView.setText("Need Update");
                         descView.setText("New version is available on play Store");
                         update.setOnClickListener(v -> {
-                            redirectToPlayStore(activity,appLink);
+                            redirectToPlayStore(activity, appLink);
                         });
                         dialog.show();
                     }
 
-                }catch (JSONException e) {
+                } catch (JSONException e) {
                     e.printStackTrace();
                 }
             }
@@ -503,6 +508,7 @@ public class BaseUrl {
         } else
             return null;
     }
+
     public static Bitmap decodeFile(String path) {
         try {
             // Decode image size
@@ -728,7 +734,7 @@ public class BaseUrl {
         }
     }
 
-    public static ProgressDialog createProgressDialog(Context context){
+    public static ProgressDialog createProgressDialog(Context context) {
         ProgressDialog progressDialog = new ProgressDialog(context);
         progressDialog.setTitle("Updating Data");
         progressDialog.setMessage("Please Wait...");
@@ -746,7 +752,7 @@ public class BaseUrl {
                         progressDialog.dismiss();
                     }
                 } catch (Exception e) {
-                    Log.d("BaseUrlData", "hideProgressDialog Error:- "+e.getMessage());
+                    Log.d("BaseUrlData", "hideProgressDialog Error:- " + e.getMessage());
                 }
             }, 1000); // 2-second delay
         }
@@ -829,7 +835,7 @@ public class BaseUrl {
         }
     }
 
-    public interface PictureDialogItemSelectedListener{
+    public interface PictureDialogItemSelectedListener {
         void onCameraItemClicked(boolean isCamera);
     }
 
@@ -844,13 +850,13 @@ public class BaseUrl {
                     switch (which) {
                         case 0:
                             chooseVideoFromGallary(activity, requestCode);
-                            if (listener != null){
+                            if (listener != null) {
                                 listener.onCameraItemClicked(false);
                             }
                             break;
                         case 1:
                             takeImageFromCamera(activity, requestCode, false);
-                            if (listener != null){
+                            if (listener != null) {
                                 listener.onCameraItemClicked(true);
                             }
                             break;
@@ -955,7 +961,7 @@ public class BaseUrl {
         return file;
     }
 
-    public static void nextPage(Activity context, Class nextPage){
+    public static void nextPage(Activity context, Class nextPage) {
         Intent mainPage = new Intent(context, nextPage);
         context.finish();
         context.startActivity(mainPage);
@@ -1216,24 +1222,24 @@ public class BaseUrl {
     }
 
     @SuppressLint("SetTextI18n")
-    public static boolean checkProfileStages(Context context, String page){
+    public static boolean checkProfileStages(Context context, String page) {
         // true for complete, false for incomplete.
         boolean pageStatus = false;
 
         int basicDetailsCompleteFieldCount = 0;
 
-        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.PROFILE_IMAGE);
-        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.FULL_NAME);
-        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.EMAIL);
-        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.CONTACT);
-        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.PINCODE);
-        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.ADDRESS);
-        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.CITY);
-        basicDetailsCompleteFieldCount = checkField(context,basicDetailsCompleteFieldCount, Session.STATE);
+        basicDetailsCompleteFieldCount = checkField(context, basicDetailsCompleteFieldCount, Session.PROFILE_IMAGE);
+        basicDetailsCompleteFieldCount = checkField(context, basicDetailsCompleteFieldCount, Session.FULL_NAME);
+        basicDetailsCompleteFieldCount = checkField(context, basicDetailsCompleteFieldCount, Session.EMAIL);
+        basicDetailsCompleteFieldCount = checkField(context, basicDetailsCompleteFieldCount, Session.CONTACT);
+        basicDetailsCompleteFieldCount = checkField(context, basicDetailsCompleteFieldCount, Session.PINCODE);
+        basicDetailsCompleteFieldCount = checkField(context, basicDetailsCompleteFieldCount, Session.ADDRESS);
+        basicDetailsCompleteFieldCount = checkField(context, basicDetailsCompleteFieldCount, Session.CITY);
+        basicDetailsCompleteFieldCount = checkField(context, basicDetailsCompleteFieldCount, Session.STATE);
 
 
-        if (page.equalsIgnoreCase("1")){
-            if (basicDetailsCompleteFieldCount == 8){
+        if (page.equalsIgnoreCase("1")) {
+            if (basicDetailsCompleteFieldCount == 8) {
                 pageStatus = true;
             }
             return pageStatus;
@@ -1245,8 +1251,8 @@ public class BaseUrl {
         companyDetailsCompleteFieldCount = checkField(context, companyDetailsCompleteFieldCount, Session.COMPANY_NAME);
         companyDetailsCompleteFieldCount = checkField(context, companyDetailsCompleteFieldCount, Session.GST_NUMBER);
 
-        if (page.equalsIgnoreCase("2")){
-            if (companyDetailsCompleteFieldCount == 2){
+        if (page.equalsIgnoreCase("2")) {
+            if (companyDetailsCompleteFieldCount == 2) {
                 pageStatus = true;
             }
             return pageStatus;
@@ -1262,8 +1268,8 @@ public class BaseUrl {
         bankDetailsCompleteFieldCount = checkField(context, bankDetailsCompleteFieldCount, Session.UPIID);
 
 
-        if (page.equalsIgnoreCase("3")){
-            if (bankDetailsCompleteFieldCount == 5){
+        if (page.equalsIgnoreCase("3")) {
+            if (bankDetailsCompleteFieldCount == 5) {
                 pageStatus = true;
             }
             return pageStatus;
@@ -1276,8 +1282,8 @@ public class BaseUrl {
         userDetailsCompleteFieldCount = checkField(context, userDetailsCompleteFieldCount, Session.Adhaar_back);
 
 
-        if (page.equalsIgnoreCase("4")){
-            if (userDetailsCompleteFieldCount == 2){
+        if (page.equalsIgnoreCase("4")) {
+            if (userDetailsCompleteFieldCount == 2) {
                 pageStatus = true;
             }
             return pageStatus;
@@ -1286,11 +1292,11 @@ public class BaseUrl {
         return pageStatus;
     }
 
-    public static int checkField(Context context, int count, String value){
+    public static int checkField(Context context, int count, String value) {
         Session session = new Session(context);
         if (session.getUserDetails().get(value) != null &&
                 !(Objects.requireNonNull(session.getUserDetails().get(value)).isEmpty() &&
-                        !Objects.requireNonNull(session.getUserDetails().get(value)).equalsIgnoreCase("null"))){
+                        !Objects.requireNonNull(session.getUserDetails().get(value)).equalsIgnoreCase("null"))) {
             count++;
         }
 
@@ -1324,7 +1330,7 @@ public class BaseUrl {
         }
     }
 
-    public static void call(Context context, String contact){
+    public static void call(Context context, String contact) {
         Intent callIntent = new Intent(Intent.ACTION_CALL);
         callIntent.setData(Uri.parse("tel:" + contact));
         if (ContextCompat.checkSelfPermission(context,
@@ -1348,7 +1354,7 @@ public class BaseUrl {
         }
     }
 
-    public static void checkUserLoginKey(String TAG, Activity context , final String mobile, boolean isCheck) {
+    public static void checkUserLoginKey(String TAG, Activity context, final String mobile, boolean isCheck) {
         AppSignatureHelper appSignatureHelper = new AppSignatureHelper(context);
 
         String tag_json_obj = "json_login_req";
@@ -1368,7 +1374,7 @@ public class BaseUrl {
                     boolean has = response.has("message");
                     if (!has) {
                         response.getJSONObject("data");
-                        Log.e("response123", response.toString());
+                        Log.e(TAG, "response: " + response.toString());
                         JSONObject jsonArray = response.getJSONObject("data");
 
                         String login_key = jsonArray.getString("login_key");
@@ -1387,10 +1393,16 @@ public class BaseUrl {
                         }
 
                     }
+                } else {
+                    if (!isCheck) {
+                        Intent anotherLogin = new Intent(context, LoginActivity.class);
+                        context.finish();
+                        context.startActivity(anotherLogin);
+                    }
                 }
             } catch (JSONException e) {
                 if (!isCheck) {
-                    Intent anotherLogin = new Intent(context, MainActivity.class);
+                    Intent anotherLogin = new Intent(context, LoginActivity.class);
                     context.finish();
                     context.startActivity(anotherLogin);
                     e.printStackTrace();
@@ -1398,10 +1410,10 @@ public class BaseUrl {
             }
         }, error -> {
             if (!isCheck) {
-                Intent anotherLogin = new Intent(context, MainActivity.class);
+                Intent anotherLogin = new Intent(context, LoginActivity.class);
                 context.finish();
                 context.startActivity(anotherLogin);
-                VolleyLog.d("TAG", "Error: " + error.getMessage());
+                Log.d(TAG, "VolleyError: " + error.getMessage());
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1415,6 +1427,71 @@ public class BaseUrl {
 
     public static boolean isValidPAN(String pan) {
         return pan != null && pan.matches("[A-Z]{5}[0-9]{4}[A-Z]");
+    }
+
+
+    public static void showBookingProcessDialog(Context context, long time){
+        final Dialog dialog = new Dialog(context);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.block_dialog);
+        Window window = dialog.getWindow();
+
+        window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        dialog.setCancelable(false);
+
+        MaterialButton button = dialog.findViewById(R.id.exit_btn);
+        MaterialButton membership_btn = dialog.findViewById(R.id.membership_btn);
+        membership_btn.setText("OK");
+        button.setVisibility(View.GONE);
+        membership_btn.setVisibility(View.VISIBLE);
+        TextView titleView = dialog.findViewById(R.id.title_text);
+        TextView descView = dialog.findViewById(R.id.desc_text);
+        ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
+        closeBtn.setVisibility(View.GONE);
+
+        TextView timerTextView = dialog.findViewById(R.id.timerTextView);
+
+        if (time != 0) {
+            timerTextView.setVisibility(View.VISIBLE);
+            // Timer logic
+            CountDownTimer countDownTimer = new CountDownTimer(time, 1000) {
+                @Override
+                public void onTick(long millisUntilFinished) {
+                    long seconds = millisUntilFinished / 1000;
+                    long minutes = seconds / 60;
+                    seconds = seconds % 60;
+                    String timeFormatted = String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds) + " left";
+                    timerTextView.setText(timeFormatted);
+                }
+
+                @Override
+                public void onFinish() {
+                    if (dialog != null && dialog.isShowing()) {
+                        dialog.dismiss();
+                    /*RazPayment.checkAndSetBookingPaymentProcess(BookingDetail.this, bookingModel, progressDialog, false, false);
+                    hideProgressDialog();
+                    Toast.makeText(BookingDetail.this, "Payment session expired.", Toast.LENGTH_SHORT).show();*/
+                    }
+                }
+            };
+            countDownTimer.start();
+        }else {
+            timerTextView.setVisibility(View.GONE);
+        }
+
+//        titleView.setText("Booking Under Process");
+        titleView.setText("कृपया प्रतीक्षा करें!");
+        descView.setText("कृपया प्रतीक्षा करें कोई वेंडर पेमेंट कर रहा है!");
+
+        membership_btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+
+        dialog.show();
     }
 
 }

@@ -6,12 +6,8 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
@@ -19,13 +15,13 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.databinding.ActivityBankDetailsPageBinding;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONException;

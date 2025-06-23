@@ -2,7 +2,6 @@ package com.pingo.partner.activity;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.ProgressDialog;
@@ -30,8 +29,6 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.AppCompatEditText;
@@ -50,6 +47,7 @@ import com.android.volley.VolleyLog;
 import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.DriverAdapter;
 import com.pingo.partner.helper.ApiCall;
@@ -59,7 +57,6 @@ import com.pingo.partner.model.DriverList;
 import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;

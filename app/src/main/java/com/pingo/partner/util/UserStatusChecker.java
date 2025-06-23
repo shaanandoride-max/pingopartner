@@ -9,7 +9,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.TextView;
@@ -18,15 +17,14 @@ import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.VolleyLog;
 import com.google.android.material.button.MaterialButton;
-import com.onesignal.OneSignal;
 import com.pingo.partner.R;
+import com.pingo.partner.MultiLanguageApp;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class UserStatusChecker {
     private static UserStatusChecker instance;

@@ -2,7 +2,6 @@ package com.pingo.partner.activity;
 
 import static com.pingo.partner.util.AppUtils.showGifDialog;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -10,30 +9,33 @@ import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
-import android.net.Uri;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.android.volley.DefaultRetryPolicy;
@@ -47,8 +49,10 @@ import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.google.android.material.button.MaterialButton;
 import com.google.gson.Gson;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.helper.Constant;
+import com.pingo.partner.helper.RazPayment;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
 import com.pingo.partner.model.CabListModel;
@@ -56,8 +60,8 @@ import com.pingo.partner.model.DriverList;
 import com.pingo.partner.service.AddMoneyToWallet;
 import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
+import com.pingo.partner.util.Constants;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;
@@ -70,8 +74,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
 
 public class BookingDetail extends BaseActivity {
     private final static int MY_PERMISSIONS_REQUEST_CALL_PHONE = 23;
@@ -149,7 +155,7 @@ public class BookingDetail extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        handler.post(runnable);
+//        handler.post(runnable);
         UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
     }
 
@@ -263,14 +269,14 @@ public class BookingDetail extends BaseActivity {
         call.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                checkMemberShipStatus(bookingModel, "1", true);
+                checkMemberShipStatus(bookingModel, "1");
             }
         });
 
         whatsapp_us.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                checkMemberShipStatus(bookingModel, "0", true);
+                checkMemberShipStatus(bookingModel, "0");
             }
         });
 
@@ -597,7 +603,7 @@ public class BookingDetail extends BaseActivity {
 
         call_vendor.setOnClickListener(v -> {
 
-            checkMemberShipStatus(bookingModel, "2", true);
+            checkMemberShipStatus(bookingModel, "2");
 
             /*showProgressDialog();
             String tag_json_obj = "json_login_req";
@@ -1008,7 +1014,15 @@ public class BookingDetail extends BaseActivity {
         });
 
         assign_ride.setOnClickListener(v -> assingToDriverDialog(false, bookingModel));
-        acceptBtn.setOnClickListener(v -> assingToDriverDialog(true, bookingModel));
+
+        acceptBtn.setOnClickListener(v ->  {
+            if (progressDialog != null) {
+                progressDialog.setTitle("Requesting for payment");
+                progressDialog.setMessage("Please Wait.");
+            }
+            checkMemberShipStatus(bookingModel, "3");
+        });
+
         bid_btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1298,7 +1312,6 @@ public class BookingDetail extends BaseActivity {
     }
 
     private void getCabData(boolean isAccept, BookingModel bookingModel) {
-        BaseUrl.showProgressDialog(progressDialog);
         cab_type_list.clear();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -1379,40 +1392,7 @@ public class BookingDetail extends BaseActivity {
                     }
                     BaseUrl.hideProgressDialog(progressDialog);
                     if (isAccept) {
-                        if (checkSecurity()) {
-                            if (Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT)) >= Integer.parseInt(bookingModel.getAdmin_commission())) {
-                                AlertDialog.Builder builder = new AlertDialog.Builder(context);
-                                builder.setTitle("Confirm Booking !");
-                                builder.setMessage("Are you sure to accept this Booking? ");
-                                builder.setCancelable(true);
-                                builder.setPositiveButton(
-                                        "Yes",
-                                        (dialog, id) ->
-                                                AcceptRejectBooking(booking_id, true, bookingModel.getAdmin_commission())).setNegativeButton(
-                                        "No",
-                                        (dialog, which) -> dialog.dismiss()
-                                );
-                                AlertDialog alert = builder.create();
-                                alert.show();
-                            } else {
-                                AlertDialog.Builder builder1 = new AlertDialog.Builder(context);
-                                builder1.setTitle("Add Rs" + bookingModel.getAdmin_commission() + " to accept this ride");
-                                builder1.setMessage("Add Money To Wallet");
-                                builder1.setCancelable(true);
-
-                                builder1.setPositiveButton(
-                                        "Add",
-                                        (dialog, id) -> {
-                                            dialog.cancel();
-                                            Constant.goToNextActivity(context, AccountActivity.class);
-                                        });
-
-                                AlertDialog alert11 = builder1.create();
-                                alert11.show();
-                            }
-                        } else {
-                            showSecurityDialog();
-                        }
+                        checkPaymentProcess();
                     } else {
                         showAssignDialog();
                     }
@@ -1447,47 +1427,281 @@ public class BookingDetail extends BaseActivity {
     }
 
     private void assingToDriverDialog(boolean isAccept, BookingModel bookingModel) {
-        createProgressDialog();
         if (driverLists.isEmpty() || cab_type_list.isEmpty()) {
             getCabData(isAccept, bookingModel);
         } else if (!isAccept) {
             showAssignDialog();
         } else {
-            if (checkSecurity()) {
-                if (Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT)) >= Integer.parseInt(bookingModel.getAdmin_commission())) {
-                    AlertDialog.Builder builder = new AlertDialog.Builder(context);
-                    builder.setTitle("Confirm Booking !");
-                    builder.setMessage("Are you sure to accept this Booking? ");
-                    builder.setCancelable(true);
-                    builder.setPositiveButton(
-                            "Yes",
-                            (dialog, id) ->
-                                    AcceptRejectBooking(booking_id, true, bookingModel.getAdmin_commission())).setNegativeButton(
-                            "No",
-                            (dialog, which) -> dialog.dismiss()
-                    );
-                    AlertDialog alert = builder.create();
-                    alert.show();
-                } else {
-                    AlertDialog.Builder builder1 = new AlertDialog.Builder(context);
-                    builder1.setTitle("Add Rs" + bookingModel.getAdmin_commission() + " to accept this ride");
-                    builder1.setMessage("Add Money To Wallet");
-                    builder1.setCancelable(true);
-
-                    builder1.setPositiveButton(
-                            "Add",
-                            (dialog, id) -> {
-                                dialog.cancel();
-                                Constant.goToNextActivity(context, AccountActivity.class);
-                            });
-
-                    AlertDialog alert11 = builder1.create();
-                    alert11.show();
-                }
-            } else {
-                showSecurityDialog();
-            }
+            checkPaymentProcess();
         }
+    }
+
+    public void checkPaymentProcess(){
+        // Generate a random delay between 1 and 5 seconds
+        int delayInSeconds = new Random().nextInt(8) + 1; // Random value between 1 and 5
+
+// Convert to milliseconds
+        int delayInMillis = delayInSeconds * 1000;
+
+// Optional: You can log or show the delay value
+        Log.d(TAG, "Delaying for " + delayInSeconds + " seconds");
+
+// Use Handler to delay method execution
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            // This will be called after the random delay
+            Log.d(TAG, "checkAndSetBookingPaymentProcess run");
+
+            String tag_json_obj = "json_login_req";
+            Map<String, String> params = new HashMap<String, String>();
+            params.put("check_assign_booking", "anything");
+            params.put("vendor_id", Constant.getString(BookingDetail.this, Session.VENDOR_ID));
+            params.put("booking_id", bookingModel.getId());
+
+            Log.d(TAG, "checkAndSetBookingPaymentProcess params: " + params);
+
+            /////////GETTING RAZORPAY KEY/////////////
+            CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                    BaseUrl.CHECK_ASSIGN_BOOKING, params, response -> {
+                Log.d(TAG, "checkAndSetBookingPaymentProcess response" + response.toString());
+                try {
+
+                    if (response.has("processing_status") && response.getString("processing_status").equalsIgnoreCase("1")) {
+                        if (response.has("processing_time")) {
+                            checkBookingPaymentProcessTime(BookingDetail.this, bookingModel, response.getString("processing_time"));
+                        } else {
+                            checkBookingPaymentProcessTime(BookingDetail.this, bookingModel, "");
+                        }
+                    } else {
+                        showPaymentTypeDialog(bookingModel);
+                    }
+
+                } catch (JSONException e) {
+                    hideProgressDialog();
+                    BaseUrl.showBookingProcessDialog(BookingDetail.this, 0);
+//                        Toast.makeText(BookingDetail.this, "You can't Accept this booking, another vendor is under process", Toast.LENGTH_SHORT).show();
+                    e.printStackTrace();
+//                throw new RuntimeException(e);
+                }
+            }, error -> {
+                hideProgressDialog();
+                BaseUrl.showBookingProcessDialog(BookingDetail.this, 0);
+//                    Toast.makeText(BookingDetail.this, "You can't Accept this booking, another vendor is under process", Toast.LENGTH_SHORT).show();
+                Log.d(TAG, "checkAndSetBookingPaymentProcess Volley Error: " + error.getMessage());
+                    /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                        Constant.showToast(BookingDetail.this, getResources().getString(R.string.connection_time_out), 1);
+                    }*/
+            });
+            jsonObjReq.setRetryPolicy(new
+                    DefaultRetryPolicy(
+                    1000 * 20,
+                    DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                    DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+            // Adding request to request queue
+            MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+
+        }, delayInMillis);
+    }
+
+    public void checkBookingPaymentProcessTime(Activity activity, BookingModel bookingModel, String processTime) {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("anything", "anything");
+
+        /////////GETTING RAZORPAY KEY/////////////
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.GET,
+                BaseUrl.GET_CURRENT_TIME, params, response -> {
+            Log.d(TAG, "checkBookingPaymentProcessTime current time response" + response.toString());
+            try {
+                if (response.has("time")) {
+                    if (RazPayment.isTimeDifferenceEqual(response.getString("time"), processTime, RazPayment.differenceTime)) {
+                        showPaymentTypeDialog(bookingModel);
+                    } else {
+                        hideProgressDialog();
+                        BaseUrl.showBookingProcessDialog(activity, RazPayment.TimeDifferenceEqual(response.getString("time"), processTime, RazPayment.differenceTime));
+//                        Toast.makeText(activity, "You can't Accept this booking, another vendor is under process", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    if (RazPayment.isTimeDifferenceEqual("", processTime, RazPayment.differenceTime)) {
+                        showPaymentTypeDialog(bookingModel);
+                    } else {
+                        hideProgressDialog();
+                        BaseUrl.showBookingProcessDialog(activity, 0);
+//                        Toast.makeText(activity, "You can't Accept this booking, another vendor is under process", Toast.LENGTH_SHORT).show();
+                    }
+                }
+
+            } catch (JSONException e) {
+                e.printStackTrace();
+                if (RazPayment.isTimeDifferenceEqual("", processTime, RazPayment.differenceTime)) {
+                    showPaymentTypeDialog(bookingModel);
+                } else {
+                    hideProgressDialog();
+                    BaseUrl.showBookingProcessDialog(activity, 0);
+//                    Toast.makeText(activity, "You can't Accept this booking, another vendor is under process", Toast.LENGTH_SHORT).show();
+                }
+//                throw new RuntimeException(e);
+            }
+        }, error -> {
+            if (RazPayment.isTimeDifferenceEqual("", processTime, RazPayment.differenceTime)) {
+                showPaymentTypeDialog(bookingModel);
+            } else {
+                hideProgressDialog();
+                BaseUrl.showBookingProcessDialog(activity, 0);
+//                Toast.makeText(activity, "You can't Accept this booking, another vendor is under process", Toast.LENGTH_SHORT).show();
+            }
+            Log.d(TAG, "checkBookingPaymentProcessTime Volley Error: " + error.getMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(activity, activity.getResources().getString(R.string.connection_time_out), 1);
+            }
+        });
+        jsonObjReq.setRetryPolicy(new
+                DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    public void showPaymentTypeDialog(BookingModel bookingModel) {
+        hideProgressDialog();
+        RazPayment.checkAndSetBookingPaymentProcess(BookingDetail.this, bookingModel, progressDialog, true, false);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_payment_type_design, null);
+        builder.setView(view);
+        builder.setCancelable(false);
+        AlertDialog dialog = builder.create();
+
+// Views
+        TextView timerTextView = view.findViewById(R.id.timerTextView);
+        RadioGroup radioGroup = view.findViewById(R.id.radioGroup);
+        RadioButton radioRazerPay = view.findViewById(R.id.radioRazerPay);
+        RadioButton radioWallet = view.findViewById(R.id.radioWallet);
+        Button btnSelect = view.findViewById(R.id.btnSelect);
+        Button btnCancel = view.findViewById(R.id.btnCancel);
+        TextView commissionAmount = view.findViewById(R.id.commissionAmount);
+        TextView walletAmount = view.findViewById(R.id.walletAmount);
+
+// Set text
+        commissionAmount.setText("Commission Amount: " + getString(R.string.currency) + bookingModel.getAdmin_commission());
+        walletAmount.setText("Wallet Amount: " + getString(R.string.currency) + Constant.getString(this, Session.WALLET_AMOUNT));
+
+        if ((int)Double.parseDouble(Constant.getString(this, Session.WALLET_AMOUNT)) <= 0){
+            radioWallet.setClickable(false);
+            radioWallet.setTextColor(ContextCompat.getColor(context, R.color.gray_light3));
+            walletAmount.setTextColor(ContextCompat.getColor(context, R.color.gray_light3));
+        }
+
+// Timer logic
+        CountDownTimer countDownTimer = new CountDownTimer(2 * 60 * 1000, 1000) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                long seconds = millisUntilFinished / 1000;
+                long minutes = seconds / 60;
+                seconds = seconds % 60;
+                String timeFormatted = String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds) + " left";
+                timerTextView.setText(timeFormatted);
+            }
+
+            @Override
+            public void onFinish() {
+                if (dialog != null && dialog.isShowing()) {
+                    dialog.dismiss();
+                    BaseUrl.transactionFailed(TAG, BookingDetail.this, bookingModel.getAdmin_commission(), "Cab Payment","Payment Time Out.");
+                    RazPayment.checkAndSetBookingPaymentProcess(BookingDetail.this, bookingModel, progressDialog, false, false);
+                    hideProgressDialog();
+                    Toast.makeText(BookingDetail.this, "Payment session expired.", Toast.LENGTH_SHORT).show();
+                }
+            }
+        };
+        countDownTimer.start();
+
+// Button actions
+        btnSelect.setOnClickListener(v -> {
+            int selectedId = radioGroup.getCheckedRadioButtonId();
+            if (selectedId == R.id.radioRazerPay) {
+                paymentAttempt(bookingModel, "1");
+                RazPayment.startPayment(BookingDetail.this, bookingModel, progressDialog);
+            } else if (selectedId == R.id.radioWallet) {
+                paymentAttempt(bookingModel, "0");
+                walletPayment(bookingModel);
+            }
+            countDownTimer.cancel();
+            dialog.dismiss();
+        });
+
+        btnCancel.setOnClickListener(v -> {
+            BaseUrl.transactionFailed(TAG, context, bookingModel.getAdmin_commission(), "Cab Payment",  "Payment Canceled");
+            RazPayment.checkAndSetBookingPaymentProcess(BookingDetail.this, bookingModel, progressDialog, false, false);
+            hideProgressDialog();
+            countDownTimer.cancel();
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    public void walletPayment(BookingModel bookingModel) {
+        if (Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT)) >= Integer.parseInt(bookingModel.getAdmin_commission())) {
+            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+            builder.setTitle("Confirm Booking !");
+            builder.setMessage("Are you sure to accept this Booking? ");
+            builder.setCancelable(true);
+            builder.setPositiveButton(
+                    "Yes",
+                    (dialog, id) ->
+                            AcceptRejectBooking(booking_id, true, bookingModel.getAdmin_commission())).setNegativeButton(
+                    "No",
+                    (dialog, which) -> dialog.dismiss()
+            );
+            AlertDialog alert = builder.create();
+            alert.show();
+        } else {
+            AlertDialog.Builder builder1 = new AlertDialog.Builder(context);
+            builder1.setTitle("Add Rs" + bookingModel.getAdmin_commission() + " to accept this ride");
+            builder1.setMessage("Add Money To Wallet");
+            builder1.setCancelable(true);
+
+            builder1.setPositiveButton(
+                    "Add",
+                    (dialog, id) -> {
+                        dialog.cancel();
+                        Constant.goToNextActivity(context, AccountActivity.class);
+                    });
+
+            AlertDialog alert11 = builder1.create();
+            alert11.show();
+        }
+    }
+
+    private void paymentAttempt(BookingModel bookingModel, String payment_type) {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("payment_type", payment_type);
+        params.put("vendor_id", Constant.getString(BookingDetail.this, Session.VENDOR_ID));
+        params.put("booking_id", bookingModel.getId());
+
+        Log.d(TAG, "paymentAttempt params: " + params);
+
+        /////////GETTING RAZORPAY KEY/////////////
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.BOOKING_PAYMENT_ATTEMPT, params, response -> {
+            Log.d(TAG, "paymentAttempt response" + response.toString());
+
+        }, error -> {
+            hideProgressDialog();
+            Log.d(TAG, "paymentAttempt Volley Error: " + error.getMessage());
+        });
+        jsonObjReq.setRetryPolicy(new
+                DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
     private void showAssignDialog() {
@@ -1620,6 +1834,7 @@ public class BookingDetail extends BaseActivity {
     }
 
     private void showSecurityDialog() {
+        hideProgressDialog();
         Log.e("TAG", "showSecurityDialog: dialog show");
         final Dialog dialog = new Dialog(context);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -1631,25 +1846,20 @@ public class BookingDetail extends BaseActivity {
         dialog.setCancelable(false);
 
         MaterialButton button = dialog.findViewById(R.id.exit_btn);
+        button.setVisibility(View.GONE);
         MaterialButton membership_btn = dialog.findViewById(R.id.membership_btn);
         TextView titleView = dialog.findViewById(R.id.title_text);
         TextView descView = dialog.findViewById(R.id.desc_text);
-        titleView.setText("Buy a Membership Plan!");
-        descView.setText("Membership To Accept Bookings.");
 
-        button.setOnClickListener(v -> {
-            dialog.cancel();
-            dialog.dismiss();
-            dialog.cancel();
-            Constant.goToNextActivity(context, AccountActivity.class);
-            finish();
-        });
-        membership_btn.setOnClickListener(v -> {
-            dialog.cancel();
-            dialog.dismiss();
-            dialog.cancel();
-            Constant.goToNextActivity(context, Membership.class);
-            finish();
+        titleView.setText("Buy a Membership Plan");
+        descView.setText("By membership to use this service.");
+
+        membership_btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Constant.goToNextActivity(context, Membership.class);
+                dialog.dismiss();
+            }
         });
 
         ImageView closeBtn = dialog.findViewById(R.id.closeBtn);
@@ -1818,8 +2028,8 @@ public class BookingDetail extends BaseActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    private void checkMemberShipStatus(BookingModel bookingModel, String checkType, boolean isPingoBooking) {
-        // 0 for chat, 1 for call
+    private void checkMemberShipStatus(BookingModel bookingModel, String checkType) {
+        // 0 for chat, 1, 2 for call, 3 for accept booking
         showProgressDialog();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
@@ -1838,10 +2048,10 @@ public class BookingDetail extends BaseActivity {
                             JSONArray jsonArray = response.getJSONArray("0");
                             for (int i = 0; i < jsonArray.length(); i++) {
                                 JSONObject jsonObject = jsonArray.getJSONObject(i);
-                                if (isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Booking Accept") ||
-                                        !isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Leads booking")) {
+                                if ((!checkType.equalsIgnoreCase("3") && jsonObject.getString("name").equalsIgnoreCase("Booking Chat and Call")) ||
+                                        (checkType.equalsIgnoreCase("3") && jsonObject.getString("name").equalsIgnoreCase("Booking Accept"))) {
                                     if (jsonObject.getString("status").equalsIgnoreCase("1")) {
-                                        Log.d(TAG, "checkMemberShipStatus: "+" isPingoBooking: "+isPingoBooking+" type "+jsonObject.getString("name"));
+                                        Log.d(TAG, "checkMemberShipStatus: "+ " type "+jsonObject.getString("name"));
                                         ismMemberShipAvailable = true;
                                         break;
                                     }
@@ -1849,8 +2059,10 @@ public class BookingDetail extends BaseActivity {
                             }
                         }
 
+                        Log.d(TAG, "ismMemberShipAvailable: "+ismMemberShipAvailable);
+
                         if (ismMemberShipAvailable && !bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
-                            checkActiveMemberShipStatus(bookingModel, checkType, isPingoBooking);
+                            checkActiveMemberShipStatus(bookingModel, checkType);
                         } else {
                             if (checkType.equalsIgnoreCase("0")){
                                 bookingContactCount(bookingModel.getId(), "1", "0");
@@ -1861,9 +2073,15 @@ public class BookingDetail extends BaseActivity {
                                 context.startActivity(intent);
                             }else if (checkType.equalsIgnoreCase("1")){
                                 bookingContactCount(bookingModel.getId(), "0", "1");
-                                BaseUrl.call(BookingDetail.this, bookingModel.getContact());
+                                BaseUrl.call(BookingDetail.this, bookingModel.getCust_mob());
                             }else if (checkType.equalsIgnoreCase("2")){
                                 BaseUrl.call(BookingDetail.this, bookingModel.getPost_vendor_contact());
+                            }else if (checkType.equalsIgnoreCase("3")){
+                                assingToDriverDialog(true, bookingModel);
+                            }
+
+                            if (!checkType.equalsIgnoreCase("3")) {
+                                hideProgressDialog();
                             }
                         }
                     } catch (JSONException e) {
@@ -1929,7 +2147,7 @@ public class BookingDetail extends BaseActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    private void checkActiveMemberShipStatus(BookingModel bookingModel, String checkType, boolean isPingoBooking) {
+    private void checkActiveMemberShipStatus(BookingModel bookingModel, String checkType) {
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_active", "fetch");
@@ -1948,10 +2166,13 @@ public class BookingDetail extends BaseActivity {
                         intent.putExtra("userName", bookingModel.getPost_by_name());
                         context.startActivity(intent);
                     }else if (checkType.equalsIgnoreCase("1")){
-                        BaseUrl.call(BookingDetail.this, bookingModel.getContact());
+                        BaseUrl.call(BookingDetail.this, bookingModel.getCust_mob());
                     }else if (checkType.equalsIgnoreCase("2")){
                         BaseUrl.call(BookingDetail.this, bookingModel.getPost_vendor_contact());
+                    }else if (checkType.equalsIgnoreCase("3")){
+                        assingToDriverDialog(true, bookingModel);
                     }
+                    hideProgressDialog();
                 } else {
                     showSecurityDialog();
                 }

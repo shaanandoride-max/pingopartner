@@ -1,11 +1,7 @@
 package com.pingo.partner.activity;
 
-import static com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE;
-
 import android.app.Dialog;
 import android.content.Intent;
-import android.content.IntentSender;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -17,12 +13,8 @@ import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
 import com.android.volley.Request;
 import com.android.volley.TimeoutError;
-import com.android.volley.VolleyLog;
-import com.google.android.gms.tasks.Task;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.play.core.appupdate.AppUpdateInfo;
-import com.google.android.play.core.install.model.UpdateAvailability;
-import com.onesignal.OneSignal;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
@@ -30,14 +22,11 @@ import com.pingo.partner.util.AppUtils;
 import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
 
 import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class SplashActivity extends BaseActivity {
 

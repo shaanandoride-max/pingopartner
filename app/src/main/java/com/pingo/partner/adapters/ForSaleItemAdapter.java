@@ -27,18 +27,14 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
-import com.google.android.flexbox.FlexWrap;
-import com.google.android.flexbox.FlexboxLayoutManager;
-import com.google.android.flexbox.JustifyContent;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.AddSaleItem;
-import com.pingo.partner.activity.Membership;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.SaleItemModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.MultiLanguageApp;
 import com.squareup.picasso.Picasso;
 
 import org.json.JSONException;

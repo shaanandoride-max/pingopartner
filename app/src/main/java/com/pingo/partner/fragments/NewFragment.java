@@ -1,12 +1,9 @@
 package com.pingo.partner.fragments;
 
 import android.annotation.SuppressLint;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.location.Location;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -38,7 +35,7 @@ import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.MultiLanguageApp;
 
 import org.json.JSONArray;
 import org.json.JSONException;

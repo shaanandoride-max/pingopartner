@@ -63,7 +63,6 @@ import com.pingo.partner.activity.LeadsBookingDetail;
 import com.pingo.partner.activity.Membership;
 import com.pingo.partner.activity.postbookings.PostBookingDetail;
 import com.pingo.partner.ads.Admob;
-import com.pingo.partner.ads.AdsConstants;
 import com.pingo.partner.ads.AdsHelper;
 import com.pingo.partner.ads.NativeCallBack;
 import com.pingo.partner.ads.OpenAds;
@@ -79,7 +78,7 @@ import com.pingo.partner.util.AppUtils;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.InternetConnection;
-import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.util.ReportDialog;
 
 import org.json.JSONArray;
@@ -1532,13 +1531,55 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     }
 
     private void check() {
-        if (InternetConnection.checkConnection(context)) {
-            // Replace `view` with a suitable view in your adapter.
-            Snackbar.make(view, "No internet connection available", Snackbar.LENGTH_INDEFINITE)
-                    .setAction("Retry", v -> check())
-                    .show();
-        } else {
-            timer();
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("get_mob", "anything");
+        Log.e(TAG, "fetchSupportData: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.AdsSettings, params, response -> {
+            Log.d(TAG, response.toString());
+
+            try {
+                boolean status = response.getBoolean("status");
+                JSONObject data = response.getJSONObject("msg");
+                runLeadsContact(status && data.getString("status").equalsIgnoreCase("1") &&
+                        !data.getString("lead_status").equalsIgnoreCase("null") &&
+                        data.getString("lead_status").equalsIgnoreCase("1"));
+            } catch (JSONException e) {
+                e.printStackTrace();
+                runLeadsContact(false);
+            }
+        }, error -> {
+            error.printStackTrace();
+            runLeadsContact(false);
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    private void runLeadsContact(boolean showAds){
+        if (showAds) {
+            if (InternetConnection.checkConnection(context)) {
+                // Replace `view` with a suitable view in your adapter.
+                Snackbar.make(view, "No internet connection available", Snackbar.LENGTH_INDEFINITE)
+                        .setAction("Retry", v -> check())
+                        .show();
+            }else {
+                timer();
+            }
+        }else {
+            if (isCallClicked) {
+                context.startActivity(callIntent);
+            } else {
+                openWhatsAppChat(chatContact);
+            }
         }
     }
 
@@ -1717,10 +1758,10 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             JSONArray jsonArray = response.getJSONArray("0");
                             for (int i = 0; i < jsonArray.length(); i++) {
                                 JSONObject jsonObject = jsonArray.getJSONObject(i);
+                                Log.d(TAG, "checkMemberShipStatus: "+" isPingoBooking: "+isPingoBooking+" type "+jsonObject.getString("name") + " status: " + jsonObject.getString("status"));
                                 if (isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Booking Chat and Call") ||
                                         !isPingoBooking && jsonObject.getString("name").equalsIgnoreCase("Leads booking")) {
                                     if (jsonObject.getString("status").equalsIgnoreCase("1")) {
-                                        Log.d(TAG, "checkMemberShipStatus: "+" isPingoBooking: "+isPingoBooking+" type "+jsonObject.getString("name"));
                                         ismMemberShipAvailable = true;
                                         break;
                                     }
@@ -1731,6 +1772,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         if (ismMemberShipAvailable) {
                             checkActiveMemberShipStatus(bookingModel, checkType, isPingoBooking);
                         } else {
+                            hideProgressDialog();
                             if (checkType.equalsIgnoreCase("0")){
                                 if (isPingoBooking){
                                     bookingContactCount(bookingModel.getId(), "1", "0");
@@ -1844,6 +1886,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             try {
                 boolean status = response.getBoolean("status");
                 if (status) {
+                    hideProgressDialog();
                     if (checkType.equalsIgnoreCase("0")){
                         if (isPingoBooking){
                             bookingContactCount(bookingModel.getId(), "1", "0");
@@ -1970,7 +2013,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         TextView descView = dialog.findViewById(R.id.desc_text);
 
         titleView.setText("Buy a Membership Plan");
-        descView.setText("Membership To Accept Bookings.");
+        descView.setText("By membership to use this service.");
 
         membership_btn.setOnClickListener(new View.OnClickListener() {
             @Override

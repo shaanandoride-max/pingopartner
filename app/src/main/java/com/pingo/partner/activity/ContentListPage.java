@@ -2,7 +2,6 @@ package com.pingo.partner.activity;
 
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -13,25 +12,19 @@ import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
-import com.google.gson.Gson;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.ContentItemAdapter;
 import com.pingo.partner.databinding.ActivityContentListPageBinding;
-import com.pingo.partner.helper.Constant;
-import com.pingo.partner.helper.Session;
-import com.pingo.partner.model.BookingModel;
 import com.pingo.partner.model.ContentItem;
-import com.pingo.partner.service.AddMoneyToWallet;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
 
 import org.json.JSONArray;
 import org.json.JSONException;

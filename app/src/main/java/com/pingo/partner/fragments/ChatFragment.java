@@ -29,7 +29,7 @@ import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.VendorListItemModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.MultiLanguageApp;
 
 
 import org.json.JSONArray;

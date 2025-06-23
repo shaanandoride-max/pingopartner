@@ -19,6 +19,7 @@ import com.android.volley.Request;
 import com.google.android.material.tabs.TabLayout;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.CallItemAdapter;
 import com.pingo.partner.adapters.ForSaleTabItemAdapter;
@@ -26,10 +27,8 @@ import com.pingo.partner.databinding.ActivityCallListPageBinding;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.CallListItemModel;
-import com.pingo.partner.model.SaleItemModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;

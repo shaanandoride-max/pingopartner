@@ -17,7 +17,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,15 +27,12 @@ import com.google.android.libraries.places.api.model.Place;
 import com.google.android.libraries.places.widget.Autocomplete;
 import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
 import com.kongzue.dialogx.dialogs.CustomDialog;
-import com.kongzue.dialogx.dialogs.PopMenu;
 import com.kongzue.dialogx.interfaces.OnBindView;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
-import com.pingo.partner.activity.postbookings.MyPostBookings;
-import com.pingo.partner.activity.postbookings.PostNewRide;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.util.BaseUrl;
-import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONException;
@@ -45,7 +41,6 @@ import org.json.JSONObject;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 public class CreateJobPostActivity extends AppCompatActivity {

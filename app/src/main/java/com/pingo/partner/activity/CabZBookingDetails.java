@@ -41,6 +41,7 @@ import com.android.volley.VolleyLog;
 import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.gson.Gson;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
@@ -49,7 +50,6 @@ import com.pingo.partner.model.CabListModel;
 import com.pingo.partner.model.DriverList;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;

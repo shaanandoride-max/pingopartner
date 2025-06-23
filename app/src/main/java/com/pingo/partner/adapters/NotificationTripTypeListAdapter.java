@@ -23,7 +23,7 @@ import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.NotificationTripTypeListItem;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.MultiLanguageApp;
 
 import java.util.ArrayList;
 import java.util.HashMap;

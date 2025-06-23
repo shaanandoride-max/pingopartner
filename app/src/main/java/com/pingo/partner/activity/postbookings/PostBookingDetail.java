@@ -1,6 +1,7 @@
 package com.pingo.partner.activity.postbookings;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -23,6 +24,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
@@ -43,7 +45,6 @@ import com.pingo.partner.R;
 import com.pingo.partner.activity.AccountActivity;
 import com.pingo.partner.activity.BookingDetail;
 import com.pingo.partner.activity.MainActivity;
-import com.pingo.partner.activity.RatingPage;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.BookingModel;
@@ -53,7 +54,7 @@ import com.pingo.partner.service.AddMoneyToWallet;
 import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.util.UserStatusChecker;
 
 import org.json.JSONArray;
@@ -63,7 +64,6 @@ import org.json.JSONObject;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -116,7 +116,7 @@ public class PostBookingDetail extends BaseActivity {
 
     BookingModel bookingModel;
 
-    LinearLayout picked,
+    LinearLayout picked, share_btn,
             endBooking, cancel_ride;
 
     private Handler handler = new Handler();
@@ -161,6 +161,7 @@ public class PostBookingDetail extends BaseActivity {
         this.booking_parking_lyt = findViewById(R.id.booking_parking_lyt);
         this.booking_parking = findViewById(R.id.booking_parking);
         this.call_customer = findViewById(R.id.call_customer);
+        this.share_btn = findViewById(R.id.share_btn);
 
         picked = findViewById(R.id.picked);
         endBooking = findViewById(R.id.endBooking);
@@ -483,6 +484,7 @@ public class PostBookingDetail extends BaseActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
+    @SuppressLint("SetTextI18n")
     private void setdata(BookingModel bookingModel) {
         if (booking_id != null) {
             bookingId.setText("Booking id: " + pickupdate + booking_id);
@@ -530,6 +532,7 @@ public class PostBookingDetail extends BaseActivity {
         endBooking.setVisibility(View.GONE);
         cancel_ride.setVisibility(View.GONE);
         vendor_contact_details.setVisibility(View.GONE);
+        share_btn.setVisibility(View.GONE);
 
         booking_driver_lyt.setVisibility(View.GONE);
         if (bookingModel.getStatus() != null) {
@@ -545,7 +548,9 @@ public class PostBookingDetail extends BaseActivity {
                 passEditActionLayout.setVisibility(View.VISIBLE);
                 pass_btn.setVisibility(View.GONE);
                 edit_btn.setVisibility(View.VISIBLE);
+                share_btn.setVisibility(View.VISIBLE);
             } else if (bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
+                share_btn.setVisibility(View.VISIBLE);
                 if (bookingModel.getDriver_id().equalsIgnoreCase("0")) {
                     booking_track_status.setText("Accepted");
                 } else {
@@ -813,6 +818,70 @@ public class PostBookingDetail extends BaseActivity {
             intent.putExtra("bookingModel", bookingModel);
             finish();
             startActivity(intent);
+        });
+
+        share_btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String message = "🚖 BOOKING 🚖";
+
+                if (!bookingModel.getPickup_address().isEmpty()) {
+                    message += "\n📍 Pickup: " + bookingModel.getPickup_address();
+                }
+                if (!bookingModel.getBooking_to().isEmpty()) {
+                    message += "\n📍 Drop: " + bookingModel.getBooking_to();
+                }
+                if (!bookingModel.getPickup_date().isEmpty()) {
+                    message += "\n📅 Date: " + bookingModel.getPickup_date();
+                }
+                if (!bookingModel.getPickup_time().isEmpty()) {
+                    message += "\n⏰ Time: " + bookingModel.getPickup_time();
+                }
+                if (!bookingModel.getCab_type().isEmpty()) {
+                    message += "\n🚗 Car Type: " + bookingModel.getCab_type();
+                }
+                if (!bookingModel.getTrip_type().isEmpty()) {
+                    message += "\n🛣️ Trip Type: " + bookingModel.getTrip_type();
+                }
+                if (!bookingModel.getPrice().isEmpty()) {
+                    message += "\n💵 Booking Price: ₹" + bookingModel.getPrice();
+                }
+                if (!bookingModel.getAdmin_commission().isEmpty()) {
+                    message += "\n📉 Admin Commission: ₹" + bookingModel.getAdmin_commission();
+                }
+                if (!booking_tax.getText().toString().isEmpty()) {
+                    message += "\n🧾 GST: ₹" + booking_tax.getText().toString();
+                }
+                if (!booking_toll_tax.getText().toString().isEmpty()) {
+                    message += "\n🚧 Toll: ₹" + booking_toll_tax.getText().toString();
+                }
+                if (!booking_parking.getText().toString().isEmpty()) {
+                    message += "\n🅿️ Parking: " + booking_parking.getText().toString();
+                }
+                /*if (!booking_night_charge.getText().toString().isEmpty()) {
+                    message += "\n🌙 Night Charge: ₹" + booking_night_charge.getText().toString();
+                }*/
+                if (!bookingModel.getNo_of_days().isEmpty() && !bookingModel.getNo_of_days().equalsIgnoreCase("0")) {
+                    message += "\n📆 Days: " + bookingModel.getNo_of_days();
+                }
+                if (!bookingModel.getExtra_price().isEmpty() && !bookingModel.getExtra_price().equalsIgnoreCase("0")) {
+                    message += "\n📊 Price/Extra Km: ₹" + bookingModel.getExtra_price();
+                }
+                message+="\n\n🚖 बुकिंग Accept करने के लिए Link पर क्लिक करें:"+"\n🔗 https://play.google.com/store/apps/details?id=" + getPackageName();
+
+                // Creating new intent
+                Intent intent = new Intent(Intent.ACTION_SEND);
+                intent.setType("text/plain");
+                intent.setPackage("com.whatsapp");
+
+                intent.putExtra(Intent.EXTRA_TEXT, message);
+                if (intent.resolveActivity(getPackageManager()) == null) {
+                    Toast.makeText(PostBookingDetail.this, "Please install WhatsApp first.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                // Starting WhatsApp
+                startActivity(intent);
+            }
         });
 
         BaseUrl.hideProgressDialog(progressDialog);

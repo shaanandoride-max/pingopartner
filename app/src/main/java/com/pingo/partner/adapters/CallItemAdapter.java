@@ -1,33 +1,20 @@
 package com.pingo.partner.adapters;
 
 import android.app.Activity;
-import android.content.Context;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.volley.DefaultRetryPolicy;
-import com.android.volley.NoConnectionError;
-import com.android.volley.ParseError;
 import com.android.volley.Request;
-import com.android.volley.ServerError;
-import com.android.volley.TimeoutError;
-import com.android.volley.VolleyLog;
-import com.pingo.partner.R;
 import com.pingo.partner.databinding.CallItemDesignBinding;
-import com.pingo.partner.helper.Constant;
-import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.CallListItemModel;
-import com.pingo.partner.model.SaleItemModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
-
-import org.json.JSONException;
+import com.pingo.partner.MultiLanguageApp;
 
 import java.util.ArrayList;
 import java.util.HashMap;

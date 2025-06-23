@@ -2,4 +2,6 @@
 <resources>
     <dimen name="invoice_page_text_size">12dp</dimen>
     <dimen name="on_off_btn">4dp</dimen>
+    <dimen name="b_c_pv_item">5dp</dimen>
+    <dimen name="b_c_ph_item">5dp</dimen>
 </resources>

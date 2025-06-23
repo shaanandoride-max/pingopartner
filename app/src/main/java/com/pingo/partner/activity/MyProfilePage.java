@@ -16,14 +16,10 @@ import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
@@ -32,6 +28,7 @@ import com.android.volley.TimeoutError;
 import com.android.volley.VolleyLog;
 import com.bumptech.glide.Glide;
 import com.pingo.partner.BuildConfig;
+import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.postbookings.AllPostBookings;
 import com.pingo.partner.activity.postbookings.PostNewRide;
@@ -42,8 +39,6 @@ import com.pingo.partner.model.MenuModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.LocaleManager;
-import com.pingo.partner.util.MultiLanguageApp;
-import com.skydoves.androidribbon.ShimmerRibbonView;
 
 import org.json.JSONArray;
 import org.json.JSONException;

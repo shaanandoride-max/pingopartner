@@ -16,16 +16,14 @@ import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.pingo.partner.R;
 import com.pingo.partner.adapters.ForSaleItemAdapter;
 import com.pingo.partner.databinding.FragmentForSaleAllItemsBinding;
-import com.pingo.partner.databinding.FragmentForSaleMyItemsBinding;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.SaleItemModel;
 import com.pingo.partner.util.BaseUrl;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
-import com.pingo.partner.util.MultiLanguageApp;
+import com.pingo.partner.MultiLanguageApp;
 
 import org.json.JSONArray;
 import org.json.JSONException;

@@ -1,5 +1,6 @@
-package com.pingo.partner.util;
+package com.pingo.partner;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -38,6 +39,11 @@ import com.pingo.partner.ads.OpenAds;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Pref;
 import com.pingo.partner.helper.Session;
+import com.pingo.partner.util.AppSignatureHelper;
+import com.pingo.partner.util.BaseUrl;
+import com.pingo.partner.util.Constants;
+import com.pingo.partner.util.CustomVolleyJsonRequest;
+import com.pingo.partner.util.LocaleManager;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -53,6 +59,8 @@ public class MultiLanguageApp extends OpenAds {
     private RequestQueue mRequestQueue;
 
     private static MultiLanguageApp mInstance;
+
+    public static Activity razorpayActivity;
 
     public static synchronized MultiLanguageApp getInstance() {
         return mInstance;
@@ -92,6 +100,42 @@ public class MultiLanguageApp extends OpenAds {
 
         StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
         StrictMode.setVmPolicy(builder.build());
+
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            @Override
+            public void onActivityCreated(Activity activity, Bundle bundle) {
+                if (activity.getClass().getName().contains("com.razorpay.CheckoutActivity")) {
+                    razorpayActivity = activity;
+                }
+            }
+
+            @Override
+            public void onActivityStarted(Activity activity) {
+            }
+
+            @Override
+            public void onActivityResumed(Activity activity) {
+            }
+
+            @Override
+            public void onActivityPaused(Activity activity) {
+            }
+
+            @Override
+            public void onActivityStopped(Activity activity) {
+            }
+
+            @Override
+            public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
+            }
+
+            @Override
+            public void onActivityDestroyed(Activity activity) {
+                if (activity == razorpayActivity) {
+                    razorpayActivity = null;
+                }
+            }
+        });
     }
 
     @Override

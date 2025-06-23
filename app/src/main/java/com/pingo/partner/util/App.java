@@ -1,4 +1,4 @@
-package com.pingo.partner;
+package com.pingo.partner.util;
 
 import android.app.Activity;
 import android.content.ClipData;
@@ -23,14 +23,11 @@ import com.onesignal.OSInAppMessage;
 import com.onesignal.OSInAppMessageLifecycleHandler;
 import com.onesignal.OSNotification;
 import com.onesignal.OneSignal;
-import com.pingo.partner.activity.CityActivity;
+import com.pingo.partner.R;
 import com.pingo.partner.ads.OpenAds;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.Slider;
-import com.pingo.partner.util.AppSignatureHelper;
-import com.pingo.partner.util.BaseUrl;
-import com.pingo.partner.util.Constants;
 
 import org.json.JSONException;
 import org.json.JSONObject;
