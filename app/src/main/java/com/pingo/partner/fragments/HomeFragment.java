@@ -207,7 +207,7 @@ public class HomeFragment extends Fragment {
                     allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
                     leadsBooking.setBackground(null);
                     selectedTab = 0;
-                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+                    getOtherAppsUrlLiat();
                 } else {
                     listLayout.setVisibility(View.GONE);
                     leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
@@ -358,21 +358,24 @@ public class HomeFragment extends Fragment {
         recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
 
 
-        refreshLayout.setRefreshing(true);
+//        refreshLayout.setRefreshing(true);
         refreshLayout.setOnRefreshListener(() -> {
             Log.d(TAG, "selectedTab: " + selectedTab);
 //            setHomeIcons();
             HomeFragment.this.GetSlider(view);
             if (selectedTab == 0) {
-                getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+                getOtherAppsUrlLiat();
             } else {
                 getLeadsBookingList(notificationBookingId);
             }
         });
 
+        if (progressBar.getVisibility() != View.VISIBLE) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
         setHomeIcons();
         GetSlider(view);
-        getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+        getOtherAppsUrlLiat();
         setProfileStages();
         return view;
     }
@@ -697,12 +700,7 @@ public class HomeFragment extends Fragment {
 
     @SuppressLint("NotifyDataSetChanged")
     private void getBookingList(String string) {
-        listLayout.setVisibility(View.GONE);
-        bookingModels.clear();
-        listCount = 0;
-        bookingAdapter.notifyDataSetChanged();
 //        BaseUrl.showProgressDialog(progressDialog);
-        getOtherAppsUrlLiat();
 
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
@@ -895,6 +893,10 @@ public class HomeFragment extends Fragment {
     }
 
     private void getOtherAppsUrlLiat() {
+        listLayout.setVisibility(View.GONE);
+        bookingModels.clear();
+        listCount = 0;
+        bookingAdapter.notifyDataSetChanged();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_url", "fetch");
@@ -922,12 +924,14 @@ public class HomeFragment extends Fragment {
                         }
                     }
                 } else {
-                    Constant.showToast(getActivity(), response.getString("message"), 1);
+                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 }
             } catch (JSONException e) {
                 e.printStackTrace();
+                getBookingList(Constant.getString(activity, Session.VENDOR_ID));
             }
         }, error -> {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID));
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -952,7 +956,7 @@ public class HomeFragment extends Fragment {
         params1.put("screen", "home");
         Log.e(TAG, "other_api: " + params1);
 
-        CustomVolleyJsonRequest jsonObjReq1 = new CustomVolleyJsonRequest(Request.Method.POST,
+        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq1 = new CustomVolleyJsonRequest(Request.Method.POST,
                 bookingUrl, params1, response1 -> {
 
             Log.d(TAG, "other_api response:-" + response1.toString());
@@ -1001,16 +1005,16 @@ public class HomeFragment extends Fragment {
                         e.printStackTrace();
                     }
 
-                    if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
-                        setListAdapter();
-                    }
+                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 } else {
-                    Constant.showToast(getActivity(), response1.getString("message"), 1);
+                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 }
             } catch (JSONException e) {
+                getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 e.printStackTrace();
             }
         }, error -> {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID));
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -1190,7 +1194,7 @@ public class HomeFragment extends Fragment {
     }
 
     public void setHomeIcons() {
-        BaseUrl.showProgressDialog(progressDialog);
+//        BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("getIcons", "anything");

@@ -3,12 +3,15 @@ package com.pingo.partner.activity;
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.content.Intent;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -18,6 +21,11 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.ContentItemAdapter;
@@ -173,11 +181,39 @@ public class ContentListPage extends AppCompatActivity {
 
     private void setContent(boolean showData){
         if (showData){
-            binding.emptyLayout.setVisibility(View.GONE);
+//            binding.emptyLayout.setVisibility(View.GONE);
             binding.contentRecyclerViewHome.setVisibility(View.VISIBLE);
         }else {
-            binding.emptyLayout.setVisibility(View.VISIBLE);
+//            binding.emptyLayout.setVisibility(View.VISIBLE);
             binding.contentRecyclerViewHome.setVisibility(View.GONE);
+        }
+
+        if (list != null && !list.isEmpty() && list.get(0).getBanner() != null) {
+            Log.d(TAG, "banner: " + BaseUrl.BASE_URL + list.get(0).getBanner());
+            Glide.with(ContentListPage.this)
+                    .load(BaseUrl.BASE_URL + list.get(0).getBanner())
+                    .listener(new RequestListener<Drawable>() {
+                        @Override
+                        public boolean onLoadFailed(@Nullable GlideException e, Object model,
+                                                    @NonNull Target<Drawable> target, boolean isFirstResource) {
+                            Log.d(TAG, "Image load failed", e);
+                            binding.banner.setVisibility(View.GONE);
+                            // Optionally handle visibility or fallback UI here
+                            return false; // Let Glide handle setting the error image
+                        }
+
+                        @Override
+                        public boolean onResourceReady(Drawable resource, Object model,
+                                                       Target<Drawable> target, DataSource dataSource,
+                                                       boolean isFirstResource) {
+                            Log.d(TAG, "Image loaded successfully");
+                            binding.banner.setVisibility(View.VISIBLE);
+                            // Optionally do something when image loads
+                            return false; // Let Glide handle setting the image
+                        }
+                    })
+                    .into(binding.banner);
+
         }
     }
 }

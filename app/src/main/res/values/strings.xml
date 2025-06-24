@@ -35,7 +35,7 @@
     <string name="update_profile_first">Update Your Profile</string>
     <string name="menu_home">Home</string>
     <string name="booking">Bookings</string>
-    <string name="booking_id"><font color='#FF0000'>Booking ID : </font></string>
+    <string name="booking_id"><font color='#FF0000'>ID : </font></string>
     <string name="transactions">Transfer History</string>
     <string name="statement">Statement</string>
     <string name="my_cities">Manage Cities</string>

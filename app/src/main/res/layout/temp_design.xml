@@ -4,14 +4,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F9F9F9">
+    android:background="#F9F9F9"
+    tools:context=".activity.BookingDetail">
 
     <!-- Booking Header -->
     <LinearLayout
         android:id="@+id/linearLayout5"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/green"
+        android:background="@color/white"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
@@ -23,36 +24,55 @@
         <ImageView
             android:layout_width="45dp"
             android:layout_height="45dp"
-            android:padding="5dp"
-            android:src="@drawable/arrow_back_icon"
             android:layout_marginEnd="10dp"
-            android:tint="@color/white"/>
+            android:padding="8dp"
+            android:src="@drawable/arrow_back_icon"
+            app:tint="@color/black" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="New Booking"
-            android:textColor="@android:color/white"
+            android:textColor="@color/black"
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/booking_id"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="ID: 202506242201"
-            android:textColor="@android:color/white"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/booking_id"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ID: 202506242201"
+                android:textColor="@color/black"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/booking_track_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginVertical="5dp"
+                android:text=""
+                android:textColor="@color/black"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
     </LinearLayout>
 
     <ScrollView
         android:id="@+id/scrollView2"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginTop="58dp"
         android:background="#F9F9F9"
-        android:paddingHorizontal="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout5"
@@ -61,7 +81,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="4dp">
 
             <!-- FROM/TO -->
             <LinearLayout
@@ -73,28 +94,147 @@
                 android:weightSum="2">
 
                 <androidx.cardview.widget.CardView
-                    android:layout_width="0dp"
+                    android:id="@+id/cardFrom"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="4dp"
-                    android:backgroundTint="#FDFDFD"
                     android:layout_weight="1"
+                    android:backgroundTint="#FDFDFD"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp">
+                    app:cardElevation="2dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="2dp">
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center_vertical"
+                                android:background="@drawable/round_corner"
+                                android:backgroundTint="#DAFAE5"
+                                android:padding="4dp"
+                                android:src="@drawable/location"
+                                app:tint="@color/green" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="From"
+                                    android:textColor="@color/black"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/booking_from"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Delhi, India"
+                                    android:textColor="#000000"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/gray"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="2dp">
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center_vertical"
+                                android:background="@drawable/round_corner"
+                                android:backgroundTint="#FCE0E0"
+                                android:padding="4dp"
+                                android:src="@drawable/location_pin"
+                                app:tint="@color/red" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="To"
+                                    android:textColor="@color/black"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/booking_to"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Roorkee, India"
+                                    android:textColor="#000000"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </androidx.cardview.widget.CardView>
+
+            </LinearLayout>
+
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:backgroundTint="#FDFDFD"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:id="@+id/booking_driver_lyt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="5dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@color/white"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="12dp">
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
 
                         <ImageView
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:src="@drawable/location"
-                            android:padding="7dp"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
                             android:background="@drawable/round_corner"
                             android:backgroundTint="#DAFAE5"
+                            android:padding="4dp"
+                            android:src="@drawable/drivers"
                             app:tint="@color/green" />
 
                         <LinearLayout
@@ -102,55 +242,150 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:orientation="vertical">
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="From"
-                                android:textColor="@color/black"
-                                android:textSize="12sp"
-                                />
 
                             <TextView
-                                android:id="@+id/booking_from"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Delhi, India"
-                                android:textColor="#000000"
-                                android:textSize="14sp"
+                                android:text="Driver Name:"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
                                 android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_driver_id"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
                         </LinearLayout>
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_marginHorizontal="8dp"
-                    android:src="@drawable/arrow_right" />
-
-                <androidx.cardview.widget.CardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="4dp"
-                    android:backgroundTint="#FDFDFD"
-                    android:layout_weight="1"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="12dp">
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
 
                         <ImageView
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:src="@drawable/location_pin"
-                            android:padding="5dp"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
                             android:background="@drawable/round_corner"
                             android:backgroundTint="#FCE0E0"
+                            android:padding="4dp"
+                            android:src="@drawable/ic_car"
+                            app:tint="@color/red" />
+
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Cab No:"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_cab_id"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:backgroundTint="#FDFDFD"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="5dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@color/white"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#DAFAE5"
+                            android:padding="4dp"
+                            android:src="@drawable/car_list"
+                            app:tint="@color/green" />
+
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Cab Type"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_cab_type"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#FCE0E0"
+                            android:padding="4dp"
+                            android:src="@drawable/slide3"
                             app:tint="@color/red" />
 
                         <LinearLayout
@@ -158,19 +393,674 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Trip Type"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_trip_type"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Inculding"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:backgroundTint="#FDFDFD"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="5dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@color/white"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#DAFAE5"
+                            android:padding="4dp"
+                            android:src="@drawable/post_book_calendar"
+                            app:tint="@color/green" />
+
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Pickup Date"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/date_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#FCE0E0"
+                            android:padding="4dp"
+                            android:src="@drawable/ic_time_outline"
+                            app:tint="@color/red" />
+
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Pickup Time"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/time_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:backgroundTint="#FDFDFD"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="5dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/dropdatelayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@color/white"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#DAFAE5"
+                            android:padding="4dp"
+                            android:src="@drawable/post_book_calendar"
+                            app:tint="@color/green" />
+
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Drop Date"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_status"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/dayslayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#FCE0E0"
+                            android:padding="4dp"
+                            android:src="@drawable/post_book"
+                            app:tint="@color/red" />
+
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Days"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_days"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:backgroundTint="#FDFDFD"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="5dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/booking_toll_lyt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@color/white"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#DAFAE5"
+                            android:padding="4dp"
+                            android:src="@drawable/ic_indian_rupee_symbol"
+                            app:tint="@color/green" />
+
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Toll Tax"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_toll_tax"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#FCE0E0"
+                            android:padding="4dp"
+                            android:src="@drawable/ic_indian_rupee_symbol"
+                            app:tint="@color/red" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Parking"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_parking"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:backgroundTint="#FDFDFD"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="5dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/booking_night_lyt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@color/white"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#DAFAE5"
+                            android:padding="4dp"
+                            android:src="@drawable/cloudy"
+                            app:tint="@color/green" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Night Charge"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_night_charge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#FCE0E0"
+                            android:padding="4dp"
+                            android:src="@drawable/distance"
+                            app:tint="@color/red" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Distance"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/distance_tv"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Inculding"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:backgroundTint="#FDFDFD"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="5dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/booking_tax_lyt"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@color/white"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#DAFAE5"
+                            android:padding="4dp"
+                            android:src="@drawable/park"
+                            app:tint="@color/green" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="GST"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_tax"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Inculding"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#FCE0E0"
+                            android:padding="4dp"
+                            android:src="@drawable/ic_money"
+                            app:tint="@color/red" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Price/Extra Km"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/booking_extra_km"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Inculding"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="@dimen/b_item_vm"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                android:weightSum="2">
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="#FDFDFD"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="2dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#DAFAE5"
+                            android:padding="4dp"
+                            android:src="@drawable/ic_driver"
+                            app:tint="@color/green" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="To"
+                                android:text="No Of Passengers"
                                 android:textColor="@color/black"
-                                android:textSize="12sp"
-                                />
+                                android:textSize="@dimen/b_item_tts"
+                                android:textStyle="bold" />
 
                             <TextView
-                                android:id="@+id/booking_to"
+                                android:id="@+id/no_of_people"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Roorkee, India"
+                                android:text="@string/app_name"
+                                android:textColor="#000000"
+                                android:textSize="@dimen/b_item_vts" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="4dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/gray"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="2dp">
+
+                    <LinearLayout
+                        android:id="@+id/baglayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/b_c_ph_item"
+                        android:paddingVertical="@dimen/b_c_pv_item">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center_vertical"
+                            android:background="@drawable/round_corner"
+                            android:backgroundTint="#FCE0E0"
+                            android:padding="4dp"
+                            android:src="@drawable/bags"
+                            app:tint="@color/red" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Bag"
+                                android:textColor="@color/black"
+                                android:textSize="10sp" />
+
+                            <TextView
+                                android:id="@+id/luggage_tv"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Inculding"
                                 android:textColor="#000000"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -179,688 +1069,11 @@
                 </androidx.cardview.widget.CardView>
             </LinearLayout>
 
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="4dp"
-                android:layout_marginBottom="4dp"
-                android:layout_weight="1"
-                android:layout_marginTop="10dp"
-                android:backgroundTint="@color/gray"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:id="@+id/booking_driver_lyt"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:weightSum="2">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item"
-                            android:layout_weight="1">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/drivers"
-                                android:padding="7dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#DAFAE5"
-                                app:tint="@color/green" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Driver Name:"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_driver_id"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:layout_weight="1"
-                            android:background="@color/white"
-                            android:orientation="horizontal"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/ic_car"
-                                android:padding="5dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#FCE0E0"
-                                app:tint="@color/red" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Cab No:"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_cab_id"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:weightSum="2">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:background="@color/white"
-                            android:layout_weight="1"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location"
-                                android:padding="7dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#DAFAE5"
-                                app:tint="@color/green" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Pickup Date"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/date_text"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:layout_weight="1"
-                            android:orientation="horizontal"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location_pin"
-                                android:padding="5dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#FCE0E0"
-                                app:tint="@color/red" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Pickup Time"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/time_text"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:weightSum="2">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:layout_weight="1"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location"
-                                android:padding="7dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#DAFAE5"
-                                app:tint="@color/green" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Drop Date"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_status"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:layout_weight="1"
-                            android:background="@color/white"
-                            android:orientation="horizontal"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location_pin"
-                                android:padding="5dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#FCE0E0"
-                                app:tint="@color/red" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Days"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_days"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:weightSum="2">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:background="@color/white"
-                            android:layout_weight="1"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location"
-                                android:padding="7dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#DAFAE5"
-                                app:tint="@color/green" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Toll Tax"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_toll_tax"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:layout_weight="1"
-                            android:orientation="horizontal"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location_pin"
-                                android:padding="5dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#FCE0E0"
-                                app:tint="@color/red" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="GST"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_tax"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Inculding"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:weightSum="2">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:layout_weight="1"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location"
-                                android:padding="7dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#DAFAE5"
-                                app:tint="@color/green" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Parking"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_parking"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:layout_weight="1"
-                            android:background="@color/white"
-                            android:orientation="horizontal"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location_pin"
-                                android:padding="5dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#FCE0E0"
-                                app:tint="@color/red" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Distance"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/distance_tv"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Inculding"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:weightSum="2">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:background="@color/white"
-                            android:layout_weight="1"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location"
-                                android:padding="7dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#DAFAE5"
-                                app:tint="@color/green" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Cab Type"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_cab_type"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:layout_weight="1"
-                            android:orientation="horizontal"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location_pin"
-                                android:padding="5dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#FCE0E0"
-                                app:tint="@color/red" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Trip Type"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_trip_type"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Inculding"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:weightSum="2">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:layout_weight="1"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location"
-                                android:padding="7dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#DAFAE5"
-                                app:tint="@color/green" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Booking Hours"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_hrs"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/app_name"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:layout_weight="1"
-                            android:background="@color/white"
-                            android:orientation="horizontal"
-                            android:paddingVertical="@dimen/b_c_pv_item"
-                            android:paddingHorizontal="@dimen/b_c_ph_item">
-
-                            <ImageView
-                                android:layout_width="34dp"
-                                android:layout_height="34dp"
-                                android:src="@drawable/location_pin"
-                                android:padding="5dp"
-                                android:background="@drawable/round_corner"
-                                android:backgroundTint="#FCE0E0"
-                                app:tint="@color/red" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Price/Extra Km"
-                                    android:textColor="@color/black"
-                                    android:textSize="10sp"
-                                    />
-
-                                <TextView
-                                    android:id="@+id/booking_extra_km"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Inculding"
-                                    android:textColor="#000000"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-
-                </LinearLayout>
-
-
-
-            </androidx.cardview.widget.CardView>
-
             <LinearLayout
                 android:id="@+id/llprice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginVertical="@dimen/b_item_vm"
                 android:gravity="center"
                 android:orientation="horizontal"
                 android:weightSum="2">
@@ -873,7 +1086,7 @@
                     android:layout_weight="1"
                     android:backgroundTint="#FDFDFD"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp">
+                    app:cardElevation="2dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -885,10 +1098,10 @@
                         <ImageView
                             android:layout_width="34dp"
                             android:layout_height="34dp"
-                            android:src="@drawable/location"
-                            android:padding="7dp"
                             android:background="@drawable/round_corner"
                             android:backgroundTint="#DAFAE5"
+                            android:padding="7dp"
+                            android:src="@drawable/ic_indian_rupee_symbol"
                             app:tint="@color/green" />
 
                         <LinearLayout
@@ -896,13 +1109,14 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:orientation="vertical">
+
                             <TextView
-                                android:layout_width="match_parent"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Admin Commission"
                                 android:textColor="@color/black"
                                 android:textSize="10sp"
-                                />
+                                android:textStyle="bold" />
 
                             <TextView
                                 android:id="@+id/booking_admin_commision"
@@ -910,8 +1124,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="@string/app_name"
                                 android:textColor="#000000"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                                android:textSize="14sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
@@ -922,9 +1135,9 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="4dp"
                     android:layout_weight="1"
-                    android:backgroundTint="#FDFDFD"
+                    android:backgroundTint="@color/gray"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="4dp">
+                    app:cardElevation="2dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -936,10 +1149,10 @@
                         <ImageView
                             android:layout_width="34dp"
                             android:layout_height="34dp"
-                            android:src="@drawable/location_pin"
-                            android:padding="5dp"
                             android:background="@drawable/round_corner"
                             android:backgroundTint="#FCE0E0"
+                            android:padding="5dp"
+                            android:src="@drawable/ic_indian_rupee_symbol"
                             app:tint="@color/red" />
 
                         <LinearLayout
@@ -947,13 +1160,14 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:orientation="vertical">
+
                             <TextView
-                                android:layout_width="match_parent"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Booking Price"
                                 android:textColor="@color/black"
                                 android:textSize="10sp"
-                                />
+                                android:textStyle="bold" />
 
                             <TextView
                                 android:id="@+id/booking_price"
@@ -961,8 +1175,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="@string/app_name"
                                 android:textColor="#000000"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                                android:textSize="14sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
@@ -971,11 +1184,13 @@
 
             <!-- Remarks -->
             <androidx.cardview.widget.CardView
+                android:id="@+id/remark_lyt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_margin="4dp"
+                android:layout_marginVertical="@dimen/b_item_vm"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="4dp">
+                app:cardElevation="2dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -992,6 +1207,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/booking_remark"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -1003,11 +1219,13 @@
 
             <!-- Pickup Address -->
             <androidx.cardview.widget.CardView
+                android:id="@+id/booking_pickUpLyt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_margin="4dp"
+                android:layout_marginVertical="@dimen/b_item_vm"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="4dp">
+                app:cardElevation="2dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1024,6 +1242,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/booking_pick_up_address"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -1033,38 +1252,15 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <TextView
-                android:id="@+id/tvVendorPrice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
-                android:text="Vendor Amount: "
-                android:textColor="@color/yellow"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvTotalAmount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:text="Total Amount: "
-                android:textColor="@color/yellow"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
             <LinearLayout
                 android:id="@+id/contact_details"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
                 android:layout_marginStart="8dp"
-                android:visibility="gone"
                 android:layout_marginEnd="8dp"
-                android:orientation="vertical">
+                android:layout_marginBottom="10dp"
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -1093,14 +1289,36 @@
                         android:id="@+id/call_vendor"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:layout_marginTop="@dimen/_2sdp"
                         android:layout_marginStart="20dp"
+                        android:layout_marginTop="@dimen/_2sdp"
                         android:background="@drawable/booking_details_button_bg"
                         android:padding="5dp"
                         android:src="@drawable/ic_call"
                         app:tint="@color/white" />
                 </LinearLayout>
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvVendorPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="10dp"
+                android:text="Vendor Amount: "
+                android:textColor="@color/yellow"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvTotalAmount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginVertical="4dp"
+                android:text="Total Amount: "
+                android:textColor="@color/yellow"
+                android:textSize="24sp"
+                android:textStyle="bold" />
 
 
             <LinearLayout
@@ -1109,7 +1327,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:visibility="gone">
-
 
                 <LinearLayout
                     android:id="@+id/accept_lyt"
@@ -1165,8 +1382,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:gravity="center_horizontal"
-                    android:paddingHorizontal="10dp"
                     android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
                     android:visibility="visible">
 
                     <LinearLayout
@@ -1181,9 +1398,9 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:layout_margin="@dimen/_2sdp"
-                            android:src="@drawable/chat"
-                            android:padding="7dp"
                             android:background="@drawable/booking_details_button_bg"
+                            android:padding="7dp"
+                            android:src="@drawable/chat"
                             app:tint="@color/white" />
 
                         <TextView
@@ -1207,10 +1424,10 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:layout_margin="@dimen/_2sdp"
-                            android:src="@drawable/ic_call"
-                            android:padding="7dp"
                             android:background="@drawable/booking_details_button_bg"
                             android:backgroundTint="@color/sky_blue"
+                            android:padding="7dp"
+                            android:src="@drawable/ic_call"
                             app:tint="@color/white" />
 
 
@@ -1235,9 +1452,9 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:layout_margin="@dimen/_2sdp"
-                            android:src="@drawable/car_icon"
-                            android:padding="7dp"
                             android:background="@drawable/booking_details_button_bg"
+                            android:padding="7dp"
+                            android:src="@drawable/car_icon"
                             app:tint="@color/white" />
 
 
@@ -1262,9 +1479,9 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:layout_margin="@dimen/_2sdp"
-                            android:src="@drawable/car_icon"
-                            android:padding="7dp"
                             android:background="@drawable/booking_details_button_bg"
+                            android:padding="7dp"
+                            android:src="@drawable/car_icon"
                             app:tint="@color/white" />
 
 
@@ -1289,10 +1506,10 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:layout_margin="@dimen/_2sdp"
-                            android:src="@drawable/close_icon"
-                            android:padding="7dp"
                             android:background="@drawable/booking_details_button_bg"
                             android:backgroundTint="@color/red"
+                            android:padding="7dp"
+                            android:src="@drawable/close_icon"
                             app:tint="@color/white" />
 
 
@@ -1318,10 +1535,10 @@
                             android:layout_width="40dp"
                             android:layout_height="40dp"
                             android:layout_margin="@dimen/_2sdp"
-                            android:src="@drawable/share_new"
-                            android:padding="7dp"
                             android:background="@drawable/booking_details_button_bg"
                             android:backgroundTint="@color/blue"
+                            android:padding="7dp"
+                            android:src="@drawable/share_new"
                             app:tint="@color/white" />
 
 
@@ -1389,13 +1606,6 @@
                     app:backgroundTint="@color/red"
                     app:cornerRadius="@dimen/_20sdp"
                     app:elevation="@dimen/_8sdp" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_1sdp"
-                    android:layout_marginStart="@dimen/_4sdp"
-                    android:layout_marginEnd="@dimen/_4sdp"
-                    android:background="@color/darker_gray" />
 
                 <LinearLayout
                     android:id="@+id/assine_lyt"
@@ -1474,42 +1684,44 @@
 
                 </LinearLayout>
             </LinearLayout>
-
-            <!-- Bottom Buttons -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal"
-                android:weightSum="3">
-
-                <Button
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:backgroundTint="#D8FCE2"
-                    android:text="Chat"
-                    android:textColor="#00A859" />
-
-                <Button
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="#E3F0FF"
-                    android:text="Call"
-                    android:textColor="#1D66FF" />
-
-                <Button
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="#F1EFFF"
-                    android:text="Share"
-                    android:textColor="#7F2BFF" />
-            </LinearLayout>
-
         </LinearLayout>
     </ScrollView>
+
+    <!-- Bottom Buttons -->
+    <!--<LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="3"
+        android:layout_marginHorizontal="5dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <Button
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:backgroundTint="#D8FCE2"
+            android:text="Chat"
+            android:textColor="#00A859" />
+
+        <Button
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:backgroundTint="#E3F0FF"
+            android:text="Call"
+            android:textColor="#1D66FF" />
+
+        <Button
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:backgroundTint="#F1EFFF"
+            android:text="Share"
+            android:textColor="#7F2BFF" />
+    </LinearLayout>-->
 </androidx.constraintlayout.widget.ConstraintLayout>

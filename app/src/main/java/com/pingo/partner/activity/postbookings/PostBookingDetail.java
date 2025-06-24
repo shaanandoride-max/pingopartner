@@ -27,6 +27,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.widget.Toolbar;
+import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -106,13 +107,15 @@ public class PostBookingDetail extends BaseActivity {
     private LinearLayout booking_driver_lyt;
     private LinearLayout passEditActionLayout;
 
-    private LinearLayout booking_parking_lyt, vendor_contact_details;
+    private LinearLayout vendor_contact_details, booking_parking_lyt;
+
     private TextView booking_parking;
 
-    private TextView booking_hrs;
+//    private TextView booking_hrs;
     private TextView distance_tv;
     private TextView no_of_people;
     private TextView booking_days, accepted_vendor_details;
+    private CardView remark_lyt;
 
     BookingModel bookingModel;
 
@@ -148,12 +151,13 @@ public class PostBookingDetail extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.fragment_post_booking);
         this.context = this;
-        ImageView car_img = findViewById(R.id.car_img);
+//        ImageView car_img = findViewById(R.id.car_img);
         this.booking_track_status = findViewById(R.id.booking_track_status);
         this.date_text = findViewById(R.id.date_text);
         this.bookingId = findViewById(R.id.booking_id);
         this.time_text = findViewById(R.id.time_text);
         this.booking_from = findViewById(R.id.booking_from);
+        this.remark_lyt = findViewById(R.id.remark_lyt);
 
         this.accepted_vendor_details = findViewById(R.id.accepted_vendor_details);
         this.vendor_contact_details = findViewById(R.id.contact_details);
@@ -167,10 +171,10 @@ public class PostBookingDetail extends BaseActivity {
         endBooking = findViewById(R.id.endBooking);
 
         this.booking_remark = findViewById(R.id.booking_remark);
-        LinearLayout remark_lyt = findViewById(R.id.remark_lyt);
+//        LinearLayout remark_lyt = findViewById(R.id.remark_lyt);
 
         this.pick_up_address_text = findViewById(R.id.booking_pick_up_address);
-        LinearLayout pick_up_lyt = findViewById(R.id.booking_pickUpLyt);
+//        LinearLayout pick_up_lyt = findViewById(R.id.booking_pickUpLyt);
 
         this.booking_cab_id = findViewById(R.id.booking_cab_id);
 
@@ -178,8 +182,8 @@ public class PostBookingDetail extends BaseActivity {
         this.edit_btn = findViewById(R.id.edit_btn);
         this.cancel_ride = findViewById(R.id.cancel_btn);
         this.call_customer = findViewById(R.id.call_customer);
-        TextView customer_number = findViewById(R.id.customer_number);
-        LinearLayout cust_num_lyt = findViewById(R.id.cust_num_lyt);
+//        TextView customer_number = findViewById(R.id.customer_number);
+//        LinearLayout cust_num_lyt = findViewById(R.id.cust_num_lyt);
         this.passEditActionLayout = findViewById(R.id.passEditActionLayout);
 
         this.booking_price = findViewById(R.id.booking_price);
@@ -194,7 +198,7 @@ public class PostBookingDetail extends BaseActivity {
 
         /////////////////
         this.distance_tv = findViewById(R.id.distance_tv);
-        this.booking_hrs = findViewById(R.id.booking_hrs);
+//        this.booking_hrs = findViewById(R.id.booking_hrs);
         this.no_of_people = findViewById(R.id.no_of_people);
         this.booking_days = findViewById(R.id.booking_days);
         ///////////////////
@@ -353,14 +357,19 @@ public class PostBookingDetail extends BaseActivity {
 
     private void setupview() {
         try {
-            Toolbar toolbar;
+            ImageView backIcon = findViewById(R.id.backIcon);
+            backIcon.setOnClickListener(view -> {
+                onBackPressed();
+            });
+
+            /*Toolbar toolbar;
             toolbar = findViewById(R.id.toolbar);
             setSupportActionBar(toolbar);
             getSupportActionBar().setDisplayShowTitleEnabled(true);
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             String title = "Post Booking";
             getSupportActionBar().setTitle(title);
-            toolbar.setNavigationOnClickListener(v -> onBackPressed());
+            toolbar.setNavigationOnClickListener(v -> onBackPressed());*/
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -502,16 +511,17 @@ public class PostBookingDetail extends BaseActivity {
             Log.e("TAG", "onBindViewHolder getDistance : " + bookingModel.getDistance());
             distance_tv.setText(bookingModel.getDistance() + "Kms");
         }
-        if (bookingModel.getBooking_hrs() != null) {
+
+        /*if (bookingModel.getBooking_hrs() != null) {
             booking_hrs.setText(bookingModel.getBooking_hrs());
-        }
-        if (bookingModel.getBooking_hrs().trim().isEmpty()) {
+        }*/
+        /*if (bookingModel.getBooking_hrs().trim().isEmpty()) {
             findViewById(R.id.bookinghrsview).setVisibility(View.GONE);
             findViewById(R.id.bookinghrslayout).setVisibility(View.GONE);
-        }
+        }*/
         if (bookingModel.getLuggage().trim().isEmpty()){
             findViewById(R.id.baglayout).setVisibility(View.GONE);
-            findViewById(R.id.bagview).setVisibility(View.GONE);
+//            findViewById(R.id.bagview).setVisibility(View.GONE);
         }
         if (bookingModel.getNo_of_people() != null) {
             no_of_people.setText(bookingModel.getNo_of_people());
@@ -521,7 +531,7 @@ public class PostBookingDetail extends BaseActivity {
         }
         if (bookingModel.getNo_of_days().trim().equalsIgnoreCase("0")) {
             findViewById(R.id.dayslayout).setVisibility(View.GONE);
-            findViewById(R.id.daysview).setVisibility(View.GONE);
+//            findViewById(R.id.daysview).setVisibility(View.GONE);
         }
         if (bookingModel.getExtra_price().trim().equalsIgnoreCase("0")) {
             findViewById(R.id.extralayout).setVisibility(View.GONE);
@@ -594,7 +604,7 @@ public class PostBookingDetail extends BaseActivity {
         }
         if (bookingModel.getDrop_date().startsWith("0000")) {
             findViewById(R.id.dropdatelayout).setVisibility(View.GONE);
-            findViewById(R.id.dropview).setVisibility(View.GONE);
+//            findViewById(R.id.dropview).setVisibility(View.GONE);
         }
 
         if (bookingModel.getPickup_address() != null) {
@@ -634,9 +644,14 @@ public class PostBookingDetail extends BaseActivity {
         if (bookingModel.getCab_type() != null) {
             booking_cab_type.setText(bookingModel.getCab_type());
         }
-        if (bookingModel.getRemark() != null) {
+
+        if (bookingModel.getRemark() != null && !bookingModel.getRemark().trim().isEmpty()
+                && !bookingModel.getRemark().equalsIgnoreCase("null")) {
             booking_remark.setText(bookingModel.getRemark());
+        }else {
+            remark_lyt.setVisibility(View.GONE);
         }
+
         if (bookingModel.getTrip_type() != null) {
             booking_trip_type.setText(bookingModel.getTrip_type());
         }

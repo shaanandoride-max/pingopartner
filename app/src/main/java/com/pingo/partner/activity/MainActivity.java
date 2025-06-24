@@ -844,7 +844,7 @@ public class MainActivity extends AppCompatActivity {
         timerHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
-//                BaseUrl.checkUserLoginKey(TAG, MainActivity.this, Constant.getString(activity, Session.CONTACT), true);
+                BaseUrl.checkUserLoginKey(TAG, MainActivity.this, Constant.getString(activity, Session.CONTACT), true);
                 setNewBookingBadge();
                 setNewNotifBadge();
                 timerHandler.postDelayed(this, 10000);

@@ -13,6 +13,7 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
@@ -130,7 +131,9 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private SparseArray<NativeAd> adCache = new SparseArray<>();
 
 
-    public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment, boolean post_booking, boolean show_status) {
+    public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment,
+                          NewFragment newfragment, AcceptedFragment acceptedFragment,
+                          boolean post_booking, boolean show_status) {
         this.bookingModels = bookingModels;
         this.context = context;
         this.fragment = fragment;
@@ -149,7 +152,9 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         this.showStatus = showStatus;
     }*/
 
-    public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment, boolean post_booking, boolean show_status, boolean setReportButton) {
+    public BookingAdapter(List<BookingModel> bookingModels, Context context,
+                          HomeFragment fragment, NewFragment newfragment, AcceptedFragment acceptedFragment,
+                          boolean post_booking, boolean show_status, boolean setReportButton) {
         this.bookingModels = bookingModels;
         this.context = context;
         this.fragment = fragment;
@@ -740,7 +745,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.red));
                     }else if (bookingModel.getStatus().equalsIgnoreCase("completed")) {
                         holder1.booking_track_status.setText("Completed");
-                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
+//                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
                     } else if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
                         if (setReportButton) {
                             checkReportOnBooking(holder1.reportButton, Constant.getString(context, Session.VENDOR_ID), bookingModel.getId(), "0");
@@ -805,27 +810,36 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     checkMemberShipStatus(bookingModel, "0", true);
                 });
 
-                if (bookingModel.getCab_image() != null) {
-                    if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
-                        Glide.with(context).load("https://www.pingotravels.in/admin/" + bookingModel.getCab_image())
-                                .into(holder1.car_img);
-                    } else {
-                        Glide.with(context).load("https://Cabz4you.com/admin/" + bookingModel.getCab_image())
-                                .into(holder1.car_img);
-                    }
-                }
-                if (bookingModel.getImage() == null || bookingModel.getImage().trim().isEmpty()) {
-                    holder1.img_status.setVisibility(View.GONE);
-                } else {
-                    if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
-                        holder1.img_status.setVisibility(View.VISIBLE);
-                        Glide.with(context).load(BaseUrl.BASE_URL + bookingModel.getImage()).into(holder1.img_status);
-                    } else {
-                        Glide.with(context).load(bookingModel.getImage()).into(holder1.img_status);
+                try {
+                    if (bookingModel.getCab_image() != null) {
+                        if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
+                            Glide.with(context).load("https://www.pingotravels.in/admin/" + bookingModel.getCab_image())
+                                    .into(holder1.car_img);
+                        } else {
+                            Glide.with(context).load("https://Cabz4you.com/admin/" + bookingModel.getCab_image())
+                                    .into(holder1.car_img);
+                        }
                     }
 
+                    if (bookingModel.getImage() == null || bookingModel.getImage().trim().isEmpty()) {
+                        holder1.img_status.setVisibility(View.GONE);
+                    } else {
+                        if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
+                            holder1.img_status.setVisibility(View.VISIBLE);
+                            Glide.with(context).load(BaseUrl.BASE_URL + bookingModel.getImage()).into(holder1.img_status);
+                        } else {
+                            Glide.with(context).load(bookingModel.getImage()).into(holder1.img_status);
+                        }
+
 //            Glide.with(context).load("https://pingotravels.in/pingovendor_api/uploads/booking_mark/1709015484pingo%20partner%20accepted_Mesa%20de%20trabajo%201.png").into(holder1.img_status);
+                    }
+
+                } catch (Exception e) {
+                    Log.d(TAG, "BookingAdapter error: " + e);
+//                    throw new RuntimeException(e);
                 }
+
+
 
                 if (bookingModel.getBooking_type() != null) {
                     if (bookingModel.getBooking_type().equalsIgnoreCase("Vendor App")) {
@@ -871,9 +885,14 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     holder1.booking_to.setText(bookingModel.getBooking_to());
                 }
 
-                if (!bookingModel.getPrice().equals("0") && bookingModel.getPrice() != null) {
-                    holder1.booking_price.setText(context.getResources().getString(R.string.currency) + bookingModel.getPrice());
+                try {
+                    if (!bookingModel.getPrice().equals("0") && bookingModel.getPrice() != null) {
+                        holder1.booking_price.setText(context.getResources().getString(R.string.currency) + bookingModel.getPrice());
+                    }
+                } catch (Exception e) {
+//                    throw new RuntimeException(e);
                 }
+
                 if (bookingModel.getId() != null) {
                     if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
                         holder1.bookingId.setText((bookingModel.getPickup_date().replace("-", "")) + bookingModel.getId());
@@ -1510,27 +1529,47 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    public void openWhatsAppChat(String phoneNumber) {
+    public void openWhatsAppChat(String phoneNumber, BookingModel bookingModel) {
+        leadsContactCount(bookingModel.getId(), "1", "0");
         try {
-            // Check if WhatsApp is installed
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            String url = "https://wa.me/" + phoneNumber;  // URL to open WhatsApp chat
-            intent.setPackage("com.whatsapp");
-            intent.setData(Uri.parse(url));
+            String message = "Dear Sir \uD83D\uDE4F \n\n" +
+                    "Mein aapki lead \uD83D\uDE97 mein interested hun, jo aapne Pingo Partner app \uD83D\uDCF1 par dali hai\n";
 
-            // Verify that the intent will resolve to an activity
+            if (!bookingModel.getPickup_address().isEmpty()) {
+                message += "\n📍 Pickup: " + bookingModel.getBooking_from();
+            }
+            if (!bookingModel.getBooking_to().isEmpty()) {
+                message += "\n📍 Drop: " + bookingModel.getBooking_to();
+            }
+            if (!bookingModel.getCab_type().isEmpty()) {
+                message += "\n🚗 Car Type: " + bookingModel.getCab_type();
+            }
+            if (!bookingModel.getMessage().isEmpty()) {
+                message += "\n🧾 Message: " + bookingModel.getMessage();
+            }
+
+            message += "\n\nPingo Partner app download kariye:\n🔗 https://play.google.com/store/apps/details?id=" + context.getPackageName();
+
+            // Clean the phone number (remove +, -, spaces, etc.)
+            phoneNumber = phoneNumber.replaceAll("[^\\d]", "");
+
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setData(Uri.parse("https://api.whatsapp.com/send?phone=" + phoneNumber + "&text=" + Uri.encode(message)));
+            intent.setPackage("com.whatsapp");
+
             if (intent.resolveActivity(context.getPackageManager()) != null) {
                 context.startActivity(intent);
             } else {
-                Toast.makeText(context, "WhatsApp is not installed", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, "Please install WhatsApp first.", Toast.LENGTH_SHORT).show();
             }
+
         } catch (Exception e) {
             e.printStackTrace();
             Toast.makeText(context, "Failed to open WhatsApp", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void check() {
+    private void check(BookingModel bookingModel) {
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_mob", "anything");
@@ -1545,14 +1584,14 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 JSONObject data = response.getJSONObject("msg");
                 runLeadsContact(status && data.getString("status").equalsIgnoreCase("1") &&
                         !data.getString("lead_status").equalsIgnoreCase("null") &&
-                        data.getString("lead_status").equalsIgnoreCase("1"));
+                        data.getString("lead_status").equalsIgnoreCase("1"), bookingModel);
             } catch (JSONException e) {
                 e.printStackTrace();
-                runLeadsContact(false);
+                runLeadsContact(false, bookingModel);
             }
         }, error -> {
             error.printStackTrace();
-            runLeadsContact(false);
+            runLeadsContact(false, bookingModel);
             Log.d(TAG, "Volley Error: " + error.getMessage());
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1564,26 +1603,26 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    private void runLeadsContact(boolean showAds){
+    private void runLeadsContact(boolean showAds, BookingModel bookingModel){
         if (showAds) {
             if (InternetConnection.checkConnection(context)) {
                 // Replace `view` with a suitable view in your adapter.
                 Snackbar.make(view, "No internet connection available", Snackbar.LENGTH_INDEFINITE)
-                        .setAction("Retry", v -> check())
+                        .setAction("Retry", v -> check(bookingModel))
                         .show();
             }else {
-                timer();
+                timer(bookingModel);
             }
         }else {
             if (isCallClicked) {
                 context.startActivity(callIntent);
             } else {
-                openWhatsAppChat(chatContact);
+                openWhatsAppChat(chatContact, bookingModel);
             }
         }
     }
 
-    private void timer() {
+    private void timer(BookingModel bookingModel) {
         try {
             if (AdsHelper.getIsAds(context) && AdsHelper.getOpenId(context).length() > 5) {
                 // Step 1: Show the ProgressDialog
@@ -1604,7 +1643,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         if (isCallClicked) {
                             context.startActivity(callIntent);
                         } else {
-                            openWhatsAppChat(chatContact);
+                            openWhatsAppChat(chatContact, bookingModel);
                         }
                     });
                 }, 3500);
@@ -1617,7 +1656,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 if (isCallClicked) {
                     context.startActivity(callIntent);
                 } else {
-                    openWhatsAppChat(chatContact);
+                    openWhatsAppChat(chatContact, bookingModel);
                 }
             }
         } catch (Exception e) {
@@ -1629,7 +1668,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             if (isCallClicked) {
                 context.startActivity(callIntent);
             } else {
-                openWhatsAppChat(chatContact);
+                openWhatsAppChat(chatContact, bookingModel);
             }
             // Optionally handle the exception or implement visibleStart() behavior here
         }
@@ -1787,9 +1826,9 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                     leadsContactCount(bookingModel.getId(), "1", "0");
 
                                     if (Constant.getString(context, Session.LEAD_CALL_CHAT_ADS_STATUS).equalsIgnoreCase("1")) {
-                                        check();
+                                        check(bookingModel);
                                     } else {
-                                        openWhatsAppChat(chatContact);
+                                        openWhatsAppChat(chatContact, bookingModel);
                                     }
                                 }
                             }else if (checkType.equalsIgnoreCase("1")){
@@ -1843,7 +1882,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                             leadsContactCount(bookingModel.getId(), "0", "1");
 
                                             if (Constant.getString(context, Session.LEAD_CALL_CHAT_ADS_STATUS).equalsIgnoreCase("1")) {
-                                                check();
+                                                check(bookingModel);
                                             } else {
                                                 context.startActivity(callIntent);
                                             }
@@ -1901,9 +1940,9 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             leadsContactCount(bookingModel.getId(), "1", "0");
 
                             if (Constant.getString(context, Session.LEAD_CALL_CHAT_ADS_STATUS).equalsIgnoreCase("1")) {
-                                check();
+                                check(bookingModel);
                             } else {
-                                openWhatsAppChat(chatContact);
+                                openWhatsAppChat(chatContact, bookingModel);
                             }
                         }
                     }else if (checkType.equalsIgnoreCase("1")){
@@ -1949,7 +1988,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
                                 // MY_PERMISSIONS_REQUEST_CALL_PHONE is an
                                 // app-defined int constant. The callback method gets the
-                                // result of the request.
+                                // result of the request.`
                             } else {
                                 //You already have permission
                                 try {
@@ -1957,7 +1996,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                                     leadsContactCount(bookingModel.getId(), "0", "1");
 
                                     if (Constant.getString(context, Session.LEAD_CALL_CHAT_ADS_STATUS).equalsIgnoreCase("1")) {
-                                        check();
+                                        check(bookingModel);
                                     } else {
                                         context.startActivity(callIntent);
                                     }

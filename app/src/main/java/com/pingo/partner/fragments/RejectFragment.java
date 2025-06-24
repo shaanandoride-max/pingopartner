@@ -62,9 +62,8 @@ public class RejectFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_reject, container, false);
-
+        mcontext = getContext();
         progressDialog = BaseUrl.createProgressDialog(getContext());
-
         bookingAdapter = new BookingAdapter(bookingModels, mcontext, null, null, null, false, false);
         recyclerView = view.findViewById(R.id.recyclerviewhome);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);

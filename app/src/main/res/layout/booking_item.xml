@@ -311,7 +311,6 @@
                                 android:paddingStart="@dimen/_4sdp"
                                 android:paddingEnd="@dimen/_4sdp">
 
-
                                 <TextView
                                     android:id="@+id/booking_track_status"
                                     android:layout_width="0dp"

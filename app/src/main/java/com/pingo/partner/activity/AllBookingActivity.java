@@ -113,14 +113,16 @@ public class AllBookingActivity extends AppCompatActivity {
             }
         });
 
-        BaseUrl.showProgressDialog(progressDialog);
+        if (progressBar.getVisibility() != View.VISIBLE) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
         getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, false);
     }
 
     public void back(){
         Intent mainPage = new Intent(AllBookingActivity.this, MainActivity.class);
-        finish();
         startActivity(mainPage);
+        finish();
     }
 
     @Override

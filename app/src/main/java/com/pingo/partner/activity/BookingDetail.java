@@ -20,6 +20,8 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.AdapterView;
@@ -36,6 +38,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.Toolbar;
+import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 
 import com.android.volley.DefaultRetryPolicy;
@@ -103,14 +106,14 @@ public class BookingDetail extends BaseActivity {
     private TextView booking_parking;
     private TextView booking_extra_price;
     private TextView booking_night_charge;
-    private TextView booking_view_more;
+//    private TextView booking_view_more;
     private TextView booking_to;
     private TextView bookingId;
     private TextView pick_up_address_text;
     private LinearLayout llprice;
-    private TextView customer_number;
+//    private TextView customer_number;
 //    private TextView call_customer;
-    private TextView tvVendorPrice;
+    private TextView tvVendorPrice, tvVendorCommission;
     private TextView tvTotalAmount;
     //    private ImageView car_img;
     private MaterialButton bid_btn;
@@ -120,7 +123,6 @@ public class BookingDetail extends BaseActivity {
 //    private MaterialButton cancel_ride;
 //    private MaterialButton complete_ride;
 //    private MaterialButton share_btn;
-    private LinearLayout admin_lyt;
     private LinearLayout tax_lyt;
     private LinearLayout toll_lyt;
 
@@ -128,8 +130,8 @@ public class BookingDetail extends BaseActivity {
     private LinearLayout assign_lyt, contactLayout, vendor_contact_details;
 
     private LinearLayout booking_driver_lyt;
-    private LinearLayout pick_up_lyt;
-    private LinearLayout remark_lyt;
+
+    private CardView remark_lyt, pick_up_lyt, admin_lyt;
 
     private TextView distance_tv;
     private TextView no_of_people;
@@ -191,8 +193,9 @@ public class BookingDetail extends BaseActivity {
         this.bid_btn = findViewById(R.id.bid_btn);
         this.acceptBtn = findViewById(R.id.accept_btn);
 //        this.rejectBtn = findViewById(R.id.reject_btn);
-        LinearLayout mainView = findViewById(R.id.mainView);
+//        LinearLayout mainView = findViewById(R.id.mainView);
         this.tvVendorPrice = findViewById(R.id.tvVendorPrice);
+        this.tvVendorCommission = findViewById(R.id.tvVendorCommission);
         this.tvTotalAmount = findViewById(R.id.tvTotalAmount);
         this.llprice = findViewById(R.id.llprice);
 
@@ -218,7 +221,7 @@ public class BookingDetail extends BaseActivity {
         this.cancel_ride = findViewById(R.id.cancel_ride_btn);
 //        this.complete_ride = findViewById(R.id.complete_ride_btn);
         this.assign_ride = findViewById(R.id.assign_drive_btn);
-        this.customer_number = findViewById(R.id.customer_number);
+//        this.customer_number = findViewById(R.id.customer_number);
 
         this.booking_price = findViewById(R.id.booking_price);
         this.booking_status = findViewById(R.id.booking_status);
@@ -231,16 +234,14 @@ public class BookingDetail extends BaseActivity {
         this.booking_extra_price = findViewById(R.id.booking_extra_km);
         this.booking_night_charge = findViewById(R.id.booking_night_charge);
 //        this.call_customer = findViewById(R.id.call_customer);
-        this.booking_view_more = findViewById(R.id.booking_view_more);
+//        this.booking_view_more = findViewById(R.id.booking_view_more);
 
         this.admin_lyt = findViewById(R.id.booking_adminComision_lyt);
         this.tax_lyt = findViewById(R.id.booking_tax_lyt);
         this.toll_lyt = findViewById(R.id.booking_toll_lyt);
-        findViewById(R.id.booking_box);
         this.assign_lyt = findViewById(R.id.assine_lyt);
         this.booking_driver_lyt = findViewById(R.id.booking_driver_lyt);
         this.booking_driver_id = findViewById(R.id.booking_driver_id);
-        LinearLayout main_lyt = findViewById(R.id.main_lyt);
 
         /////////////////
         this.distance_tv = findViewById(R.id.distance_tv);
@@ -391,11 +392,11 @@ public class BookingDetail extends BaseActivity {
 
     private void setupview() {
         try {
-            Toolbar toolbar;
+            /*Toolbar toolbar;
             toolbar = findViewById(R.id.toolbar);
             setSupportActionBar(toolbar);
             Objects.requireNonNull(getSupportActionBar()).setDisplayShowTitleEnabled(true);
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);*/
             String title = context.getResources().getString(R.string.booking);
             if (booking_type != null) {
                 if (booking_type.equalsIgnoreCase("vendor_pass")) {
@@ -408,8 +409,16 @@ public class BookingDetail extends BaseActivity {
                     title = "Cancelled Booking";
                 }
             }
-            getSupportActionBar().setTitle(title);
-            toolbar.setNavigationOnClickListener(v -> onBackPressed());
+            ImageView backIcon = findViewById(R.id.backIcon);
+            TextView titleTextView = findViewById(R.id.title);
+            titleTextView.setText(title);
+
+            backIcon.setOnClickListener(view -> {
+                onBackPressed();
+            });
+
+            /*getSupportActionBar().setTitle(title);
+            toolbar.setNavigationOnClickListener(v -> onBackPressed());*/
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -701,12 +710,12 @@ public class BookingDetail extends BaseActivity {
         }
         if (bookingModel.getDistance() != null) {
             Log.e("TAG", "onBindViewHolder getDistance : " + bookingModel.getDistance());
-            distance_tv.setText(bookingModel.getDistance() + "Kms");
+            distance_tv.setText(bookingModel.getDistance() + " Kms");
         }
-        if (bookingModel.getBooking_hrs().trim().isEmpty()) {
+        /*if (bookingModel.getBooking_hrs().trim().isEmpty()) {
             findViewById(R.id.bookinghrsview).setVisibility(View.GONE);
             findViewById(R.id.bookinghrslayout).setVisibility(View.GONE);
-        }
+        }*/
 //        Toast.makeText(context,bookingModel.getNo_of_people()+ "", Toast.LENGTH_SHORT).show();
         if (bookingModel.getNo_of_people() != null) {
             no_of_people.setText(bookingModel.getNo_of_people());
@@ -717,7 +726,6 @@ public class BookingDetail extends BaseActivity {
 //        Toast.makeText(context, bookingModel.getNo_of_days()+"", Toast.LENGTH_SHORT).show();
         if (bookingModel.getNo_of_days().trim().equalsIgnoreCase("0")) {
             findViewById(R.id.dayslayout).setVisibility(View.GONE);
-            findViewById(R.id.daysview).setVisibility(View.GONE);
         }
         ///////////////////////////////////
         if (bookingModel.getPickup_date() != null) {
@@ -728,7 +736,7 @@ public class BookingDetail extends BaseActivity {
         }
         if (bookingModel.getDrop_date().startsWith("0000")) {
             findViewById(R.id.dropdatelayout).setVisibility(View.GONE);
-            findViewById(R.id.dropview).setVisibility(View.GONE);
+//            findViewById(R.id.dropview).setVisibility(View.GONE);
         }
         if (bookingModel.getPickup_address() != null) {
             pick_up_address_text.setText(bookingModel.getPickup_address());
@@ -753,8 +761,34 @@ public class BookingDetail extends BaseActivity {
             booking_to.setText(bookingModel.getBooking_to());
         }
 
+        /*CardView cardFrom = findViewById(R.id.cardFrom); // Replace with actual IDs
+        CardView cardTo = findViewById(R.id.cardTo);
+
+        ViewTreeObserver observer = cardFrom.getViewTreeObserver();
+        observer.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                cardFrom.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+
+                int heightFrom = cardFrom.getHeight();
+                int heightTo = cardTo.getHeight();
+
+                int maxHeight = Math.max(heightFrom, heightTo);
+
+                ViewGroup.LayoutParams paramsFrom = cardFrom.getLayoutParams();
+                ViewGroup.LayoutParams paramsTo = cardTo.getLayoutParams();
+
+                paramsFrom.height = maxHeight;
+                paramsTo.height = maxHeight;
+
+                cardFrom.setLayoutParams(paramsFrom);
+                cardTo.setLayoutParams(paramsTo);
+            }
+        });*/
+
+
         if (bookingModel.getPrice() != null && !bookingModel.getPrice().trim().equalsIgnoreCase("0")) {
-            llprice.setVisibility(View.VISIBLE);
+//            llprice.setVisibility(View.VISIBLE);
             booking_price.setText(context.getResources().getString(R.string.currency) + bookingModel.getPrice());
             if (bookingModel.getAdmin_commission() != null) {
                 booking_admin_commision.setText(bookingModel.getAdmin_commission());
@@ -769,29 +803,33 @@ public class BookingDetail extends BaseActivity {
         if (bookingModel.getCab_type() != null) {
             booking_cab_type.setText(bookingModel.getCab_type());
         }
-        if (bookingModel.getRemark() != null) {
+
+        if (bookingModel.getRemark() != null && !bookingModel.getRemark().trim().isEmpty()
+                && !bookingModel.getRemark().equalsIgnoreCase("null")) {
             booking_remark.setText(bookingModel.getRemark());
+        }else {
+            remark_lyt.setVisibility(View.GONE);
         }
+
         if (bookingModel.getTrip_type() != null) {
             booking_trip_type.setText(bookingModel.getTrip_type());
         }
-        if (bookingModel.getContact() != null) {
+        /*if (bookingModel.getContact() != null) {
             customer_number.setText(bookingModel.getContact());
-        }
+        }*/
         if (bookingModel.getLuggage() != null) {
             luggage_tv.setText(bookingModel.getLuggage());
         }
         if (bookingModel.getLuggage().trim().isEmpty()) {
             findViewById(R.id.baglayout).setVisibility(View.GONE);
-            findViewById(R.id.bagview).setVisibility(View.GONE);
         }
         if (bookingModel.getTax() != null) {
             if (bookingModel.getTax().equalsIgnoreCase("1")) {
                 booking_tax.setText("Included");
-            } else if (bookingModel.getTax().equalsIgnoreCase("0")) {
+            }/* else if (bookingModel.getTax().equalsIgnoreCase("0")) {
                 booking_tax.setText("Excluded");
-            } else {
-                booking_tax.setText(bookingModel.getTax());
+            }*/ else {
+                booking_tax.setText("Excluded");
             }
         }
         if (bookingModel.getToll_tax() != null) {
@@ -832,6 +870,7 @@ public class BookingDetail extends BaseActivity {
             int adminCommision = Integer.parseInt(bookingModel.getAdmin_commission());
             int totalAmount = Integer.parseInt(bookingModel.getPrice());
             tvTotalAmount.setText("Total Amount: " + context.getResources().getString(R.string.currency) + bookingModel.getPrice());
+            tvVendorCommission.setText("Vendor Commission: " + context.getResources().getString(R.string.currency) + adminCommision);
             tvVendorPrice.setText("Vendor Amount: " + context.getResources().getString(R.string.currency) + (totalAmount - adminCommision));
         }
 
@@ -934,7 +973,7 @@ public class BookingDetail extends BaseActivity {
             }
         });*/
 
-        booking_view_more.setOnClickListener(v -> {
+        /*booking_view_more.setOnClickListener(v -> {
             if (booking_view_more.getText().toString().equalsIgnoreCase("View More")) {
                 booking_toll_tax.setVisibility(View.VISIBLE);
                 booking_tax.setVisibility(View.VISIBLE);
@@ -956,7 +995,7 @@ public class BookingDetail extends BaseActivity {
                 pick_up_lyt.setVisibility(View.GONE);
                 booking_view_more.setText("View More");
             }
-        });
+        });*/
 
         cancel_ride.setOnClickListener(v -> {
             androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(context);

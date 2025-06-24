@@ -4,8 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/gray"
-    tools:context=".fragments.HomeFragment">
+    android:background="@color/gray">
 
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -25,8 +24,7 @@
                 android:paddingStart="@dimen/_10sdp"
                 android:paddingTop="@dimen/_2sdp"
                 android:paddingEnd="@dimen/_10sdp"
-                android:visibility="visible"
-                >
+                android:visibility="visible">
 
                 <RadioGroup
                     android:id="@+id/radio"
@@ -138,7 +136,7 @@
                 android:layout_gravity="center"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:text="@string/empty_complete"
+                android:text="@string/empty_pending"
                 android:textColor="@color/black"
                 android:textSize="@dimen/_24ssp"
                 android:visibility="gone">

@@ -34,6 +34,7 @@ import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 
+import com.airbnb.lottie.L;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
 import com.android.volley.Request;
@@ -837,9 +838,11 @@ public class PostNewRide extends BaseActivity {
                         }
                     } catch (JSONException e) {
                         e.printStackTrace();
+                        Log.d(TAG, "attemptOrder error: "+e);
                     }
 
                 }, error -> {
+            Log.d(TAG, "attemptOrder vally error: " + error);
         }) {
 
             @Override

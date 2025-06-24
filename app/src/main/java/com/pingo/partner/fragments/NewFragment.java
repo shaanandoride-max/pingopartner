@@ -102,7 +102,11 @@ public class NewFragment extends Fragment {
 
 
         refreshLayout.setOnRefreshListener(() -> {
-            getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+            if (selectedTab == 0) {
+                getCabZ4youBookingLiat();
+            } else {
+                getLeadsBookingList();
+            }
         });
 
         radio.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
@@ -110,6 +114,7 @@ public class NewFragment extends Fragment {
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
                 listLayout.setVisibility(View.GONE);
+                pendingText.setVisibility(View.GONE);
                 if (progressBar.getVisibility() != View.VISIBLE) {
                     progressBar.setVisibility(View.VISIBLE);
                 }
@@ -118,7 +123,7 @@ public class NewFragment extends Fragment {
                     allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
                     leadsBooking.setBackground(null);
                     selectedTab = 0;
-                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+                    getCabZ4youBookingLiat();
                 } else {
                     leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
                     allBooking.setBackground(null);
@@ -130,15 +135,15 @@ public class NewFragment extends Fragment {
             }
         });
 
-        getBookingList(Constant.getString(activity, Session.VENDOR_ID));
+        if (progressBar.getVisibility() != View.VISIBLE) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
+        getCabZ4youBookingLiat();
         return view;
     }
 
     private void getBookingList(String string) {
 //        BaseUrl.showProgressDialog(progressDialog);
-        bookingModels.clear();
-        listCount = 0;
-        getCabZ4youBookingLiat();
         String tag_json_obj = "json_login_req";
        /* pendingText.setVisibility(View.GONE);
         recyclerView.setVisibility(View.GONE);*/
@@ -244,6 +249,8 @@ public class NewFragment extends Fragment {
     }
 
     private void getCabZ4youBookingLiat() {
+        bookingModels.clear();
+        listCount = 0;
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_url", "fetch");
@@ -271,12 +278,14 @@ public class NewFragment extends Fragment {
                         }
                     }
                 } else {
-                    Constant.showToast(getActivity(), response.getString("message"), 1);
+                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 }
             } catch (JSONException e) {
+                getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 e.printStackTrace();
             }
         }, error -> {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID));
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -350,16 +359,16 @@ public class NewFragment extends Fragment {
                         e.printStackTrace();
                     }
 
-                    if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
-                        setListAdapter();
-                    }
+                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 } else {
-                    Constant.showToast(getActivity(), response1.getString("message"), 1);
+                    getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 }
             } catch (JSONException e) {
+                getBookingList(Constant.getString(activity, Session.VENDOR_ID));
                 e.printStackTrace();
             }
         }, error -> {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID));
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             if (error instanceof TimeoutError || error instanceof NoConnectionError) {

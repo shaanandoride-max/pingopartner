@@ -499,21 +499,79 @@ public class LeadsBookingDetail extends AppCompatActivity {
     public void openWhatsAppChat(String phoneNumber) {
         leadsContactCount(bookingModel.getId(), "1", "0");
         try {
-            // Check if WhatsApp is installed
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            String url = "https://wa.me/" + phoneNumber;  // URL to open WhatsApp chat
-            intent.setPackage("com.whatsapp");
-            intent.setData(Uri.parse(url));
+            String message = "Dear Sir \uD83D\uDE4F \n\n" +
+                    "Mein aapki lead \uD83D\uDE97 mein interested hun, jo aapne Pingo Partner app \uD83D\uDCF1 par dali hai\n";
 
-            // Verify that the intent will resolve to an activity
-            if (intent.resolveActivity(getPackageManager()) != null) {
-               startActivity(intent);
-            } else {
-                Toast.makeText(this, "WhatsApp is not installed", Toast.LENGTH_SHORT).show();
+            if (!bookingModel.getPickup_address().isEmpty()) {
+                message += "\n📍 Pickup: " + bookingModel.getBooking_from();
             }
+            if (!bookingModel.getBooking_to().isEmpty()) {
+                message += "\n📍 Drop: " + bookingModel.getBooking_to();
+            }
+            if (!bookingModel.getCab_type().isEmpty()) {
+                message += "\n🚗 Car Type: " + bookingModel.getCab_type();
+            }
+            if (!bookingModel.getMessage().isEmpty()) {
+                message += "\n🧾 Message: " + bookingModel.getMessage();
+            }
+
+            message += "\n\nPingo Partner app download kariye:\n🔗 https://play.google.com/store/apps/details?id=" + getPackageName();
+
+            // Clean the phone number (remove +, -, spaces, etc.)
+            phoneNumber = phoneNumber.replaceAll("[^\\d]", "");
+
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setData(Uri.parse("https://api.whatsapp.com/send?phone=" + phoneNumber + "&text=" + Uri.encode(message)));
+            intent.setPackage("com.whatsapp");
+
+            if (intent.resolveActivity(getPackageManager()) != null) {
+                startActivity(intent);
+            } else {
+                Toast.makeText(this, "Please install WhatsApp first.", Toast.LENGTH_SHORT).show();
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
             Toast.makeText(this, "Failed to open WhatsApp", Toast.LENGTH_SHORT).show();
         }
     }
+
+    /*public void openWhatsAppChat(String phoneNumber) {
+        leadsContactCount(bookingModel.getId(), "1", "0");
+        try {
+            String message = "Dear Sir \uD83D\uDE4F \n\n" +
+                    "Mein aapki lead \uD83D\uDE97 mein interested hun, jo aapne Pingo Partner app \uD83D\uDCF1 par dali hai\n";
+
+            if (!bookingModel.getPickup_address().isEmpty()) {
+                message += "\n📍 Pickup: " + bookingModel.getBooking_from();
+            }
+            if (!bookingModel.getBooking_to().isEmpty()) {
+                message += "\n📍 Drop: " + bookingModel.getBooking_to();
+            }
+            if (!bookingModel.getCab_type().isEmpty()) {
+                message += "\n🚗 Car Type: " + bookingModel.getCab_type();
+            }
+            if (!bookingModel.getMessage().isEmpty()) {
+                message += "\n🧾 Message: " + bookingModel.getMessage();
+            }
+
+            message += "\n\nPingo Partner app download kariye:\n🔗 https://play.google.com/store/apps/details?id=" + getPackageName();
+
+            // Creating new intent
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("text/plain");
+            intent.setPackage("com.whatsapp");
+
+            intent.putExtra(Intent.EXTRA_TEXT, message);
+            if (intent.resolveActivity(getPackageManager()) == null) {
+                Toast.makeText(LeadsBookingDetail.this, "Please install WhatsApp first.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            // Starting WhatsApp
+            startActivity(intent);
+        } catch (Exception e) {
+            e.printStackTrace();
+            Toast.makeText(this, "Failed to open WhatsApp", Toast.LENGTH_SHORT).show();
+        }
+    }*/
 }

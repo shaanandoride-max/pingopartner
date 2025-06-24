@@ -44,10 +44,7 @@ import java.util.Map;
 
 public class CompleteFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+    String TAG = "CompleteFragmentData";
     private final List<BookingModel> bookingModels = new ArrayList<>();
     private BookingAdapter bookingAdapter;
     private RecyclerView recyclerView;
@@ -67,7 +64,8 @@ public class CompleteFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_complete, container, false);
-        bookingAdapter = new BookingAdapter(bookingModels, mcontext, null,null, null, false, false);
+        mcontext = getContext();
+        bookingAdapter = new BookingAdapter(bookingModels, mcontext, null, null, null, false, false);
         recyclerView = view.findViewById(R.id.recyclerviewhome);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
 
@@ -99,7 +97,7 @@ public class CompleteFragment extends Fragment {
 
             @Override
             public void onResponse(JSONObject response) {
-                Log.d("TAG", response.toString());
+                Log.d(TAG, "getBookingList response: " + response.toString());
 
                 try {
                     refreshLayout.setRefreshing(false);
@@ -111,7 +109,7 @@ public class CompleteFragment extends Fragment {
                         for (int i = 0; i < jsonArray.length(); i++) {
                             JSONObject jsonObject = jsonArray.getJSONObject(i);
                             if (jsonObject.getString("status").equalsIgnoreCase("completed")) {
-                                Log.e("TAG", "onSuccess: " + jsonObject);
+                                /*Log.e("TAG", "onSuccess: " + jsonObject);
                                 BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
                                 model.setId(jsonObject.getString("id"));
                                 model.setStatus(jsonObject.getString("status"));
@@ -128,19 +126,36 @@ public class CompleteFragment extends Fragment {
                                 model.setDriver_id(jsonObject.getString("driver_id"));
                                 model.setCab_id(jsonObject.getString("cab_id"));
                                 model.setAdmin_commission(jsonObject.getString("admin_commission"));
-                            if (jsonObject.has("accept_time"))
-                                model.setAccept_Time(jsonObject.getString("accept_time"));
+                                if (jsonObject.has("accept_time")) {
+                                    model.setAccept_Time(jsonObject.getString("accept_time"));
+                                }
                                 model.setTax(jsonObject.getString("tax"));
-                                if (jsonObject.has("booking_days")) model.setNo_of_days(jsonObject.getString("booking_days"));
-                                if (jsonObject.has("number_of_passenger")) model.setNo_of_people(jsonObject.getString("number_of_passenger"));
-                                if (jsonObject.has("booking_hrs")) model.setBooking_hrs(jsonObject.getString("booking_hrs"));
-                                if (jsonObject.has("distance")) model.setDistance(jsonObject.getString("distance"));
-                                if (jsonObject.has("remark")) model.setRemark(jsonObject.getString("remark"));
-                                if (jsonObject.has("cab_image")) model.setCab_img(jsonObject.getString("cab_image"));
-                                if (jsonObject.has("luggage")) model.setLuggage(jsonObject.getString("luggage"));
-                                if (jsonObject.has("night_charge")) model.setNight_charge(jsonObject.getString("night_charge"));
-                                if (jsonObject.has("parking")) model.setParking(jsonObject.getString("parking"));
-                                if (jsonObject.has("extra_price")) model.setExtra_price(jsonObject.getString("extra_price"));
+                                if (jsonObject.has("booking_days"))
+                                    model.setNo_of_days(jsonObject.getString("booking_days"));
+                                if (jsonObject.has("number_of_passenger"))
+                                    model.setNo_of_people(jsonObject.getString("number_of_passenger"));
+                                if (jsonObject.has("booking_hrs"))
+                                    model.setBooking_hrs(jsonObject.getString("booking_hrs"));
+                                if (jsonObject.has("distance"))
+                                    model.setDistance(jsonObject.getString("distance"));
+                                if (jsonObject.has("remark"))
+                                    model.setRemark(jsonObject.getString("remark"));
+                                if (jsonObject.has("cab_image"))
+                                    model.setCab_img(jsonObject.getString("cab_image"));
+                                if (jsonObject.has("luggage"))
+                                    model.setLuggage(jsonObject.getString("luggage"));
+                                if (jsonObject.has("night_charge"))
+                                    model.setNight_charge(jsonObject.getString("night_charge"));
+                                if (jsonObject.has("parking"))
+                                    model.setParking(jsonObject.getString("parking"));
+                                if (jsonObject.has("extra_price"))
+                                    model.setExtra_price(jsonObject.getString("extra_price"));
+
+                                model.setBookingOwnerType("Pingo");
+                                bookingModels.add(model);*/
+
+                                Log.d(TAG, "getBookingList jsonObject: " + jsonObject);
+                                BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
 
                                 model.setBookingOwnerType("Pingo");
                                 bookingModels.add(model);
