@@ -159,6 +159,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                                 startActivity(main);
                                 finish();
                                 Constant.showToast(activity, "(Test User login)", 2);
+                                return;
                             }
                         }
                     }
@@ -174,10 +175,10 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                             overridePendingTransition(R.anim.enter, R.anim.exit);
                             Constant.goToNextActivity(activity, RegisterActivity.class);
                         }
-                        finish();
                         if (smsBroadcastReceiver != null) {
                             smsBroadcastReceiver = null;
                         }
+                        finish();
                     } else {
                         Constant.showToast(activity, "Enter Correct OTP...", 1);
                     }
@@ -213,6 +214,7 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                 }
             }
         });
+
         otp2.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
@@ -462,10 +464,10 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
         params.put("onesignalid", oneSignalPlayerID);
         params.put("signature", appSignatureHelper.getAppSignatures().get(0));
         params.put("login_type", login_type);
-        Log.e("TAG", "getOtpFromServer: " + params);
+        Log.e(TAG, "getOtpFromServer params: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.LOGIN_API, params, response -> {
-            Log.d(TAG, response.toString());
+            Log.e(TAG, "getOtpFromServer reponse: " + response.toString());
             try {
                 boolean status = response.getBoolean("status");
                 Constant.setString(activity, Session.CONTACT, mobile);

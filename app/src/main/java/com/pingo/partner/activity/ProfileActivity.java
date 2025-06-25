@@ -673,7 +673,7 @@ public class ProfileActivity extends BaseActivity {
                 }
             }
             if (profileImage != null ) {
-                CompressFileData profileImageData = BaseUrl.compressImage(BaseUrl.bitmapToFile(Objects.requireNonNull(profileImage), "user_image.jpg", ProfileActivity.this), 1024);
+                CompressFileData profileImageData = BaseUrl.compressImage(BaseUrl.bitmapToFile(Objects.requireNonNull(profileImage), "user_image.jpg", ProfileActivity.this), 800 * 1024);
                 imageEncoded = profileImageData.getString64BaseFormat();
             }
             else {

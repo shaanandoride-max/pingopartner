@@ -693,8 +693,8 @@ public class Cabs extends Fragment {
 
             File imageFile = new File(path);
 
-            if (imageFile.length() > 1024 * 1024) {
-                imageFile = BaseUrl.compressImage(imageFile, 1024 * 1024).getFileFormat();
+            if (imageFile.length() > 800 * 1024) {
+                imageFile = BaseUrl.compressImage(imageFile, 800 * 1024).getFileFormat();
             }
 
             File finalFile = imageFile;

@@ -37,15 +37,33 @@
                 android:padding="@dimen/_5sdp"
                 android:visibility="visible" />
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/nearByLayout"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Near by services"
-                android:layout_marginVertical="10dp"
-                android:textColor="@color/gray_purple"
-                android:textSize="20dp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="Near by services"
+                    android:layout_marginVertical="10dp"
+                    android:textColor="@color/gray_purple"
+                    android:textSize="20dp"
+                    android:textStyle="bold" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/nearByContentRecyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/gray"
+                    android:padding="@dimen/_5sdp"
+                    android:visibility="visible" />
+
+            </LinearLayout>
+
+
 
             <!--<LinearLayout
                 android:id="@+id/emptyLayout"

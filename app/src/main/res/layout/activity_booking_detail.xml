@@ -1322,15 +1322,15 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tvVendorPrice"
+                android:id="@+id/tvTotalAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="10dp"
-                android:text="Vendor Amount: "
+                android:layout_marginVertical="4dp"
+                android:text="Total Amount: "
                 android:textAllCaps="true"
                 android:textColor="@color/black"
-                android:textSize="20sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -1342,19 +1342,19 @@
                 android:text="Vendor Commission: "
                 android:textAllCaps="true"
                 android:textColor="@color/black"
-                android:textSize="20sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tvTotalAmount"
+                android:id="@+id/tvVendorPrice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginVertical="4dp"
-                android:text="Total Amount: "
+                android:layout_marginTop="10dp"
+                android:text="Vendor Amount: "
                 android:textAllCaps="true"
                 android:textColor="@color/black"
-                android:textSize="24sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
 

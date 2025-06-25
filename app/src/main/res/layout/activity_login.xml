@@ -261,7 +261,7 @@
                     android:layout_height="@dimen/_35sdp"
                     android:background="@drawable/transparent_bg"
                     android:hint="@string/mobile_no"
-                    android:inputType="phone"
+                    android:inputType="number"
                     android:maxLength="10"
                     android:paddingStart="@dimen/_10sdp"
                     android:paddingLeft="@dimen/_10sdp"

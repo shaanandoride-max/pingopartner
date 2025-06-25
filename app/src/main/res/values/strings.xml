@@ -131,7 +131,7 @@
         <item>Include</item>
     </string-array>
     <string-array name="incl_tax">
-<!--        <item>Select Tax</item>-->
+        <!--        <item>Select Tax</item>-->
         <item>Exclude</item>
         <item>Include</item>
     </string-array>

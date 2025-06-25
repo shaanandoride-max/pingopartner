@@ -110,13 +110,11 @@ public class CabListActivity extends BaseActivity {
                 if (result.getResultCode() == Activity.RESULT_OK) {
                     Intent data = result.getData();
                     if (data != null) {
-
                         Uri uri = data.getData();
                         cabfront.setImageURI(uri);
                         path_cf = getAbsolutePath(data.getData());
                         Log.e("PATH", "onActivityResult: " + path_cf);
                         file_cf = new File(path_cf);
-
                     }
                 }
             });

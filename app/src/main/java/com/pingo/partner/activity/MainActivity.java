@@ -12,6 +12,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
@@ -20,6 +21,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -40,10 +42,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -56,6 +60,10 @@ import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.google.android.gms.common.api.Status;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -118,6 +126,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
+import de.hdodenhof.circleimageview.CircleImageView;
+
 public class MainActivity extends AppCompatActivity {
 
     public FragmentManager fm = null;
@@ -142,7 +152,8 @@ public class MainActivity extends AppCompatActivity {
     ArrayList<String> blockVendorsForRating;
     String TAG = "MainActivityData";
 
-    ImageView callList, profilePage;
+    ImageView callList;
+    CircleImageView profilePage;
 
     boolean appOpen, notificationStatus = true;
 
@@ -217,7 +228,7 @@ public class MainActivity extends AppCompatActivity {
                     return true;
 
                 /*case R.id.accept_menu:
-                   *//* Intent intent = new Intent(MainActivity.this, AllBookingActivity.class);
+                 *//* Intent intent = new Intent(MainActivity.this, AllBookingActivity.class);
                     startActivity(intent);
                     finish();*//*
                     loadFragment(getString(R.string.accept));
@@ -414,6 +425,41 @@ public class MainActivity extends AppCompatActivity {
 
         // open profile option in action bar
         profilePage = findViewById(R.id.myProfilePage);
+        String url = BaseUrl.BASE_URL + session.getUserDetails().get(Session.PROFILE_IMAGE);
+        Glide.with(MainActivity.this)
+                .load(url)
+                .placeholder(R.drawable.user_icon)
+                .error(R.drawable.user_icon)
+                .listener(new RequestListener<Drawable>() {
+                    @Override
+                    public boolean onLoadFailed(@Nullable GlideException e, Object model,
+                                                Target<Drawable> target, boolean isFirstResource) {
+                        int padding = (int) TypedValue.applyDimension(
+                                TypedValue.COMPLEX_UNIT_DIP, 12, profilePage.getResources().getDisplayMetrics());
+                        profilePage.setPadding(padding, padding, padding, padding);
+
+                        // Set black-tinted user_icon
+                        Drawable tintedDrawable = AppCompatResources.getDrawable(MainActivity.this, R.drawable.user_icon);
+                        if (tintedDrawable != null) {
+                            Drawable wrapped = DrawableCompat.wrap(tintedDrawable);
+                            DrawableCompat.setTint(wrapped, ContextCompat.getColor(MainActivity.this, android.R.color.black));
+                            profilePage.setImageDrawable(wrapped);
+                        }
+                        return true; // skip Glide's default error drawable
+                    }
+
+                    @Override
+                    public boolean onResourceReady(Drawable resource, Object model,
+                                                   Target<Drawable> target, DataSource dataSource,
+                                                   boolean isFirstResource) {
+                        profilePage.setPadding(0, 0, 0, 0);
+//                        profilePage.setBorderColor(ContextCompat.getColor(MainActivity.this, R.color.white));
+                        return false;
+                    }
+                })
+                .into(profilePage);
+
+
         profilePage.setVisibility(View.VISIBLE);
         profilePage.setOnClickListener(view -> {
             Intent intent = new Intent(MainActivity.this, MyProfilePage.class);
@@ -432,7 +478,7 @@ public class MainActivity extends AppCompatActivity {
 
         soundButton.setVisibility(View.VISIBLE);
 
-        if (notificationStatus){
+        if (notificationStatus) {
             button_off_layout.setBackgroundResource(R.drawable.btn_null2);
             button_on_Layout.setBackgroundResource(R.drawable.btn_on);
             button_off.setVisibility(View.GONE);
@@ -440,7 +486,7 @@ public class MainActivity extends AppCompatActivity {
 
             onIcon.setVisibility(View.GONE);
             button_on.setVisibility(View.VISIBLE);
-        }else {
+        } else {
             button_off_layout.setBackgroundResource(R.drawable.btn_off);
             button_on_Layout.setBackgroundResource(R.drawable.btn_null1);
             onIcon.setVisibility(View.VISIBLE);
@@ -582,7 +628,7 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = getIntent();
         try {
             if (intent != null && intent.getStringExtra("open_notification") != null) {
-                Log.d(TAG, "open_notification: "+intent.getStringExtra("open_notification"));
+                Log.d(TAG, "open_notification: " + intent.getStringExtra("open_notification"));
                 if (Objects.requireNonNull(intent.getStringExtra("open_notification")).equalsIgnoreCase("leads")) {
 //                    Toast.makeText(activity, "New Booking", Toast.LENGTH_SHORT).show();
                     try {
@@ -610,12 +656,105 @@ public class MainActivity extends AppCompatActivity {
                     }
 //                    openNewBookingsFragment();
                 } else if (Objects.requireNonNull(intent.getStringExtra("open_notification")).equalsIgnoreCase("Notification")) {
-                    openNotification();
+                    if (Objects.requireNonNull(intent.getStringExtra("serviceType")) != null &&
+                            Objects.requireNonNull(intent.getStringExtra("serviceType")).trim().isEmpty()) {
+                        openNotification();
+                    } else {
+                        String serviceType = Objects.requireNonNull(intent.getStringExtra("serviceType"));
+                        Class nextPage = NearPlaces.class;
+                        if (!Objects.requireNonNull(intent.getStringExtra("near_by")).trim().isEmpty() &&
+                                Objects.requireNonNull(intent.getStringExtra("near_by")).equalsIgnoreCase("True")) {
+
+                            if (serviceType.toLowerCase().contains("loan")) {
+                                nextPage = LoanFormPage.class;
+                            } else if (serviceType.toLowerCase().contains("billing")) {
+                                nextPage = InvoiceActivity.class;
+                            } else if (serviceType.equalsIgnoreCase("Visiting card")) {
+                                nextPage = WebViewActivity.class;
+                            }
+
+                /*if (serviceType.equalsIgnoreCase("Loan")){
+                    nextPage = LoanFormPage.class;
+                }else if (serviceType.equalsIgnoreCase("Billing")){
+                    nextPage = InvoiceActivity.class;
+                }*/
+
+                            else if (serviceType.equalsIgnoreCase("GST")) {
+                                nextPage = GSTApplyPage.class;
+                            } else if (serviceType.equalsIgnoreCase("Vehicle Insurance")) {
+                                nextPage = InsuranceFormPage.class;
+                            } else if (serviceType.equalsIgnoreCase("Job")) {
+                                nextPage = DriverJobActivity.class;
+                            } else if (serviceType.equalsIgnoreCase("Buy and Sell")) {
+                                nextPage = ForSalePage.class;
+                            } else if (serviceType.equalsIgnoreCase("Near By")) {
+                                nextPage = NearPlaces.class;
+                            }/*else if (serviceType.equalsIgnoreCase("Itinerary")){
+                    List<TravelTemplateGenerator.ScheduleItem> scheduleList1 = Arrays.asList(
+                            new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Visit Borobudur Temple"),
+                            new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Explore local markets")
+                    );
+
+                    List<TravelTemplateGenerator.ScheduleItem> ScheduleItemList2 = Arrays.asList(
+                            new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Relax at beach"),
+                            new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Enjoy sunset dinner")
+                    );
+
+                    List<TravelTemplateGenerator.ScheduleItem> ScheduleItemList3 = Arrays.asList(
+                            new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Hiking at Mount Merapi"),
+                            new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Local museum tour")
+                    );
+
+                    Bitmap tempImage = BitmapFactory.decodeResource(context.getResources(), R.drawable.app_logo);
+
+                    List<TravelTemplateGenerator.DayContent> contentItems = Arrays.asList(
+                            new TravelTemplateGenerator.DayContent( tempImage,"Day 1 - Yogyakarta", scheduleList1),
+                            new TravelTemplateGenerator.DayContent( tempImage,"Day 2 - Bali", ScheduleItemList2),
+                            new TravelTemplateGenerator.DayContent( tempImage, "Day 3 - Lombok", ScheduleItemList3)
+                    );
+
+                    TravelTemplateGenerator.TemplateData dataSet = new TravelTemplateGenerator.TemplateData("Bali Adventure",            // Destination
+                            "3 Days",                    // Duration
+                            "2025-07-01",                // Date
+                            "2025-07-04",                // Departure
+                            contentItems);
+
+                    TravelTemplateGenerator generator = new TravelTemplateGenerator(context);
+
+                    Bitmap baseImage = BitmapFactory.decodeResource(context.getResources(), R.drawable.base_image);
+
+                    try {
+                        File pdfFile = generator.generateTemplates(context, dataSet, baseImage).pdfFile;
+                        TravelTemplateGenerator.sharePdf(context, pdfFile);
+
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                    return;
+                }*/ else {
+//                                Toast.makeText(MainActivity.this, "This feature is not available", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                        }
+
+                        Intent servicePage = new Intent(MainActivity.this, nextPage);
+                        if (!Objects.requireNonNull(intent.getStringExtra("near_by")).trim().isEmpty() &&
+                                Objects.requireNonNull(intent.getStringExtra("near_by")).equalsIgnoreCase("True")) {
+                            servicePage.putExtra("service_type_title", Objects.requireNonNull(intent.getStringExtra("serviceType")));
+                            servicePage.putExtra("service_tittle", Objects.requireNonNull(intent.getStringExtra("serviceTitle")));
+                            servicePage.putExtra("service_type", Objects.requireNonNull(intent.getStringExtra("slug")));
+                        } else {
+                            if (serviceType.equalsIgnoreCase("Visiting card")) {
+                                servicePage.putExtra("type", "Free Digital VCard");
+                            }
+                        }
+                        startActivity(servicePage);
+                    }
                 }
             } else if (intent != null && intent.getStringExtra("fragmentName") != null) {
                 speed_dial_main_activity.setVisibility(View.GONE);
                 String fragmentName = intent.getStringExtra("fragmentName");
-                Log.d(TAG, "fragmentName: "+fragmentName);
+                Log.d(TAG, "fragmentName: " + fragmentName);
                 if (fragmentName != null) {
                     if (fragmentName.equalsIgnoreCase("new")) {
                         loadFragment("New Bookings");
@@ -680,13 +819,13 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }
                         active = rejectFragment;
-                    }else {
+                    } else {
                         speed_dial_main_activity.setVisibility(View.VISIBLE);
                         fm.beginTransaction().hide(active).show(homeFragment).commit();
                         active = homeFragment;
                         loadFragment(getResources().getString(R.string.pending1));
                     }
-                }else {
+                } else {
                     speed_dial_main_activity.setVisibility(View.VISIBLE);
                     fm.beginTransaction().hide(active).show(homeFragment).commit();
                     active = homeFragment;
@@ -815,7 +954,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-
     private String getCityNameFromLocation(Context context, double latitude, double longitude) {
         Geocoder geocoder = new Geocoder(context, Locale.getDefault());
         try {
@@ -880,8 +1018,7 @@ public class MainActivity extends AppCompatActivity {
     public void onBackPressed() {
         if (active != homeFragment) {
             bottomNavigationView.setSelectedItemId(R.id.home_menu);
-        } else
-        if (reviewInfo != null) {
+        } else if (reviewInfo != null) {
             Task<Void> flow = manager.launchReviewFlow(MainActivity.this, reviewInfo);
             flow.addOnCompleteListener(task1 -> super.onBackPressed());
         } else {
@@ -971,10 +1108,10 @@ public class MainActivity extends AppCompatActivity {
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_notification", "get_notification");
-        Log.d(TAG, "setNewNotifBadge params : "+params);
+        Log.d(TAG, "setNewNotifBadge params : " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.GET_NOTIFICATION, params, response -> {
             try {
-                Log.d(TAG, "setNewNotifBadge response : "+response);
+                Log.d(TAG, "setNewNotifBadge response : " + response);
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
@@ -1228,7 +1365,7 @@ public class MainActivity extends AppCompatActivity {
            *//* days_left_tv.setTextColor(Color.parseColor(getString(R.color.white)));
             leftDaysString.setTextColor(Color.parseColor(getString(R.color.white)));*//*
 
-            *//*Drawable backgroundDrawable = ContextCompat.getDrawable(this, R.drawable.navigation_header_background);
+     *//*Drawable backgroundDrawable = ContextCompat.getDrawable(this, R.drawable.navigation_header_background);
             headerLayout.setBackground(backgroundDrawable);*//*
 
             days_left_tv.setText(session.getString(Session.MEMBERSHIP_DAYS_LEFT));
@@ -1759,11 +1896,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void getGoogleApiKey() {
         Volley.newRequestQueue(this).add(new StringRequest(Request.Method.POST,
-                BaseUrl.GOOGLE_API_KEY , response -> {
+                BaseUrl.GOOGLE_API_KEY, response -> {
             try {
                 JSONObject jsonObject = new JSONObject(response);
                 String GoogleAPIKEY = jsonObject.optString("msg");
-                Log.d(TAG, "Google API Key:- "+GoogleAPIKEY);
+                Log.d(TAG, "Google API Key:- " + GoogleAPIKEY);
                 //intialize places
                 Places.initialize(getApplicationContext(), GoogleAPIKEY);
 
@@ -1798,7 +1935,7 @@ public class MainActivity extends AppCompatActivity {
 //            throw new RuntimeException(e);
         }
 
-        if (oneSignalPlayerID == null || oneSignalPlayerID.isEmpty()){
+        if (oneSignalPlayerID == null || oneSignalPlayerID.isEmpty()) {
             oneSignalPlayerID = "";
         }
         String tag_json_obj = "json_login_req";
@@ -1869,14 +2006,16 @@ public class MainActivity extends AppCompatActivity {
                             Session session = new Session(activity);
                             session.createLoginSession(id, email
                                     , full_name, contact, timestamp, w_amount, security, membership, company_name, pincode, alternate_contact,
-                                    address, city, status1, state, account_no, benificiary_name, bank_name, bank_branch, ifsc_code,upi_id,adhaar_front,adhaar_back,
+                                    address, city, status1, state, account_no, benificiary_name, bank_name, bank_branch, ifsc_code, upi_id, adhaar_front, adhaar_back,
                                     acc_type, pan_no, pan_on_name, dob, profile_status, vendor_id, gstNumber, jsonArray);
                         } else {
                             Log.e(TAG, "onResponse: errooooooooorrrr");
                         }
                     }
-                }else {Constant.goToNextActivity(activity, LoginActivity.class);
-                    finish();}
+                } else {
+                    Constant.goToNextActivity(activity, LoginActivity.class);
+                    finish();
+                }
             } catch (JSONException e) {
 
                 e.printStackTrace();

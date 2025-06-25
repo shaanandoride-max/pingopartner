@@ -18,6 +18,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.location.Address;
 import android.location.Geocoder;
 import android.media.ExifInterface;
@@ -43,6 +44,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
@@ -56,12 +58,18 @@ import com.android.volley.ServerError;
 import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.google.android.material.button.MaterialButton;
 import com.pingo.partner.R;
 import com.pingo.partner.activity.AnotherLogin;
 import com.pingo.partner.activity.LoginActivity;
 import com.pingo.partner.activity.MainActivity;
 import com.pingo.partner.MultiLanguageApp;
+import com.pingo.partner.fragments.Driver;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
 import com.pingo.partner.model.CompressFileData;
@@ -87,6 +95,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TimeZone;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -446,6 +456,76 @@ public class BaseUrl {
             }
         }
         return inSampleSize;
+    }
+
+    public static void handleImagePick(Intent data, boolean isCamera, String cameraPath, Activity activity,
+                                 ImageView imageView, ProgressDialog progressDialog, FileCallback callback) {
+        if (progressDialog != null){
+        // Show progress dialog
+        progressDialog = new ProgressDialog(activity);
+        progressDialog.setMessage("Loading image...");
+        progressDialog.setCancelable(false);
+        progressDialog.show();
+        }
+
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Handler handler = new Handler(Looper.getMainLooper());
+
+        ProgressDialog finalProgressDialog = progressDialog;
+        executor.execute(() -> {
+            String path;
+            if (isCamera) {
+                path = cameraPath;
+            } else {
+                path = getAbsolutePath(activity, data.getData());
+            }
+
+            File imageFile = new File(Objects.requireNonNull(path));
+
+            if (imageFile.length() > 800 * 1024) {
+                imageFile = BaseUrl.compressImage(imageFile, 800 * 1024).getFileFormat();
+            }
+
+            File finalFile = imageFile;
+            String finalPath = path;
+
+            handler.post(() -> {
+                if (imageView != null) {
+                    // Load image with Glide and handle progress dialog dismissal
+                    Glide.with(activity)
+                            .load(finalFile)
+                            .listener(new RequestListener<Drawable>() {
+                                @Override
+                                public boolean onLoadFailed(@Nullable GlideException e, Object model,
+                                                            Target<Drawable> target, boolean isFirstResource) {
+                                    if (finalProgressDialog != null && finalProgressDialog.isShowing())
+                                        finalProgressDialog.dismiss();
+                                    Toast.makeText(activity, "Failed to load image", Toast.LENGTH_SHORT).show();
+                                    return false;
+                                }
+
+                                @Override
+                                public boolean onResourceReady(Drawable resource, Object model,
+                                                               Target<Drawable> target,
+                                                               DataSource dataSource, boolean isFirstResource) {
+                                    if (finalProgressDialog != null && finalProgressDialog.isShowing())
+                                        finalProgressDialog.dismiss();
+                                    return false;
+                                }
+                            })
+                            .into(imageView);
+
+                }
+
+                if (callback != null) {
+                    callback.onFileReady(finalFile, finalPath);
+                }
+            });
+        });
+    }
+
+    public interface FileCallback {
+        void onFileReady(File readyFile, String readyPath);
     }
 
     public static File compressImage(File originalFile) {

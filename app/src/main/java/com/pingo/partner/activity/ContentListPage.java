@@ -44,8 +44,8 @@ import java.util.Map;
 
 public class ContentListPage extends AppCompatActivity {
     String TAG = "ContentListPageData";
-    ArrayList<ContentItem> list;
-    ContentItemAdapter itemAdapter;
+    ArrayList<ContentItem> list, nearByList;
+    ContentItemAdapter itemAdapter, nearByItemAdapter;
     private ProgressDialog progressDialog;
 
     ActivityContentListPageBinding binding;
@@ -60,6 +60,7 @@ public class ContentListPage extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar);
 
         list = new ArrayList<>();
+        nearByList = new ArrayList<>();
 
         progressDialog = new ProgressDialog(ContentListPage.this);
         progressDialog.setTitle("Updating Data");
@@ -94,10 +95,19 @@ public class ContentListPage extends AppCompatActivity {
         binding.contentRecyclerViewHome.setLayoutManager(layoutManager);
         binding.contentRecyclerViewHome.setAdapter(itemAdapter);
 
+
+        // Set adapter
+        nearByItemAdapter = new ContentItemAdapter(ContentListPage.this, nearByList);
+
+// Set up layout manager
+        GridLayoutManager gridLayoutManager = new GridLayoutManager(this, numColumns);
+        binding.nearByContentRecyclerView.setLayoutManager(gridLayoutManager);
+        binding.nearByContentRecyclerView.setAdapter(nearByItemAdapter);
+
         getContentList();
     }
 
-    public void back(){
+    public void back() {
         Intent mainPage = new Intent(ContentListPage.this, MainActivity.class);
         startActivity(mainPage);
         finish();
@@ -111,6 +121,7 @@ public class ContentListPage extends AppCompatActivity {
 
     public void getContentList() {
         list.clear();
+        nearByList.clear();
         BaseUrl.showProgressDialog(progressDialog);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -125,6 +136,38 @@ public class ContentListPage extends AppCompatActivity {
                 Log.d(TAG, response.toString());
                 try {
                     BaseUrl.hideProgressDialog(progressDialog);
+
+                    if (response.has("service_banner") && response.has("service_banner_status")
+                            && response.getString("service_banner_status").equalsIgnoreCase("1")) {
+                        Log.d(TAG, "banner: " + BaseUrl.BASE_URL + response.getString("service_banner"));
+                        Glide.with(ContentListPage.this)
+                                .load(BaseUrl.BASE_URL + response.getString("service_banner"))
+                                .listener(new RequestListener<Drawable>() {
+                                    @Override
+                                    public boolean onLoadFailed(@Nullable GlideException e, Object model,
+                                                                @NonNull Target<Drawable> target, boolean isFirstResource) {
+                                        Log.d(TAG, "Image load failed", e);
+                                        binding.banner.setVisibility(View.GONE);
+                                        // Optionally handle visibility or fallback UI here
+                                        return false; // Let Glide handle setting the error image
+                                    }
+
+                                    @Override
+                                    public boolean onResourceReady(@NonNull Drawable resource, @NonNull Object model,
+                                                                   Target<Drawable> target, DataSource dataSource,
+                                                                   boolean isFirstResource) {
+                                        Log.d(TAG, "Image loaded successfully");
+                                        binding.banner.setVisibility(View.VISIBLE);
+                                        // Optionally do something when image loads
+                                        return false; // Let Glide handle setting the image
+                                    }
+                                })
+                                .into(binding.banner);
+
+                    } else {
+                        binding.banner.setVisibility(View.GONE);
+                    }
+
                     boolean status = response.getBoolean("status");
                     if (status) {
                         JSONArray jsonArray = response.getJSONArray("msg");
@@ -132,20 +175,27 @@ public class ContentListPage extends AppCompatActivity {
                         for (int i = 0; i < jsonArray.length(); i++) {
                             JSONObject jsonObject = jsonArray.getJSONObject(i);
                             ContentItem model = new ContentItem();
-                            if (jsonObject.getString("status").equalsIgnoreCase("1")){
-                               model.setId(jsonObject.getString("id"));
-                               model.setTitle(jsonObject.getString("title"));
-                               model.setIcon(jsonObject.getString("icon"));
-                               model.setBanner(jsonObject.getString("banner"));
-                               model.setStatus(jsonObject.getString("status"));
+                            if (jsonObject.getString("status").equalsIgnoreCase("1")) {
+                                model.setId(jsonObject.getString("id"));
+                                model.setTitle(jsonObject.getString("title"));
+                                model.setIcon(jsonObject.getString("icon"));
+                                model.setBanner(jsonObject.getString("banner"));
+                                model.setStatus(jsonObject.getString("status"));
+                                model.setService_type_title(jsonObject.getString("service_type_title"));
+                                model.setSlug(jsonObject.getString("slug"));
+                                if (jsonObject.has("near_by") && jsonObject.getString("near_by").equalsIgnoreCase("True")) {
+                                    model.setNear_by(true);
+                                    nearByList.add(model);
+                                } else {
+                                    list.add(model);
+                                }
                             }
-                            list.add(model);
                         }
 
-                        if (!list.isEmpty()){
+                        if (!list.isEmpty()) {
                             setContent(true);
                             itemAdapter.notifyDataSetChanged();
-                        }else {
+                        } else {
                             setContent(false);
                         }
 
@@ -179,41 +229,19 @@ public class ContentListPage extends AppCompatActivity {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    private void setContent(boolean showData){
-        if (showData){
+    private void setContent(boolean showData) {
+        if (showData) {
 //            binding.emptyLayout.setVisibility(View.GONE);
             binding.contentRecyclerViewHome.setVisibility(View.VISIBLE);
-        }else {
+        } else {
 //            binding.emptyLayout.setVisibility(View.VISIBLE);
             binding.contentRecyclerViewHome.setVisibility(View.GONE);
         }
 
-        if (list != null && !list.isEmpty() && list.get(0).getBanner() != null) {
-            Log.d(TAG, "banner: " + BaseUrl.BASE_URL + list.get(0).getBanner());
-            Glide.with(ContentListPage.this)
-                    .load(BaseUrl.BASE_URL + list.get(0).getBanner())
-                    .listener(new RequestListener<Drawable>() {
-                        @Override
-                        public boolean onLoadFailed(@Nullable GlideException e, Object model,
-                                                    @NonNull Target<Drawable> target, boolean isFirstResource) {
-                            Log.d(TAG, "Image load failed", e);
-                            binding.banner.setVisibility(View.GONE);
-                            // Optionally handle visibility or fallback UI here
-                            return false; // Let Glide handle setting the error image
-                        }
-
-                        @Override
-                        public boolean onResourceReady(Drawable resource, Object model,
-                                                       Target<Drawable> target, DataSource dataSource,
-                                                       boolean isFirstResource) {
-                            Log.d(TAG, "Image loaded successfully");
-                            binding.banner.setVisibility(View.VISIBLE);
-                            // Optionally do something when image loads
-                            return false; // Let Glide handle setting the image
-                        }
-                    })
-                    .into(binding.banner);
-
+        if (nearByList.isEmpty()) {
+            binding.nearByLayout.setVisibility(View.GONE);
+        } else {
+            binding.nearByLayout.setVisibility(View.VISIBLE);
         }
     }
 }

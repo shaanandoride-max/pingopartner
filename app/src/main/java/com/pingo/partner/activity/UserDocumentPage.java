@@ -154,7 +154,7 @@ public class UserDocumentPage extends AppCompatActivity {
                 }
             }
             if (aadharFrontImage != null) {
-                CompressFileData aadharFrontImageData = BaseUrl.compressImage(BaseUrl.bitmapToFile(Objects.requireNonNull(aadharFrontImage), "aadhar_front_camera.jpg", UserDocumentPage.this), 1024);
+                CompressFileData aadharFrontImageData = BaseUrl.compressImage(BaseUrl.bitmapToFile(Objects.requireNonNull(aadharFrontImage), "aadhar_front_camera.jpg", UserDocumentPage.this), 800 * 1024);
                 vendor_adhaar_front = aadharFrontImageData.getString64BaseFormat();
                 Log.d(TAG, "vendor_adhaar_front :- "+vendor_adhaar_front);
             }
@@ -186,7 +186,7 @@ public class UserDocumentPage extends AppCompatActivity {
                 }
             }
             if (aadharBackImage != null) {
-                CompressFileData aadharBackImageData = BaseUrl.compressImage(BaseUrl.bitmapToFile(Objects.requireNonNull(aadharBackImage), "aadhar_back.jpg", UserDocumentPage.this), 1024);
+                CompressFileData aadharBackImageData = BaseUrl.compressImage(BaseUrl.bitmapToFile(Objects.requireNonNull(aadharBackImage), "aadhar_back.jpg", UserDocumentPage.this), 800 * 1024);
                 vendor_adhaar_back = aadharBackImageData.getString64BaseFormat();
             }
             else {

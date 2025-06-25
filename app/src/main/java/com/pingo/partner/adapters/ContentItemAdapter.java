@@ -1,10 +1,8 @@
 package com.pingo.partner.adapters;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,24 +21,18 @@ import com.pingo.partner.activity.GSTApplyPage;
 import com.pingo.partner.activity.InsuranceFormPage;
 import com.pingo.partner.activity.InvoiceActivity;
 import com.pingo.partner.activity.LoanFormPage;
-import com.pingo.partner.activity.MainActivity;
+import com.pingo.partner.activity.NearPlaces;
 import com.pingo.partner.activity.WebViewActivity;
 import com.pingo.partner.model.ContentItem;
-import com.pingo.partner.templateGenerator.*;
 import com.pingo.partner.util.BaseUrl;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-import kotlinx.coroutines.Job;
 
 public class ContentItemAdapter extends RecyclerView.Adapter<ContentItemAdapter.CIViewHolder>{
 
     Context context;
     ArrayList<ContentItem> list;
+    private int maxHeight = -1;
 
     public ContentItemAdapter(Context context, ArrayList<ContentItem> list) {
         this.context = context;
@@ -55,8 +47,21 @@ public class ContentItemAdapter extends RecyclerView.Adapter<ContentItemAdapter.
         return new ContentItemAdapter.CIViewHolder(view);
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     @Override
     public void onBindViewHolder(@NonNull ContentItemAdapter.CIViewHolder holder, int position) {
+
+        holder.itemView.post(() -> {
+            int height = holder.itemView.getHeight();
+            if (height > maxHeight) {
+                maxHeight = height;
+                notifyDataSetChanged(); // rebind all to apply the height
+            } else if (maxHeight > 0 && height != maxHeight) {
+                holder.itemView.getLayoutParams().height = maxHeight;
+                holder.itemView.requestLayout();
+            }
+        });
+
         ContentItem item = list.get(position);
 
         Glide.with(context)
@@ -69,14 +74,15 @@ public class ContentItemAdapter extends RecyclerView.Adapter<ContentItemAdapter.
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Class nextPage = MainActivity.class;
-                if (item.getTitle().toLowerCase().contains("loan")){
-                    nextPage = LoanFormPage.class;
-                }else if (item.getTitle().toLowerCase().contains("billing")){
-                    nextPage = InvoiceActivity.class;
-                }else if (item.getTitle().equalsIgnoreCase("Visiting card")){
-                    nextPage = WebViewActivity.class;
-                }
+                Class nextPage = NearPlaces.class;
+                if (!item.isNear_by()) {
+                    if (item.getTitle().toLowerCase().contains("loan")) {
+                        nextPage = LoanFormPage.class;
+                    } else if (item.getTitle().toLowerCase().contains("billing")) {
+                        nextPage = InvoiceActivity.class;
+                    } else if (item.getTitle().equalsIgnoreCase("Visiting card")) {
+                        nextPage = WebViewActivity.class;
+                    }
 
                 /*if (item.getTitle().equalsIgnoreCase("Loan")){
                     nextPage = LoanFormPage.class;
@@ -84,15 +90,17 @@ public class ContentItemAdapter extends RecyclerView.Adapter<ContentItemAdapter.
                     nextPage = InvoiceActivity.class;
                 }*/
 
-                else if (item.getTitle().equalsIgnoreCase("GST")){
-                    nextPage = GSTApplyPage.class;
-                }else if (item.getTitle().equalsIgnoreCase("Vehicle Insurance")){
-                    nextPage = InsuranceFormPage.class;
-                }else if (item.getTitle().equalsIgnoreCase("Job")){
-                    nextPage = DriverJobActivity.class;
-                }else if (item.getTitle().equalsIgnoreCase("Buy and Sell")){
-                    nextPage = ForSalePage.class;
-                }/*else if (item.getTitle().equalsIgnoreCase("Itinerary")){
+                    else if (item.getTitle().equalsIgnoreCase("GST")) {
+                        nextPage = GSTApplyPage.class;
+                    } else if (item.getTitle().equalsIgnoreCase("Vehicle Insurance")) {
+                        nextPage = InsuranceFormPage.class;
+                    } else if (item.getTitle().equalsIgnoreCase("Job")) {
+                        nextPage = DriverJobActivity.class;
+                    } else if (item.getTitle().equalsIgnoreCase("Buy and Sell")) {
+                        nextPage = ForSalePage.class;
+                    } else if (item.getTitle().equalsIgnoreCase("Near By")) {
+                        nextPage = NearPlaces.class;
+                    }/*else if (item.getTitle().equalsIgnoreCase("Itinerary")){
                     List<TravelTemplateGenerator.ScheduleItem> scheduleList1 = Arrays.asList(
                             new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Visit Borobudur Temple"),
                             new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Explore local markets")
@@ -134,16 +142,22 @@ public class ContentItemAdapter extends RecyclerView.Adapter<ContentItemAdapter.
                         throw new RuntimeException(e);
                     }
                     return;
-                }*/else {
-                    Toast.makeText(context, "This feature is not available", Toast.LENGTH_SHORT).show();
-                    return;
+                }*/ else {
+                        Toast.makeText(context, "This feature is not available", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                 }
 
                 Intent servicePage = new Intent(context, nextPage);
-                servicePage.putExtra("banner", item.getBanner());
-
-                if (item.getTitle().equalsIgnoreCase("Visiting card")){
-                    servicePage.putExtra("type", "Free Digital VCard");
+                if (!item.isNear_by()) {
+                    servicePage.putExtra("banner", item.getBanner());
+                    if (item.getTitle().equalsIgnoreCase("Visiting card")) {
+                        servicePage.putExtra("type", "Free Digital VCard");
+                    }
+                }else {
+                    servicePage.putExtra("service_type_title", item.getService_type_title());
+                    servicePage.putExtra("service_tittle", item.getTitle());
+                    servicePage.putExtra("service_type", item.getSlug());
                 }
                 context.startActivity(servicePage);
             }

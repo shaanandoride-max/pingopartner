@@ -35,6 +35,7 @@ import com.github.dhaval2404.imagepicker.ImagePicker;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.ForSaleImageAdapter;
 import com.pingo.partner.databinding.ActivityAddSaleItemBinding;
+import com.pingo.partner.fragments.Driver;
 import com.pingo.partner.helper.ApiCall;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
@@ -591,9 +592,21 @@ public class AddSaleItem extends AppCompatActivity implements ForSaleImageAdapte
         super.onActivityResult(requestCode, resultCode, data);
 
         if (requestCode == IMAGE1_REQUEST_CODE && resultCode == RESULT_OK) {
-            if (isCamera) {
-                /*image1Path = getImagePath();
-                binding.image1.setImageBitmap(decodeFile(image1Path));*/
+            BaseUrl.handleImagePick(data, isCamera, getImagePath(), AddSaleItem.this, null, null, new BaseUrl.FileCallback() {
+                @Override
+                public void onFileReady(File readyFile, String readyPath) {
+//                    rcFile = readyFile;
+//                    rcImagePath = readyPath;
+                    imageFileList.add(readyFile);
+                }
+            });
+
+            Log.d(TAG, "imageFileList Size:- "+imageFileList.size());
+            forSaleImageAdapter.notifyDataSetChanged();
+
+            /*if (isCamera) {
+                *//*image1Path = getImagePath();
+                binding.image1.setImageBitmap(decodeFile(image1Path));*//*
                 // Handle single image from Camera
 
                 Bitmap photo = (Bitmap) data.getExtras().get("data");
@@ -619,13 +632,14 @@ public class AddSaleItem extends AppCompatActivity implements ForSaleImageAdapte
                 }
                 Log.d(TAG, "imageFileList Size:- "+imageFileList.size());
 
-                /*if (data != null) {
+                *//*if (data != null) {
                     Uri uri = data.getData();
                     binding.image1.setImageURI(uri);
                     image1Path = getAbsolutePath(data.getData());
-                }*/
-            }
-            forSaleImageAdapter.notifyDataSetChanged();
+                }*//*
+            }*/
+
+
             /*image1File = new File(image1Path);
             Log.d(TAG, "image1Path: " + image1Path);
             carImage1CompressedImageData = BaseUrl.compressImage(new File(image1Path), 1024);*/

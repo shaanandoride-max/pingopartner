@@ -7,11 +7,14 @@ import android.media.MediaPlayer;
 import android.util.Log;
 
 import com.onesignal.OSMutableNotification;
+import com.onesignal.OSNotification;
 import com.onesignal.OSNotificationReceivedEvent;
 import com.onesignal.OneSignal;
 import com.pingo.partner.R;
 import com.pingo.partner.helper.Constant;
 import com.pingo.partner.helper.Session;
+
+import org.json.JSONException;
 
 public class NotificationServiceExtension implements
         OneSignal.OSRemoteNotificationReceivedHandler {
@@ -22,8 +25,21 @@ public class NotificationServiceExtension implements
         OneSignal.onesignalLog(OneSignal.LOG_LEVEL.VERBOSE, "OSRemoteNotificationReceivedHandler fired!" +
                 " with OSNotificationReceived: " + notificationReceivedEvent.toString());
 
+        Log.d("NotificationServiceExtensionData", notificationReceivedEvent.toString());
+
         SharedPreferences sharedPreferences = context.getSharedPreferences("Pingo_Partner", Context.MODE_PRIVATE);
         boolean isSoundEnabled = sharedPreferences.getBoolean(Session.NOTIFICATION_SOUND, true);
+
+        if (isSoundEnabled){
+            OSNotification notification = notificationReceivedEvent.getNotification();
+            try {
+                if (notification.getAdditionalData().getString("isSilent").equalsIgnoreCase("true")){
+                    isSoundEnabled = false;
+                }
+            } catch (JSONException e) {
+//                throw new RuntimeException(e);
+            }
+        }
 
         Log.d("NotificationSoundStatus", String.valueOf(isSoundEnabled));
 

@@ -241,16 +241,26 @@ public class MultiLanguageApp extends OpenAds {
         OneSignal.setNotificationOpenedHandler(result -> {
 
             // Extract data from the notification result
-            OSNotification notification = result.getNotification();
-            notification.getAdditionalData();
+            /*OSNotification notification = result.getNotification();
+            notification.getAdditionalData();*/
 
-            String bookingId = "", notificationType = "", receiverId = "", receiverName = "";
+            String bookingId = "", notificationType = "", receiverId = "",
+                    receiverName = "", near_by = "", serviceType = "", serviceTitle = "", slug = "";
             try {
+
                 notificationType = result.getNotification().getAdditionalData().getString("type");
-                bookingId = result.getNotification().getAdditionalData().getString("booking_id");
-                if (notificationType.equalsIgnoreCase("chat")) {
-                    receiverId = result.getNotification().getAdditionalData().getString("reciver_id");
-                    receiverName = result.getNotification().getAdditionalData().getString("reciver_name");
+                Log.d("OneSignalNotification", notificationType);
+                if (!notificationType.equalsIgnoreCase("notification")) {
+                    bookingId = result.getNotification().getAdditionalData().getString("booking_id");
+                    if (notificationType.equalsIgnoreCase("chat")) {
+                        receiverId = result.getNotification().getAdditionalData().getString("reciver_id");
+                        receiverName = result.getNotification().getAdditionalData().getString("reciver_name");
+                    }
+                }else {
+                    near_by = result.getNotification().getAdditionalData().getString("near_by");
+                    serviceType = result.getNotification().getAdditionalData().getString("service");
+                    serviceTitle = result.getNotification().getAdditionalData().getString("service_type_title");
+                    slug = result.getNotification().getAdditionalData().getString("slug");
                 }
             } catch (JSONException e) {
 //                throw new RuntimeException(e);
@@ -288,6 +298,10 @@ public class MultiLanguageApp extends OpenAds {
                 intent.putExtra("userName", receiverName);
             } else {
                 intent.putExtra("open_notification", "Notification");
+                intent.putExtra("near_by", near_by);
+                intent.putExtra("serviceType", serviceType);
+                intent.putExtra("serviceTitle", serviceTitle);
+                intent.putExtra("slug", slug);
             }
 
             // Start MainActivity
