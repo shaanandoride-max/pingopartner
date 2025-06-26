@@ -7,10 +7,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
@@ -45,13 +48,14 @@ public class DriverJobActivity extends AppCompatActivity {
     private RadioButton rbAllJobs, rbMyJobs;
     private ArrayList<JobsModel> arrayList;
     private JobsAdapter adapter;
-    private ProgressDialog progressDialog;
     private Button btCreateJob;
     private String apiUrl = BaseUrl.DRIVER_JOBS;
     private String GoogleAPIKEY;
 
     RecyclerView rvJobs;
     LinearLayout emptyLayout;
+
+    ProgressBar progressBar;
 
     @Override
     protected void onResume() {
@@ -81,8 +85,8 @@ public class DriverJobActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
-        progressDialog = BaseUrl.createProgressDialog(DriverJobActivity.this);
 
+        progressBar = findViewById(R.id.progressBar);
         rvJobs = findViewById(R.id.rvJobs);
         rbAllJobs = findViewById(R.id.all_job);
         btCreateJob = findViewById(R.id.buttonCreateJob);
@@ -129,8 +133,30 @@ public class DriverJobActivity extends AppCompatActivity {
         }
     }
 
+    public void hideProgress(ProgressBar progressBar) {
+        if (progressBar.getVisibility() == View.VISIBLE) {
+            progressBar.setVisibility(View.GONE);
+            /*new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    progressBar.setVisibility(View.GONE);
+                } catch (Exception e) {
+                    Log.d("BaseUrlData", "hideProgressDialog Error:- " + e.getMessage());
+                }
+            }, 1000); // 2-second delay*/
+
+        }
+    }
+
+    public void showProgress(ProgressBar progressBar) {
+        if (progressBar.getVisibility() != View.VISIBLE) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
+        emptyLayout.setVisibility(View.GONE);
+        rvJobs.setVisibility(View.GONE);
+    }
+
     private void getAllJobs(String vendorId) {
-        BaseUrl.showProgressDialog(progressDialog);
+        showProgress(progressBar);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get", "get");
@@ -143,7 +169,7 @@ public class DriverJobActivity extends AppCompatActivity {
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 apiUrl, params, response -> {
             Log.d(TAG, "getAllJobs response: "+response);
-            BaseUrl.hideProgressDialog(progressDialog);
+            hideProgress(progressBar);
             try {
                 arrayList.clear();
                 adapter.notifyDataSetChanged();
@@ -178,7 +204,7 @@ public class DriverJobActivity extends AppCompatActivity {
         }, error -> {
             error.printStackTrace();
             Log.d(TAG, "Volley Error: " + error.getMessage());
-            BaseUrl.hideProgressDialog(progressDialog);
+            hideProgress(progressBar);
 
             emptyLayout.setVisibility(View.VISIBLE);
             rvJobs.setVisibility(View.GONE);
@@ -204,12 +230,9 @@ public class DriverJobActivity extends AppCompatActivity {
                 e.printStackTrace();
             }
         }, error -> {
-            BaseUrl.hideProgressDialog(progressDialog);
+            hideProgress(progressBar);
             error.printStackTrace();
             VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(DriverJobActivity.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         }) {
             @Override
             protected Map<String, String> getParams() {

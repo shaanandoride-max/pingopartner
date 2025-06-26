@@ -127,7 +127,7 @@ public class BookingDetail extends BaseActivity {
     private LinearLayout toll_lyt;
 
     private LinearLayout accept_lyt;
-    private LinearLayout assign_lyt, contactLayout, vendor_contact_details;
+    private LinearLayout assign_lyt, contactLayout, vendor_contact_details, distanceLayout;
 
     private LinearLayout booking_driver_lyt;
 
@@ -199,6 +199,7 @@ public class BookingDetail extends BaseActivity {
         this.tvTotalAmount = findViewById(R.id.tvTotalAmount);
         this.llprice = findViewById(R.id.llprice);
 
+        this.distanceLayout = findViewById(R.id.distanceLayout);
         this.vendor_contact_details = findViewById(R.id.contact_details);
         this.vendor_details = findViewById(R.id.vendor_details);
 
@@ -377,9 +378,6 @@ public class BookingDetail extends BaseActivity {
             error.printStackTrace();
             VolleyLog.d(TAG, "Error: " + error.getMessage());
             hideProgressDialog();
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
@@ -532,9 +530,6 @@ public class BookingDetail extends BaseActivity {
             BaseUrl.hideProgressDialog(progressDialog);
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -708,10 +703,11 @@ public class BookingDetail extends BaseActivity {
                 findViewById(R.id.bottombtns).setVisibility(View.VISIBLE);
             }
         }
-        if (bookingModel.getDistance() != null) {
+        if (bookingModel.getDistance() != null && !bookingModel.getDistance().trim().isEmpty()
+                && !bookingModel.getDistance().equalsIgnoreCase("null") && !bookingModel.getDistance().equalsIgnoreCase("0")) {
             Log.e("TAG", "onBindViewHolder getDistance : " + bookingModel.getDistance());
             distance_tv.setText(bookingModel.getDistance() + " Kms");
-        }
+        }else {distanceLayout.setVisibility(View.GONE);}
         /*if (bookingModel.getBooking_hrs().trim().isEmpty()) {
             findViewById(R.id.bookinghrsview).setVisibility(View.GONE);
             findViewById(R.id.bookinghrslayout).setVisibility(View.GONE);
@@ -866,12 +862,25 @@ public class BookingDetail extends BaseActivity {
             }
         }
 
+        if (bookingModel.getPrice() != null && !bookingModel.getPrice().trim().isEmpty()
+                && !bookingModel.getPrice().equalsIgnoreCase("null") && !bookingModel.getPrice().equalsIgnoreCase("0")) {
+            tvTotalAmount.setText("Total Amount: " + context.getResources().getString(R.string.currency) + bookingModel.getPrice());
+        }else {
+            tvTotalAmount.setVisibility(View.GONE);
+        }
+
         if (bookingModel.getAdmin_commission() != null) {
             int adminCommision = Integer.parseInt(bookingModel.getAdmin_commission());
             int totalAmount = Integer.parseInt(bookingModel.getPrice());
-            tvTotalAmount.setText("Total Amount: " + context.getResources().getString(R.string.currency) + bookingModel.getPrice());
-            tvVendorCommission.setText("Vendor Commission: " + context.getResources().getString(R.string.currency) + adminCommision);
-            tvVendorPrice.setText("Vendor Amount: " + context.getResources().getString(R.string.currency) + (totalAmount - adminCommision));
+
+            if (adminCommision > 0) {
+                tvVendorCommission.setText("Vendor Commission: " + context.getResources().getString(R.string.currency) + adminCommision);
+            }else {tvVendorCommission.setVisibility(View.GONE);}
+
+            if (adminCommision > totalAmount - adminCommision) {
+                tvVendorPrice.setText("Vendor Amount: " + context.getResources().getString(R.string.currency) + (totalAmount - adminCommision));
+            }else {tvVendorPrice.setVisibility(View.GONE);}
+
         }
 
         picked.setVisibility(View.GONE);
@@ -1336,9 +1345,6 @@ public class BookingDetail extends BaseActivity {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1390,9 +1396,6 @@ public class BookingDetail extends BaseActivity {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -1451,9 +1454,6 @@ public class BookingDetail extends BaseActivity {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1590,9 +1590,6 @@ public class BookingDetail extends BaseActivity {
 //                Toast.makeText(activity, "You can't Accept this booking, another vendor is under process", Toast.LENGTH_SHORT).show();
             }
             Log.d(TAG, "checkBookingPaymentProcessTime Volley Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(activity, activity.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new
                 DefaultRetryPolicy(
@@ -1853,9 +1850,6 @@ public class BookingDetail extends BaseActivity {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,

@@ -70,6 +70,7 @@ public class NearPlaces extends AppCompatActivity {
                 Log.d(TAG, "service_tittle: "+tittle+ " service_type_title: "+service_type_title + " service_type: " +service_type);
             } catch (Exception e) {
 //                throw new RuntimeException(e);
+                Log.d(TAG, "intent values: " + e);
             }
 
             getSupportActionBar().setTitle(tittle);
@@ -81,6 +82,7 @@ public class NearPlaces extends AppCompatActivity {
             });
         } catch (Exception e) {
             e.printStackTrace();
+            Log.d(TAG, "Exception: " + e);
         }
 
         binding.progressBar.setVisibility(View.VISIBLE);
@@ -122,6 +124,7 @@ public class NearPlaces extends AppCompatActivity {
                 updateView();
                 hideProgressDialog();
                 e.printStackTrace();
+                Log.d(TAG, "getGoogleApiKey Exception: " + e);
             }
         }, error -> {
             updateView();
@@ -133,6 +136,7 @@ public class NearPlaces extends AppCompatActivity {
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<>();
                 params.put("get_google_api_key", "0");  // Add your param here
+                Log.d(TAG, "getGoogleApiKey params: " + params);
                 return params;
             }
         }).setRetryPolicy(new DefaultRetryPolicy(

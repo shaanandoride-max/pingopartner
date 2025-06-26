@@ -3,9 +3,12 @@ package com.pingo.partner.activity.availablecars;
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
@@ -45,10 +48,10 @@ public class AllAvailCars extends BaseActivity {
     private AllAvailCars activity;
     private AvailAdapter avalAdapter;
     private RecyclerView recyclerView;
-    private ProgressDialog progressDialog;
     private LinearLayout pendingText;
     RadioButton all_posts;
     RadioButton my_posts;
+    ProgressBar progressBar;
 
      @Override
     protected void onResume() {
@@ -69,7 +72,8 @@ public class AllAvailCars extends BaseActivity {
         activity = this;
         Toolbar toolbar = findViewById(R.id.toolbar);
 
-        progressDialog = BaseUrl.createProgressDialog(AllAvailCars.this);
+
+        progressBar = findViewById(R.id.progressBar);
 
         MaterialButton post_new_btn = findViewById(R.id.post_new_btn);
         post_new_btn.setOnClickListener(view -> goToNextActivty());
@@ -90,6 +94,28 @@ public class AllAvailCars extends BaseActivity {
         }
         setPathRadio();
         getCarList("get_all_avail_cars", Constant.getString(activity, Session.VENDOR_ID), true, false);
+    }
+
+    public void hideProgress(ProgressBar progressBar) {
+        if (progressBar.getVisibility() == View.VISIBLE) {
+            progressBar.setVisibility(View.GONE);
+            /*new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    progressBar.setVisibility(View.GONE);
+                } catch (Exception e) {
+                    Log.d("BaseUrlData", "hideProgressDialog Error:- " + e.getMessage());
+                }
+            }, 1000); // 2-second delay*/
+
+        }
+    }
+
+    public void showProgress(ProgressBar progressBar) {
+        if (progressBar.getVisibility() != View.VISIBLE) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
+        pendingText.setVisibility(View.GONE);
+        recyclerView.setVisibility(View.GONE);
     }
 
     private void setPathRadio() {
@@ -114,7 +140,7 @@ public class AllAvailCars extends BaseActivity {
 
     public void getCarList(String txt, String vendorID, boolean isProgress, boolean my_vehicle) {
         if (isProgress) {
-            BaseUrl.showProgressDialog(progressDialog);
+            showProgress(progressBar);
         }
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -126,7 +152,7 @@ public class AllAvailCars extends BaseActivity {
                 BaseUrl.AVAIL_API, params, response -> {
             Log.e(TAG, "getCarList1 response : " + response.toString());
             try {
-                BaseUrl.hideProgressDialog(progressDialog);
+                hideProgress(progressBar);
                 bookingModels.clear();
                 boolean status = response.getBoolean("status");
                 if (status) {
@@ -186,18 +212,15 @@ public class AllAvailCars extends BaseActivity {
                     pendingText.setVisibility(View.GONE);
                     recyclerView.setVisibility(View.VISIBLE);
                 }
-                BaseUrl.hideProgressDialog(progressDialog);
+                hideProgress(progressBar);
             } catch (JSONException e) {
-                BaseUrl.hideProgressDialog(progressDialog);
+                hideProgress(progressBar);
                 e.printStackTrace();
             }
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-            }
+            hideProgress(progressBar);
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,

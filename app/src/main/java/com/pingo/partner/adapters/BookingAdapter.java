@@ -1089,9 +1089,6 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1130,9 +1127,6 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1339,9 +1333,6 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -1395,9 +1386,6 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,

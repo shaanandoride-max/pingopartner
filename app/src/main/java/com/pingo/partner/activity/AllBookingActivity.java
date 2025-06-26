@@ -225,9 +225,9 @@ public class AllBookingActivity extends AppCompatActivity {
             error.printStackTrace();
             showNoData();
             Log.d(TAG, "Volley Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+            /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-            }
+            }*/
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,

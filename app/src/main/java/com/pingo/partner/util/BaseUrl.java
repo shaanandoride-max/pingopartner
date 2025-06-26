@@ -41,6 +41,7 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -211,9 +212,7 @@ public class BaseUrl {
             error.printStackTrace();
             VolleyLog.d(logText, "Error: " + error.getMessage());
             VolleyLog.d(logText, "Error: " + error.getLocalizedMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
+
             if (error instanceof ServerError) {
                 VolleyLog.d(logText, "Error: server Error");
             }
@@ -255,9 +254,6 @@ public class BaseUrl {
             error.printStackTrace();
             VolleyLog.d(logText, "Error: " + error.getMessage());
             VolleyLog.d(logText, "Error: " + error.getLocalizedMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
             if (error instanceof ServerError) {
                 VolleyLog.d(logText, "Error: server Error");
             }
@@ -333,9 +329,6 @@ public class BaseUrl {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(activity, activity.getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -841,6 +834,18 @@ public class BaseUrl {
     public static void showProgressDialog(ProgressDialog progressDialog) {
         if (progressDialog != null && !progressDialog.isShowing()) {
             progressDialog.show();
+        }
+    }
+
+    public static void hideProgress(ProgressBar progressBar) {
+        if (progressBar.getVisibility() == View.VISIBLE) {
+            progressBar.setVisibility(View.GONE);
+        }
+    }
+
+    public static void showProgress(ProgressBar progressBar) {
+        if (progressBar.getVisibility() != View.VISIBLE) {
+            progressBar.setVisibility(View.VISIBLE);
         }
     }
 

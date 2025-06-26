@@ -146,9 +146,6 @@ public class AcceptedFragment extends Fragment {
             BaseUrl.hideProgressDialog(progressDialog);
             refreshLayout.setRefreshing(false);
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(mcontext, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(1000 * 20, DefaultRetryPolicy.DEFAULT_MAX_RETRIES, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         // Adding request to request queue
@@ -195,9 +192,6 @@ public class AcceptedFragment extends Fragment {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(getActivity(), getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -248,9 +242,6 @@ public class AcceptedFragment extends Fragment {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(getActivity(), getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq1.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -330,9 +321,6 @@ public class AcceptedFragment extends Fragment {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(mcontext, getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(1000 * 30, DefaultRetryPolicy.DEFAULT_MAX_RETRIES, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));

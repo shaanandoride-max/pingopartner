@@ -113,7 +113,9 @@ public class NewFragment extends Fragment {
             @SuppressLint("UseCompatLoadingForDrawables")
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
-                listLayout.setVisibility(View.GONE);
+                changeDataSet(checkedId != R.id.allBooking);
+
+                /*listLayout.setVisibility(View.GONE);
                 pendingText.setVisibility(View.GONE);
                 if (progressBar.getVisibility() != View.VISIBLE) {
                     progressBar.setVisibility(View.VISIBLE);
@@ -121,17 +123,20 @@ public class NewFragment extends Fragment {
 //                BaseUrl.hideKeyboard(requireContext(), view);
                 if (checkedId == R.id.allBooking) {
                     allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
+                    allBooking.setTextColor(getResources().getColor(R.color.white));
                     leadsBooking.setBackground(null);
+                    leadsBooking.setTextColor(getResources().getColor(R.color.black));
                     selectedTab = 0;
                     getCabZ4youBookingLiat(false);
                 } else {
                     leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
+                    leadsBooking.setTextColor(getResources().getColor(R.color.white));
                     allBooking.setBackground(null);
+                    allBooking.setTextColor(getResources().getColor(R.color.black));
                     selectedTab = 1;
                     getLeadsBookingList();
                 }
-                Constant.setString(getContext(), Session.SELECTED_TAB_CHAT_FRAGMENT, String.valueOf(selectedTab));
-//                getVendorList();
+                Constant.setString(getContext(), Session.SELECTED_TAB_CHAT_FRAGMENT, String.valueOf(selectedTab));*/
             }
         });
 
@@ -140,6 +145,31 @@ public class NewFragment extends Fragment {
         }
         getCabZ4youBookingLiat(true);
         return view;
+    }
+
+    private void changeDataSet(boolean isLeads){
+        listLayout.setVisibility(View.GONE);
+        pendingText.setVisibility(View.GONE);
+        if (progressBar.getVisibility() != View.VISIBLE) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
+//                BaseUrl.hideKeyboard(requireContext(), view);
+        if (!isLeads) {
+            allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
+            allBooking.setTextColor(getResources().getColor(R.color.white));
+            leadsBooking.setBackground(null);
+            leadsBooking.setTextColor(getResources().getColor(R.color.black));
+            selectedTab = 0;
+            getCabZ4youBookingLiat(false);
+        } else {
+            leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
+            leadsBooking.setTextColor(getResources().getColor(R.color.white));
+            allBooking.setBackground(null);
+            allBooking.setTextColor(getResources().getColor(R.color.black));
+            selectedTab = 1;
+            getLeadsBookingList();
+        }
+        Constant.setString(getContext(), Session.SELECTED_TAB_CHAT_FRAGMENT, String.valueOf(selectedTab));
     }
 
     private void getBookingList(String string, boolean changeToLead) {
@@ -152,7 +182,7 @@ public class NewFragment extends Fragment {
         params.put("get_booking", "fetch");
         params.put("vendor_id", string);
         params.put("screen", "new_booking");
-        Log.e("TAG", "getBookingList: " + params);
+        Log.d(TAG, "getBookingList: " + params);
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.BOOKING_API, params, response -> {
             Log.d(TAG, " getBookingList:- " + response.toString());
@@ -176,11 +206,7 @@ public class NewFragment extends Fragment {
                     }
 
                     if (changeToLead && temp.isEmpty()){
-                        listLayout.setVisibility(View.GONE);
-                        leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
-                        allBooking.setBackground(null);
-                        selectedTab = 1;
-                        getLeadsBookingList();
+                        changeDataSet(true);
                         return;
                     }else {
                         bookingModels.addAll(temp);
@@ -225,6 +251,15 @@ public class NewFragment extends Fragment {
                         });
                     } catch (Exception e) {
                         e.printStackTrace();
+                        /*if (changeToLead) {
+                            changeDataSet(true);
+                            return;
+                        }*/
+                    }
+                }else {
+                    if (changeToLead) {
+                        changeDataSet(true);
+                        return;
                     }
                 }
 
@@ -232,7 +267,13 @@ public class NewFragment extends Fragment {
                     setListAdapter();
                 }
             } catch (JSONException e) {
-                setListAdapter();
+                if (changeToLead) {
+                    changeDataSet(true);
+                    return;
+                }
+                else {
+                    setListAdapter();
+                }
                 e.printStackTrace();
             }
 
@@ -240,16 +281,17 @@ public class NewFragment extends Fragment {
 
             @Override
             public void onErrorResponse(VolleyError error) {
-                setListAdapter();
+                if (changeToLead) {
+                    changeDataSet(true);
+                    return;
+                }else {
+                    setListAdapter();
+                }
                 error.printStackTrace();
                 if (refreshLayout != null) {
                     refreshLayout.setRefreshing(false);
                 }
-
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -300,9 +342,6 @@ public class NewFragment extends Fragment {
             getBookingList(Constant.getString(activity, Session.VENDOR_ID), changeToLead);
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(getActivity(), getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -383,9 +422,6 @@ public class NewFragment extends Fragment {
             getBookingList(Constant.getString(activity, Session.VENDOR_ID), changeToLead);
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(getActivity(), getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq1.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -509,9 +545,6 @@ public class NewFragment extends Fragment {
             setListAdapter();
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
-            }
         });
 
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(

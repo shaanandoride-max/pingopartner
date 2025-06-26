@@ -239,9 +239,6 @@ public class RegisterActivity extends BaseActivity {
                     VolleyLog.d("TAG", "Error: " + error.getMessage());
                     VolleyLog.d("TAG", "Error: " + error.getLocalizedMessage());
                     BaseUrl.hideProgressDialog(progressDialog);
-                    if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                        Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-                    }
                     if (error instanceof ServerError) {
                         VolleyLog.d("TAG", "Error: server Error");
                     }

@@ -264,9 +264,6 @@ public class AllPostBookings extends BaseActivity {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d(TAG, "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-            }
             // Initialize the runnable task
             runnable = new Runnable() {
                 @Override

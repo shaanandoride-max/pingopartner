@@ -764,11 +764,10 @@
                     android:paddingHorizontal="5dp">
 
                     <LinearLayout
-                        android:id="@+id/booking_night_lyt"
+                        android:id="@+id/extralayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@color/white"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="@dimen/b_c_ph_item"
@@ -781,8 +780,9 @@
                             android:background="@drawable/round_corner"
                             android:backgroundTint="#DAFAE5"
                             android:padding="4dp"
-                            android:src="@drawable/cloudy"
+                            android:src="@drawable/ic_money"
                             app:tint="@color/green" />
+
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -793,23 +793,25 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Night Charge"
+                                android:text="Price/Extra Km"
                                 android:textColor="@color/black"
                                 android:textSize="@dimen/b_item_tts"
                                 android:textAllCaps="true"
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:id="@+id/booking_night_charge"
+                                android:id="@+id/booking_extra_km"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/app_name"
+                                android:text="Inculding"
                                 android:textColor="#000000"
                                 android:textSize="@dimen/b_item_vts" />
                         </LinearLayout>
+
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/distanceLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -919,10 +921,12 @@
                     </LinearLayout>
 
                     <LinearLayout
-                        android:id="@+id/extralayout"
+                        android:id="@+id/booking_night_lyt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:visibility="gone"
+                        android:background="@color/white"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="@dimen/b_c_ph_item"
@@ -933,10 +937,10 @@
                             android:layout_height="24dp"
                             android:layout_gravity="center_vertical"
                             android:background="@drawable/round_corner"
-                            android:backgroundTint="#FCE0E0"
+                            android:backgroundTint="#DAFAE5"
                             android:padding="4dp"
-                            android:src="@drawable/ic_money"
-                            app:tint="@color/red" />
+                            android:src="@drawable/cloudy"
+                            app:tint="@color/green" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -947,21 +951,20 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Price/Extra Km"
+                                android:text="Night Charge"
                                 android:textColor="@color/black"
                                 android:textSize="@dimen/b_item_tts"
                                 android:textAllCaps="true"
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:id="@+id/booking_extra_km"
+                                android:id="@+id/booking_night_charge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Inculding"
+                                android:text="@string/app_name"
                                 android:textColor="#000000"
                                 android:textSize="@dimen/b_item_vts" />
                         </LinearLayout>
-
                     </LinearLayout>
 
                 </LinearLayout>

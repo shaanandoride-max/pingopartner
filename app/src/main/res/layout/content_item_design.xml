@@ -2,15 +2,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="100dp"
-    android:layout_margin="5dp"
+    android:layout_marginVertical="5dp"
+    android:layout_marginHorizontal="2dp"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:cardCornerRadius="8dp"
-        app:cardElevation="2dp">
+        app:cardElevation="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -26,8 +26,7 @@
                 android:layout_height="40dp"
                 android:padding="5dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/membership_icon"
-                app:tint="@color/colorPrimary" />
+                android:src="@drawable/membership_icon" />
 
             <TextView
                 android:id="@+id/contentTitle"
@@ -35,7 +34,7 @@
                 android:layout_height="wrap_content"
                 android:padding="5dp"
                 android:text="........."
-                android:maxLines="1"
+                android:textAlignment="center"
                 android:textAllCaps="true"
                 android:textColor="@color/colorPrimary"
                 android:textSize="@dimen/_8ssp"

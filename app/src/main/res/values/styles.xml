@@ -94,6 +94,16 @@
         <item name="android:windowIsTranslucent">false</item>
     </style>
 
+    <style name="BottomNavigationViewStyle" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="itemTextAppearanceActive">@style/BottomNavText</item>
+        <item name="itemTextAppearanceInactive">@style/BottomNavText</item>
+    </style>
+
+    <style name="BottomNavText" parent="TextAppearance.AppCompat.Caption">
+        <item name="android:textSize">10sp</item> <!-- Decrease size -->
+        <item name="fontFamily">@font/gilroy_medium</item> <!-- Your custom font -->
+        <item name="android:textStyle">bold</item>
+    </style>
 
 
 </resources>

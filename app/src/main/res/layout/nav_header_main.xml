@@ -50,7 +50,7 @@
             <ImageView
                 android:id="@+id/memberShipBackground"
                 android:layout_width="match_parent"
-                android:layout_height="145dp"
+                android:layout_height="165dp"
                 android:visibility="visible"
                 android:background="@drawable/navigation_header_background"/>
             <LinearLayout
@@ -58,8 +58,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="bottom|center"
-                android:orientation="vertical"
-                >
+                android:orientation="vertical">
 
                 <RelativeLayout
                     android:layout_width="match_parent"
@@ -84,9 +83,10 @@
                         android:layout_height="wrap_content"
                         android:layout_centerInParent="true"
                         android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginTop="10dp"
                         android:layout_toRightOf="@+id/ivProfilePic"
                         android:layout_weight="1"
-                        android:gravity="center"
+                        android:gravity="start"
                         android:orientation="vertical">
 
                         <TextView

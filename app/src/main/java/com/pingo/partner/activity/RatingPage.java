@@ -206,9 +206,6 @@ public class RatingPage extends AppCompatActivity {
             error.printStackTrace();
             Log.d(TAG, "Volley Error: " + error.getMessage());
             hideProgressDialog();
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(RatingPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,

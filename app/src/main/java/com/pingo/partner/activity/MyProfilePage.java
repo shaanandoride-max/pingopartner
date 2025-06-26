@@ -191,10 +191,6 @@ public class MyProfilePage extends AppCompatActivity {
             populateExpandableList();
             error.printStackTrace();
             VolleyLog.d("TAG002", "Error: " + error.getMessage());
-
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(MyProfilePage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
@@ -548,9 +544,6 @@ public class MyProfilePage extends AppCompatActivity {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             progressDialog.dismiss();
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(MyProfilePage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(1000 * 20, DefaultRetryPolicy.DEFAULT_MAX_RETRIES, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         // Adding request to request queue
@@ -594,7 +587,8 @@ public class MyProfilePage extends AppCompatActivity {
 
         if (session.getString(Session.MEMBERSHIP).equalsIgnoreCase("0")) {
             profileImage.setBorderColor(ContextCompat.getColor(MyProfilePage.this, android.R.color.transparent));
-
+            String ulr = BaseUrl.BASE_URL + session.getUserDetails().get(Session.PROFILE_IMAGE);
+            Glide.with(MyProfilePage.this).load(ulr).placeholder(R.drawable.app_logo).into(profileImage);
             username.setTextColor(Color.parseColor(getString(R.color.black)));
             user_id.setTextColor(Color.parseColor(getString(R.color.black)));
             company_name.setTextColor(Color.parseColor(getString(R.color.black)));

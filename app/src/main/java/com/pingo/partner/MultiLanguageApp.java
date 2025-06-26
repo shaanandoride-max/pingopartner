@@ -247,20 +247,25 @@ public class MultiLanguageApp extends OpenAds {
             String bookingId = "", notificationType = "", receiverId = "",
                     receiverName = "", near_by = "", serviceType = "", serviceTitle = "", slug = "";
             try {
-
                 notificationType = result.getNotification().getAdditionalData().getString("type");
-                Log.d("OneSignalNotification", notificationType);
+                Log.d(TAG, "OneSignalNotification notificationType: " + notificationType +
+                        "  condition: "+!notificationType.equalsIgnoreCase("notification"));
                 if (!notificationType.equalsIgnoreCase("notification")) {
                     bookingId = result.getNotification().getAdditionalData().getString("booking_id");
                     if (notificationType.equalsIgnoreCase("chat")) {
                         receiverId = result.getNotification().getAdditionalData().getString("reciver_id");
                         receiverName = result.getNotification().getAdditionalData().getString("reciver_name");
                     }
-                }else {
+                } else {
                     near_by = result.getNotification().getAdditionalData().getString("near_by");
                     serviceType = result.getNotification().getAdditionalData().getString("service");
                     serviceTitle = result.getNotification().getAdditionalData().getString("service_type_title");
                     slug = result.getNotification().getAdditionalData().getString("slug");
+
+                    Log.d(TAG, "OneSignalNotification near_by: " + near_by);
+                    Log.d(TAG, "OneSignalNotification serviceType: " + serviceType);
+                    Log.d(TAG, "OneSignalNotification serviceTitle: " + serviceTitle);
+                    Log.d(TAG, "OneSignalNotification slug: " + slug);
                 }
             } catch (JSONException e) {
 //                throw new RuntimeException(e);
@@ -277,8 +282,7 @@ public class MultiLanguageApp extends OpenAds {
 
 
             // Log notification result for debugging
-            Log.d("OneSignalNotification", "New Notification");
-            Log.d("OneSignalNotification", "notification Data:- " + result.toString());
+            Log.d(TAG, "OneSignalNotification notification Data:- " + result.toString());
 //            Log.d("OneSignalNotification", "type:- "+notificationType+" booking_id:- "+bookingId+" reciver_id:- "+receiverId+" reciver_name:- "+receiverName);
 
 
@@ -335,7 +339,7 @@ public class MultiLanguageApp extends OpenAds {
                             JSONObject jsonObject = new JSONObject(response);
                             if (jsonObject.getBoolean("status")) {
                                 String oneSignalAppId = jsonObject.getString("msg");
-                                Log.d("oneSignalAppId", oneSignalAppId);
+                                Log.d(TAG, "oneSignalAppId: " + oneSignalAppId);
                                 setUpOneSignal(oneSignalAppId);
                             } else {
                                 Log.e(TAG, "Failed to fetch OneSignal App ID: Status is false");
@@ -368,12 +372,11 @@ public class MultiLanguageApp extends OpenAds {
         Map<String, String> params = new HashMap<String, String>();
 
         params.put("get_mob", "anything");
-
-        Log.e(TAG, "fetchSupportData: " + params);
+        Log.e(TAG, "adsSettingData params: " + params);
 
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.AdsSettings, params, response -> {
-            Log.d(TAG, response.toString());
+            Log.d(TAG, "adsSettingData response: " + response.toString());
 
             try {
                 boolean status = response.getBoolean("status");
@@ -412,12 +415,12 @@ public class MultiLanguageApp extends OpenAds {
                         Pref.setPref(Constants.ADMOB_NATIVE_AD, Pref.admob_native, this);
                         Pref.setPref(Constants.ADMOB_OPEN_AD, Pref.admob_open, this);
 
-                        Log.d("addSettingDataInvoice", "google_open_id " + data.getString("google_open_id"));
-                        Log.d("addSettingDataInvoice", "google_app_id " + data.getString("google_app_id"));
+                        Log.d(TAG, "addSettingDataInvoice google_open_id: " + data.getString("google_open_id"));
+                        Log.d(TAG, "addSettingDataInvoice google_app_id: " + data.getString("google_app_id"));
 
                         String dynamicAdmobAppId = data.getString("google_app_id");
 
-                        if (dynamicAdmobAppId != null && !dynamicAdmobAppId.isEmpty()) {
+                        if (!dynamicAdmobAppId.isEmpty()) {
                             // Use the dynamic app ID
                             Bundle extras = new Bundle();
                             extras.putString("com.google.android.gms.ads.APPLICATION_ID", dynamicAdmobAppId);
@@ -442,17 +445,8 @@ public class MultiLanguageApp extends OpenAds {
             }
         }, error -> {
             error.printStackTrace();
-            VolleyLog.d("TAG", "Error: " + error.getMessage());
-            VolleyLog.d("TAG", "Error: " + error.getLocalizedMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-//                Constant.showToast(InvoiceActivity.this, getResources().getString(R.string.connection_time_out), 1);
-            }
-            if (error instanceof ServerError) {
-                VolleyLog.d("TAG", "Error: server Error");
-            }
-            if (error instanceof ParseError) {
-                VolleyLog.d("TAG", "Error: ParseError Error");
-            }
+            VolleyLog.d(TAG, "Error: " + error.getMessage());
+            VolleyLog.d(TAG, "Error: " + error.getLocalizedMessage());
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,

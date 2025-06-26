@@ -125,9 +125,6 @@ public class WebViewActivity extends AppCompatActivity {
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(WebViewActivity.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,

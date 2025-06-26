@@ -171,9 +171,6 @@ public class RejectFragment extends Fragment {
                 BaseUrl.hideProgressDialog(progressDialog);
                 refreshLayout.setRefreshing(false);
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(mcontext, getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(

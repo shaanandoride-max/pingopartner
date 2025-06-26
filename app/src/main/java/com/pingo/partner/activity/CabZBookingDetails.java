@@ -788,9 +788,6 @@ public class CabZBookingDetails extends AppCompatActivity {
                     error.printStackTrace();
                     VolleyLog.d("TAG002", "Error: " + error.getMessage());
                     BaseUrl.hideProgressDialog(progressDialog);
-                    if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                        Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                    }
                 });
                 jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                         1000 * 30,
@@ -892,9 +889,6 @@ public class CabZBookingDetails extends AppCompatActivity {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -954,9 +948,6 @@ public class CabZBookingDetails extends AppCompatActivity {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1095,9 +1086,6 @@ public class CabZBookingDetails extends AppCompatActivity {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
 //            getBookingList(new Session(this).getUserDetails().get(Session.VENDOR_ID));
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1225,9 +1213,6 @@ public class CabZBookingDetails extends AppCompatActivity {
             BaseUrl.hideProgressDialog(progressDialog);
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -1299,9 +1284,6 @@ public class CabZBookingDetails extends AppCompatActivity {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
@@ -1375,9 +1357,6 @@ public class CabZBookingDetails extends AppCompatActivity {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(CabZBookingDetails.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -1462,9 +1441,6 @@ public class CabZBookingDetails extends AppCompatActivity {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(CabZBookingDetails.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,

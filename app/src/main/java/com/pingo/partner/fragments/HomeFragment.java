@@ -23,6 +23,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -182,6 +183,12 @@ public class HomeFragment extends Fragment {
         fragment = this;
         bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false, true);
         recyclerView = view.findViewById(R.id.recyclerviewhome);
+        recyclerView.setHasFixedSize(true);
+        recyclerView.setNestedScrollingEnabled(false);
+        recyclerView.setItemViewCacheSize(20);
+        recyclerView.setDrawingCacheEnabled(true);
+        recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
+
         pendingText = view.findViewById(R.id.pending_text);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
         listLayout = view.findViewById(R.id.listLayout);
@@ -197,28 +204,33 @@ public class HomeFragment extends Fragment {
             @SuppressLint("UseCompatLoadingForDrawables")
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
-//                BaseUrl.hideKeyboard(requireContext(), view);
 
-                if (progressBar.getVisibility() != View.VISIBLE) {
+                changeDataSet(checkedId != R.id.allBooking);
+
+                /*if (progressBar.getVisibility() != View.VISIBLE) {
                     progressBar.setVisibility(View.VISIBLE);
                 }
                 if (checkedId == R.id.allBooking) {
                     listLayout.setVisibility(View.GONE);
                     allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
+                    allBooking.setTextColor(getResources().getColor(R.color.white));
                     leadsBooking.setBackground(null);
+                    leadsBooking.setTextColor(getResources().getColor(R.color.black));
                     selectedTab = 0;
                     getOtherAppsUrlLiat(false);
                 } else {
                     listLayout.setVisibility(View.GONE);
                     leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
+                    leadsBooking.setTextColor(getResources().getColor(R.color.white));
                     allBooking.setBackground(null);
+                    allBooking.setTextColor(getResources().getColor(R.color.black));
                     selectedTab = 1;
                     getLeadsBookingList(notificationBookingId);
-                }
+                }*/
             }
         });
 
-        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+        /*recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 super.onScrolled(recyclerView, dx, dy);
@@ -240,7 +252,27 @@ public class HomeFragment extends Fragment {
                     }
                 }
             }
-        });
+        });*/
+
+        NestedScrollView scrollView = view.findViewById(R.id.nested_scrollview); // set the actual ID
+        scrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
+                (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+
+                    if (extendedFloatingActionButton != null) {
+                        if (scrollY - oldScrollY > 12 && extendedFloatingActionButton.isExtended()) {
+                            extendedFloatingActionButton.shrink();
+                        }
+
+                        if (oldScrollY - scrollY > 12 && !extendedFloatingActionButton.isExtended()) {
+                            extendedFloatingActionButton.extend();
+                        }
+
+                        if (scrollY == 0) { // at top
+                            extendedFloatingActionButton.extend();
+                        }
+                    }
+                });
+
 
         View topLayout = view.findViewById(R.id.topLayout);
         TextView viewMore = view.findViewById(R.id.viewMore);
@@ -378,6 +410,31 @@ public class HomeFragment extends Fragment {
         getOtherAppsUrlLiat(true);
         setProfileStages();
         return view;
+    }
+
+    private void changeDataSet(boolean isLeads){
+        listLayout.setVisibility(View.GONE);
+        pendingText.setVisibility(View.GONE);
+        if (progressBar.getVisibility() != View.VISIBLE) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
+//                BaseUrl.hideKeyboard(requireContext(), view);
+
+        if (!isLeads) {
+            allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
+            allBooking.setTextColor(getResources().getColor(R.color.white));
+            leadsBooking.setBackground(null);
+            leadsBooking.setTextColor(getResources().getColor(R.color.black));
+            selectedTab = 0;
+            getOtherAppsUrlLiat(false);
+        } else {
+            leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
+            leadsBooking.setTextColor(getResources().getColor(R.color.white));
+            allBooking.setBackground(null);
+            allBooking.setTextColor(getResources().getColor(R.color.black));
+            selectedTab = 1;
+            getLeadsBookingList(notificationBookingId);
+        }
     }
 
     public void refreshWithNewLocation() {
@@ -532,9 +589,6 @@ public class HomeFragment extends Fragment {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -575,9 +629,6 @@ public class HomeFragment extends Fragment {
             public void onErrorResponse(VolleyError error) {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -735,12 +786,10 @@ public class HomeFragment extends Fragment {
                         }
                     }
 
+                    Log.d(TAG, "changeToLead : " + changeToLead + " temp size: "+temp.isEmpty());
+
                     if (changeToLead && temp.isEmpty()){
-                        listLayout.setVisibility(View.GONE);
-                        leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
-                        allBooking.setBackground(null);
-                        selectedTab = 1;
-                        getLeadsBookingList("");
+                        changeDataSet(true);
                         return;
                     }else {
                         bookingModels.addAll(temp);
@@ -785,6 +834,15 @@ public class HomeFragment extends Fragment {
                         });
                     } catch (Exception e) {
                         e.printStackTrace();
+                        /*if (changeToLead) {
+                            changeDataSet(true);
+                            return;
+                        }*/
+                    }
+                }else {
+                    if (changeToLead) {
+                        changeDataSet(true);
+                        return;
                     }
                 }
 
@@ -792,11 +850,23 @@ public class HomeFragment extends Fragment {
                     setListAdapter();
                 }
             } catch (JSONException e) {
-                setListAdapter();
+                if (changeToLead) {
+                    changeDataSet(true);
+                    return;
+                }
+                else {
+                    setListAdapter();
+                }
                 e.printStackTrace();
             }
         }, error -> {
-            setListAdapter();
+            if (changeToLead) {
+                changeDataSet(true);
+                return;
+            }
+            else {
+                setListAdapter();
+            }
             error.printStackTrace();
             if (refreshLayout != null) {
                 refreshLayout.setRefreshing(false);

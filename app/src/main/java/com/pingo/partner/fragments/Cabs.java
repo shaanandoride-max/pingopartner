@@ -463,9 +463,6 @@ public class Cabs extends Fragment {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
@@ -550,9 +547,6 @@ public class Cabs extends Fragment {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,

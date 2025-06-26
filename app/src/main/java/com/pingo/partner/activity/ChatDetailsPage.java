@@ -323,9 +323,6 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             hideProgressDialog();
             error.printStackTrace();
             Log.d(TAG, "Volley Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
 
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -452,9 +449,6 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
 
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -724,9 +718,6 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
 
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -889,9 +880,6 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -958,9 +946,6 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1094,9 +1079,6 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new
                 DefaultRetryPolicy(
@@ -1137,9 +1119,6 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new
                 DefaultRetryPolicy(
@@ -1254,10 +1233,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
-            throw new RuntimeException(error);
+//            throw new RuntimeException(error);
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,

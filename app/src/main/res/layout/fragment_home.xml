@@ -507,7 +507,7 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:background="@color/gray"
                 android:orientation="vertical">
 
@@ -784,8 +784,6 @@
                     android:id="@+id/pending_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_below="@+id/categories"
-                    android:layout_centerInParent="true"
                     android:layout_gravity="center"
                     android:gravity="center"
                     android:text="@string/empty_pending"
@@ -794,42 +792,50 @@
                     android:textSize="@dimen/_24ssp"
                     android:visibility="gone" />
 
-                <LinearLayout
-                    android:id="@+id/listLayout"
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/nested_scrollview"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="visible"
-                    android:orientation="vertical">
+                    android:layout_height="wrap_content">
 
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/recyclerviewhome"
+                    <LinearLayout
+                        android:id="@+id/listLayout"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@color/gray"
+                        android:layout_height="wrap_content"
+                        android:visibility="visible"
                         android:layout_marginTop="-5dp"
-                        android:padding="@dimen/_5sdp"
-                        android:visibility="visible" />
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingStart="20dp"
-                        android:text="Grow\n    your\n        business."
-                        android:textColor="@color/gray_purple"
-                        android:textSize="40dp"
-                        android:textStyle="bold"
-                        tools:ignore="RtlSymmetry" />
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/recyclerviewhome"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/gray"
+                            android:padding="@dimen/_5sdp"
+                            android:visibility="visible" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingStart="20dp"
-                        android:text="Made with ❤️ for Bharat"
-                        android:textColor="@color/gray_purple"
-                        android:textSize="14dp"
-                        android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="20dp"
+                            android:fontFamily="@font/gilroy_black"
+                            android:text="Grow\n    your\n        business."
+                            android:textColor="@color/gray_purple"
+                            android:textSize="40dp"
+                            android:textStyle="bold"
+                            tools:ignore="RtlSymmetry" />
 
-                </LinearLayout>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="20dp"
+                            android:fontFamily="@font/gilroy_medium"
+                            android:text="Made with ❤️ for Bharat"
+                            android:textColor="@color/gray_purple"
+                            android:textSize="14dp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+                </androidx.core.widget.NestedScrollView>
 
             </LinearLayout>
 

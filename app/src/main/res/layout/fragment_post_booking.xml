@@ -51,7 +51,7 @@
                 android:layout_height="wrap_content"
                 android:text="ID: 202506242201"
                 android:textColor="@color/black"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -754,6 +754,7 @@
                 android:layout_marginVertical="2dp"
                 android:backgroundTint="#FDFDFD"
                 app:cardCornerRadius="3dp"
+                android:visibility="gone"
                 app:cardElevation="1dp">
 
                 <LinearLayout

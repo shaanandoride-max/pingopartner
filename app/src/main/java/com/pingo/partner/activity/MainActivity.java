@@ -160,8 +160,9 @@ public class MainActivity extends AppCompatActivity {
     private final Runnable timerRunnable = new Runnable() {
         @Override
         public void run() {
-            setNewBookingBadge();
-            timerHandler.postDelayed(this, 10000);
+            BaseUrl.checkUserLoginKey(TAG, MainActivity.this, Constant.getString(activity, Session.CONTACT), true);
+            setNewNotifBadge();
+            timerHandler.postDelayed(this, 5000);
         }
     };
 
@@ -335,7 +336,7 @@ public class MainActivity extends AppCompatActivity {
 //        NavigationView mNav = findViewById(R.id.nav_view);
 //        mNav.setItemIconTintList(null);
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
-//        bottomNavigationView.setOnNavigationItemSelectedListener(navListner);
+        bottomNavigationView.setOnNavigationItemSelectedListener(navListner);
 
         fm = getSupportFragmentManager();
         homeFragment = new HomeFragment(speed_dial_main_activity);
@@ -503,10 +504,10 @@ public class MainActivity extends AppCompatActivity {
         });
 
 
-        // Handle the intent when the activity is first created
+        /*// Handle the intent when the activity is first created
         if (getIntent() != null && getIntent().hasExtra("open_notification")) {
             openNotification();
-        }
+        }*/
 
         /*// Set up OneSignal notification click handler (you can move this setup to Application class if needed)
         OneSignal.setNotificationOpenedHandler(new OneSignal.OSNotificationOpenedHandler() {
@@ -583,7 +584,7 @@ public class MainActivity extends AppCompatActivity {
 
         checkReview();
         getServicesLinks();
-
+        setNewBookingBadge();
         checkIntent();
     }
 
@@ -656,15 +657,18 @@ public class MainActivity extends AppCompatActivity {
                     }
 //                    openNewBookingsFragment();
                 } else if (Objects.requireNonNull(intent.getStringExtra("open_notification")).equalsIgnoreCase("Notification")) {
-                    if (Objects.requireNonNull(intent.getStringExtra("serviceType")) != null &&
+                    Log.d(TAG, "OneSignalNotification near_by: " + Objects.requireNonNull(intent.getStringExtra("near_by")));
+                    Log.d(TAG, "OneSignalNotification serviceType: " + Objects.requireNonNull(intent.getStringExtra("serviceType")));
+                    Log.d(TAG, "OneSignalNotification serviceTitle: " + Objects.requireNonNull(intent.getStringExtra("serviceTitle")));
+                    Log.d(TAG, "OneSignalNotification slug: " + Objects.requireNonNull(intent.getStringExtra("slug")));
+
+                    if (!Objects.requireNonNull(intent.getStringExtra("near_by")).trim().equalsIgnoreCase("True") &&
                             Objects.requireNonNull(intent.getStringExtra("serviceType")).trim().isEmpty()) {
                         openNotification();
                     } else {
                         String serviceType = Objects.requireNonNull(intent.getStringExtra("serviceType"));
                         Class nextPage = NearPlaces.class;
-                        if (!Objects.requireNonNull(intent.getStringExtra("near_by")).trim().isEmpty() &&
-                                Objects.requireNonNull(intent.getStringExtra("near_by")).equalsIgnoreCase("True")) {
-
+                        if (!Objects.requireNonNull(intent.getStringExtra("near_by")).trim().equalsIgnoreCase("True")) {
                             if (serviceType.toLowerCase().contains("loan")) {
                                 nextPage = LoanFormPage.class;
                             } else if (serviceType.toLowerCase().contains("billing")) {
@@ -673,11 +677,11 @@ public class MainActivity extends AppCompatActivity {
                                 nextPage = WebViewActivity.class;
                             }
 
-                /*if (serviceType.equalsIgnoreCase("Loan")){
-                    nextPage = LoanFormPage.class;
-                }else if (serviceType.equalsIgnoreCase("Billing")){
-                    nextPage = InvoiceActivity.class;
-                }*/
+                            /*if (serviceType.equalsIgnoreCase("Loan")){
+                                nextPage = LoanFormPage.class;
+                            }else if (serviceType.equalsIgnoreCase("Billing")){
+                                nextPage = InvoiceActivity.class;
+                            }*/
 
                             else if (serviceType.equalsIgnoreCase("GST")) {
                                 nextPage = GSTApplyPage.class;
@@ -689,57 +693,58 @@ public class MainActivity extends AppCompatActivity {
                                 nextPage = ForSalePage.class;
                             } else if (serviceType.equalsIgnoreCase("Near By")) {
                                 nextPage = NearPlaces.class;
-                            }/*else if (serviceType.equalsIgnoreCase("Itinerary")){
-                    List<TravelTemplateGenerator.ScheduleItem> scheduleList1 = Arrays.asList(
-                            new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Visit Borobudur Temple"),
-                            new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Explore local markets")
-                    );
+                            }
+                                    /*else if (serviceType.equalsIgnoreCase("Itinerary")){
+                            List<TravelTemplateGenerator.ScheduleItem> scheduleList1 = Arrays.asList(
+                                    new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Visit Borobudur Temple"),
+                                    new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Explore local markets")
+                            );
 
-                    List<TravelTemplateGenerator.ScheduleItem> ScheduleItemList2 = Arrays.asList(
-                            new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Relax at beach"),
-                            new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Enjoy sunset dinner")
-                    );
+                            List<TravelTemplateGenerator.ScheduleItem> ScheduleItemList2 = Arrays.asList(
+                                    new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Relax at beach"),
+                                    new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Enjoy sunset dinner")
+                            );
 
-                    List<TravelTemplateGenerator.ScheduleItem> ScheduleItemList3 = Arrays.asList(
-                            new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Hiking at Mount Merapi"),
-                            new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Local museum tour")
-                    );
+                            List<TravelTemplateGenerator.ScheduleItem> ScheduleItemList3 = Arrays.asList(
+                                    new TravelTemplateGenerator.ScheduleItem("06:00 - 09:00", "Hiking at Mount Merapi"),
+                                    new TravelTemplateGenerator.ScheduleItem("15:00 - 17:00", "Local museum tour")
+                            );
 
-                    Bitmap tempImage = BitmapFactory.decodeResource(context.getResources(), R.drawable.app_logo);
+                            Bitmap tempImage = BitmapFactory.decodeResource(context.getResources(), R.drawable.app_logo);
 
-                    List<TravelTemplateGenerator.DayContent> contentItems = Arrays.asList(
-                            new TravelTemplateGenerator.DayContent( tempImage,"Day 1 - Yogyakarta", scheduleList1),
-                            new TravelTemplateGenerator.DayContent( tempImage,"Day 2 - Bali", ScheduleItemList2),
-                            new TravelTemplateGenerator.DayContent( tempImage, "Day 3 - Lombok", ScheduleItemList3)
-                    );
+                            List<TravelTemplateGenerator.DayContent> contentItems = Arrays.asList(
+                                    new TravelTemplateGenerator.DayContent( tempImage,"Day 1 - Yogyakarta", scheduleList1),
+                                    new TravelTemplateGenerator.DayContent( tempImage,"Day 2 - Bali", ScheduleItemList2),
+                                    new TravelTemplateGenerator.DayContent( tempImage, "Day 3 - Lombok", ScheduleItemList3)
+                            );
 
-                    TravelTemplateGenerator.TemplateData dataSet = new TravelTemplateGenerator.TemplateData("Bali Adventure",            // Destination
-                            "3 Days",                    // Duration
-                            "2025-07-01",                // Date
-                            "2025-07-04",                // Departure
-                            contentItems);
+                            TravelTemplateGenerator.TemplateData dataSet = new TravelTemplateGenerator.TemplateData("Bali Adventure",            // Destination
+                                    "3 Days",                    // Duration
+                                    "2025-07-01",                // Date
+                                    "2025-07-04",                // Departure
+                                    contentItems);
 
-                    TravelTemplateGenerator generator = new TravelTemplateGenerator(context);
+                            TravelTemplateGenerator generator = new TravelTemplateGenerator(context);
 
-                    Bitmap baseImage = BitmapFactory.decodeResource(context.getResources(), R.drawable.base_image);
+                            Bitmap baseImage = BitmapFactory.decodeResource(context.getResources(), R.drawable.base_image);
 
-                    try {
-                        File pdfFile = generator.generateTemplates(context, dataSet, baseImage).pdfFile;
-                        TravelTemplateGenerator.sharePdf(context, pdfFile);
+                            try {
+                                File pdfFile = generator.generateTemplates(context, dataSet, baseImage).pdfFile;
+                                TravelTemplateGenerator.sharePdf(context, pdfFile);
 
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                    return;
-                }*/ else {
+                            } catch (IOException e) {
+                                throw new RuntimeException(e);
+                            }
+                            return;
+                        }*/
+                            else {
 //                                Toast.makeText(MainActivity.this, "This feature is not available", Toast.LENGTH_SHORT).show();
                                 return;
                             }
                         }
 
                         Intent servicePage = new Intent(MainActivity.this, nextPage);
-                        if (!Objects.requireNonNull(intent.getStringExtra("near_by")).trim().isEmpty() &&
-                                Objects.requireNonNull(intent.getStringExtra("near_by")).equalsIgnoreCase("True")) {
+                        if (Objects.requireNonNull(intent.getStringExtra("near_by")).equalsIgnoreCase("True")) {
                             servicePage.putExtra("service_type_title", Objects.requireNonNull(intent.getStringExtra("serviceType")));
                             servicePage.putExtra("service_tittle", Objects.requireNonNull(intent.getStringExtra("serviceTitle")));
                             servicePage.putExtra("service_type", Objects.requireNonNull(intent.getStringExtra("slug")));
@@ -979,15 +984,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 //        updatenavigationHeader();
-        timerHandler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                BaseUrl.checkUserLoginKey(TAG, MainActivity.this, Constant.getString(activity, Session.CONTACT), true);
-                setNewBookingBadge();
-                setNewNotifBadge();
-                timerHandler.postDelayed(this, 10000);
-            }
-        }, 2000);
 
         UserStatusChecker.getInstance(this).startChecking(this, Constant.getString(this, Session.CONTACT), "");
     }
@@ -1142,9 +1138,6 @@ public class MainActivity extends AppCompatActivity {
         }, error -> {
             error.printStackTrace();
             Log.d(TAG, "Volley Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(MainActivity.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(1000 * 20, DefaultRetryPolicy.DEFAULT_MAX_RETRIES, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         // Adding request to request queue
@@ -1255,9 +1248,6 @@ public class MainActivity extends AppCompatActivity {
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -1396,9 +1386,6 @@ public class MainActivity extends AppCompatActivity {
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(activity, this.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new
                 DefaultRetryPolicy(
@@ -1910,9 +1897,6 @@ public class MainActivity extends AppCompatActivity {
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(MainActivity.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         }) {
             @Override
             protected Map<String, String> getParams() {
@@ -2022,9 +2006,6 @@ public class MainActivity extends AppCompatActivity {
             }
         }, error -> {
             Log.d(TAG, "Volley Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,

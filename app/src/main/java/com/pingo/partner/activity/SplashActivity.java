@@ -88,9 +88,6 @@ public class SplashActivity extends BaseActivity {
                 }
             }, error -> {
                 Log.e(TAG, "Volley Error: " + error.getMessage());
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-                }
                 showMaintenanceDialog();
             });
 
@@ -111,7 +108,7 @@ public class SplashActivity extends BaseActivity {
             BaseUrl.checkUserLoginKey(TAG, SplashActivity.this, Constant.getString(activity, Session.CONTACT), false);
         } else {
             overridePendingTransition(R.anim.enter, R.anim.exit);
-            if (Constant.getString(this, Session.IS_FIRST_TIME).equalsIgnoreCase("")) {
+            if (Constant.getString(SplashActivity.this, Session.IS_FIRST_TIME).equalsIgnoreCase("")) {
                 Constant.goToNextActivity(this, WelcomeScreen.class);
             } else {
                 Constant.goToNextActivity(activity, LoginActivity.class);

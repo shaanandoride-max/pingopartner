@@ -143,9 +143,6 @@ public class DonationPage extends AppCompatActivity implements PaymentResultList
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(DonationPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new
                 DefaultRetryPolicy(
@@ -187,9 +184,6 @@ public class DonationPage extends AppCompatActivity implements PaymentResultList
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(DonationPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new
                 DefaultRetryPolicy(
@@ -331,10 +325,6 @@ public class DonationPage extends AppCompatActivity implements PaymentResultList
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG002", "Error: " + error.getMessage());
-
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(DonationPage.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,

@@ -19,7 +19,6 @@ import org.json.JSONException;
 public class NotificationServiceExtension implements
         OneSignal.OSRemoteNotificationReceivedHandler {
 
-
     @Override
     public void remoteNotificationReceived(Context context, OSNotificationReceivedEvent notificationReceivedEvent) {
         OneSignal.onesignalLog(OneSignal.LOG_LEVEL.VERBOSE, "OSRemoteNotificationReceivedHandler fired!" +
@@ -33,6 +32,7 @@ public class NotificationServiceExtension implements
         if (isSoundEnabled){
             OSNotification notification = notificationReceivedEvent.getNotification();
             try {
+                Log.d("NotificationServiceExtensionData", "isSilent: "+ String.valueOf(notification.getAdditionalData().getString("isSilent")));
                 if (notification.getAdditionalData().getString("isSilent").equalsIgnoreCase("true")){
                     isSoundEnabled = false;
                 }
@@ -41,7 +41,7 @@ public class NotificationServiceExtension implements
             }
         }
 
-        Log.d("NotificationSoundStatus", String.valueOf(isSoundEnabled));
+        Log.d("NotificationServiceExtensionData", "NotificationSoundStatus: "+ String.valueOf(isSoundEnabled));
 
         AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
 

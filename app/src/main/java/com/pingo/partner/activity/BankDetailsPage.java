@@ -167,9 +167,9 @@ public class BankDetailsPage extends AppCompatActivity {
                 error.printStackTrace();
                 Log.d(TAG, "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(BankDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
-                }
+                }*/
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(

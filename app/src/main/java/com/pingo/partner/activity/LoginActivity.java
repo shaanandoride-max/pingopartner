@@ -7,7 +7,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -131,7 +133,10 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
 //        onClick();
 
 //        getOtp.setOnClickListener(v -> atteptOtp());
-        whatsAppOtp.setOnClickListener(v -> atteptOtp(""));
+        whatsAppOtp.setOnClickListener(v -> {
+            preferredLoginType = "whatsapp";
+            atteptOtp(preferredLoginType);
+        });
         smsOtp.setOnClickListener(v -> {
             preferredLoginType = "sms";
             atteptOtp(preferredLoginType);
@@ -189,6 +194,24 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
         });
 
         resend_otp.setOnClickListener(v -> atteptOtp(preferredLoginType));
+
+        numberEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                if (String.valueOf(charSequence).length() == 10){
+                    atteptOtp(preferredLoginType);
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+            }
+        });
     }
 
    /* private void onClick() {
@@ -426,6 +449,14 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
             numberEditText.requestFocus();
             return;
         }
+
+        showView(otpLyt);
+        animationView2.playAnimation();
+        animationView.pauseAnimation();
+        otpLyt.setVisibility(View.VISIBLE);
+        resend_otp.setVisibility(View.VISIBLE);
+        rlMain.setVisibility(View.GONE);
+        startSMSListener();
         hideKeyboard();
         getOtpFromServer(number, login_type);
     }
@@ -451,9 +482,15 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
             return;
         }*/
 
-        String oneSignalPlayerID = Objects.requireNonNull(OneSignal.getDeviceState()).getUserId();
-        if (oneSignalPlayerID == null || oneSignalPlayerID.isEmpty()){
+        String oneSignalPlayerID = "";
+        try {
+            oneSignalPlayerID = Objects.requireNonNull(OneSignal.getDeviceState()).getUserId();
+            if (oneSignalPlayerID == null || oneSignalPlayerID.isEmpty()){
+                oneSignalPlayerID = "";
+            }
+        } catch (Exception e) {
             oneSignalPlayerID = "";
+//            throw new RuntimeException(e);
         }
 
         String tag_json_obj = "json_login_req";
@@ -540,21 +577,11 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                 }
                 otpText = response.getString("otp");
 //                getOtp.setEnabled(false);
-                showView(otpLyt);
-                animationView2.playAnimation();
-                animationView.pauseAnimation();
-                otpLyt.setVisibility(View.VISIBLE);
-                resend_otp.setVisibility(View.VISIBLE);
-                rlMain.setVisibility(View.GONE);
-                startSMSListener();
             } catch (JSONException e) {
                 e.printStackTrace();
             }
         }, error -> {
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -654,15 +681,22 @@ public class LoginActivity extends BaseActivity implements GoogleApiClient.Conne
                 boolean status = response.getBoolean("status");
                 if (status) {
                     if (response.getJSONObject("msg").getString("whatsapp_status").equals("1")){
+                        preferredLoginType = "whatsapp";
                         whatsAppOtp.setVisibility(View.VISIBLE);
                     }else {
                         whatsAppOtp.setVisibility(View.GONE);
                     }
 
                     if (response.getJSONObject("msg").getString("sms_status").equals("1")){
+                        preferredLoginType = "sms";
                         smsOtp.setVisibility(View.VISIBLE);
                     }else {
                         smsOtp.setVisibility(View.GONE);
+                    }
+
+                    if (response.getJSONObject("msg").getString("whatsapp_status").equals("1") &&
+                            response.getJSONObject("msg").getString("sms_status").equals("1")){
+                        preferredLoginType = "";
                     }
                 }
             } catch (JSONException e) {

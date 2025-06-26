@@ -5,10 +5,13 @@ import android.app.ProgressDialog;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
+import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,6 +29,7 @@ import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+import com.pingo.partner.CommonLogic;
 import com.pingo.partner.MultiLanguageApp;
 import com.pingo.partner.R;
 import com.pingo.partner.adapters.ContentItemAdapter;
@@ -41,12 +45,12 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.ObjIntConsumer;
 
 public class ContentListPage extends AppCompatActivity {
     String TAG = "ContentListPageData";
     ArrayList<ContentItem> list, nearByList;
     ContentItemAdapter itemAdapter, nearByItemAdapter;
-    private ProgressDialog progressDialog;
 
     ActivityContentListPageBinding binding;
 
@@ -62,11 +66,6 @@ public class ContentListPage extends AppCompatActivity {
         list = new ArrayList<>();
         nearByList = new ArrayList<>();
 
-        progressDialog = new ProgressDialog(ContentListPage.this);
-        progressDialog.setTitle("Updating Data");
-        progressDialog.setMessage("Please Wait...");
-        progressDialog.setCancelable(false);
-        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
 
         try {
             setSupportActionBar(toolbar);
@@ -78,20 +77,22 @@ public class ContentListPage extends AppCompatActivity {
             e.printStackTrace();
         }
 
+        CommonLogic.changeActionBarAndStatusBarColor(ContentListPage.this, getColor(R.color.white), getColor(R.color.white));
+
 
 // Set adapter
         itemAdapter = new ContentItemAdapter(ContentListPage.this, list);
 
-// Calculate number of columns based on screen width
+/*// Calculate number of columns based on screen width
         DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
         float screenWidthPx = displayMetrics.widthPixels;
         float itemWidthPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 120, displayMetrics);
         int numColumns = (int) (screenWidthPx / itemWidthPx);
 
-        if (numColumns < 1) numColumns = 1; // safety check
+        if (numColumns < 1) numColumns = 1; // safety check*/
 
 // Set up layout manager
-        GridLayoutManager layoutManager = new GridLayoutManager(this, numColumns);
+        GridLayoutManager layoutManager = new GridLayoutManager(this, 4);
         binding.contentRecyclerViewHome.setLayoutManager(layoutManager);
         binding.contentRecyclerViewHome.setAdapter(itemAdapter);
 
@@ -100,7 +101,7 @@ public class ContentListPage extends AppCompatActivity {
         nearByItemAdapter = new ContentItemAdapter(ContentListPage.this, nearByList);
 
 // Set up layout manager
-        GridLayoutManager gridLayoutManager = new GridLayoutManager(this, numColumns);
+        GridLayoutManager gridLayoutManager = new GridLayoutManager(this, 4);
         binding.nearByContentRecyclerView.setLayoutManager(gridLayoutManager);
         binding.nearByContentRecyclerView.setAdapter(nearByItemAdapter);
 
@@ -122,7 +123,7 @@ public class ContentListPage extends AppCompatActivity {
     public void getContentList() {
         list.clear();
         nearByList.clear();
-        BaseUrl.showProgressDialog(progressDialog);
+        showProgress(binding.progressBar);
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_services", "get_services");
@@ -135,8 +136,6 @@ public class ContentListPage extends AppCompatActivity {
             public void onResponse(JSONObject response) {
                 Log.d(TAG, response.toString());
                 try {
-                    BaseUrl.hideProgressDialog(progressDialog);
-
                     if (response.has("service_banner") && response.has("service_banner_status")
                             && response.getString("service_banner_status").equalsIgnoreCase("1")) {
                         Log.d(TAG, "banner: " + BaseUrl.BASE_URL + response.getString("service_banner"));
@@ -202,9 +201,10 @@ public class ContentListPage extends AppCompatActivity {
                     } else {
                         setContent(false);
                     }
+                    hideProgress(binding.progressBar);
                 } catch (JSONException e) {
                     setContent(false);
-                    BaseUrl.hideProgressDialog(progressDialog);
+                    hideProgress(binding.progressBar);
                     e.printStackTrace();
                 }
             }
@@ -215,7 +215,7 @@ public class ContentListPage extends AppCompatActivity {
                 setContent(false);
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
-                BaseUrl.hideProgressDialog(progressDialog);
+                hideProgress(binding.progressBar);
                /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                     Constant.showToast(activity, getResources().getString(R.string.connection_time_out), 1);
                 }*/
@@ -227,6 +227,27 @@ public class ContentListPage extends AppCompatActivity {
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    public void hideProgress(ProgressBar progressBar) {
+        if (progressBar.getVisibility() == View.VISIBLE) {
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    progressBar.setVisibility(View.GONE);
+                    binding.mainLayout.setVisibility(View.VISIBLE);
+                } catch (Exception e) {
+                    Log.d("BaseUrlData", "hideProgressDialog Error:- " + e.getMessage());
+                }
+            }, 1000); // 2-second delay
+
+        }
+    }
+
+    public void showProgress(ProgressBar progressBar) {
+        if (progressBar.getVisibility() != View.VISIBLE) {
+            progressBar.setVisibility(View.VISIBLE);
+        }
+        binding.mainLayout.setVisibility(View.GONE);
     }
 
     private void setContent(boolean showData) {

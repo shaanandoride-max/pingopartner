@@ -107,7 +107,7 @@ public class PostBookingDetail extends BaseActivity {
     private LinearLayout booking_driver_lyt;
     private LinearLayout passEditActionLayout;
 
-    private LinearLayout vendor_contact_details, booking_parking_lyt;
+    private LinearLayout vendor_contact_details, booking_parking_lyt, llprice;
 
     private TextView booking_parking;
 
@@ -162,6 +162,7 @@ public class PostBookingDetail extends BaseActivity {
         this.accepted_vendor_details = findViewById(R.id.accepted_vendor_details);
         this.vendor_contact_details = findViewById(R.id.contact_details);
 
+        this.llprice = findViewById(R.id.llprice);
         this.booking_parking_lyt = findViewById(R.id.booking_parking_lyt);
         this.booking_parking = findViewById(R.id.booking_parking);
         this.call_customer = findViewById(R.id.call_customer);
@@ -293,9 +294,6 @@ public class PostBookingDetail extends BaseActivity {
             error.printStackTrace();
             VolleyLog.d(TAG, "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
@@ -342,9 +340,6 @@ public class PostBookingDetail extends BaseActivity {
             error.printStackTrace();
             VolleyLog.d(TAG, "Error: " + error.getMessage());
             hideProgressDialog();
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
@@ -481,9 +476,6 @@ public class PostBookingDetail extends BaseActivity {
             BaseUrl.hideProgressDialog(progressDialog);
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
@@ -496,7 +488,7 @@ public class PostBookingDetail extends BaseActivity {
     @SuppressLint("SetTextI18n")
     private void setdata(BookingModel bookingModel) {
         if (booking_id != null) {
-            bookingId.setText("Booking id: " + pickupdate + booking_id);
+            bookingId.setText("ID: " + pickupdate + booking_id);
         } else {
             bookingId.setText("No Booking Id");
         }
@@ -632,7 +624,7 @@ public class PostBookingDetail extends BaseActivity {
                 booking_admin_commision.setText(bookingModel.getAdmin_commission());
             }
         } else {
-//            llPrice.setVisibility(View.GONE);
+            llprice.setVisibility(View.GONE);
             findViewById(R.id.accept_btn).setVisibility(View.GONE);
             try {
                 findViewById(R.id.tvVendorPrice).setVisibility(View.GONE);
@@ -916,9 +908,6 @@ public class PostBookingDetail extends BaseActivity {
             error.printStackTrace();
             VolleyLog.d("POST_BOOKING_PASS_TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(PostBookingDetail.this, getResources().getString(R.string.connection_time_out), 1);
-            }
         })).setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 20,
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
@@ -972,9 +961,6 @@ public class PostBookingDetail extends BaseActivity {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1036,9 +1022,6 @@ public class PostBookingDetail extends BaseActivity {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1151,9 +1134,6 @@ public class PostBookingDetail extends BaseActivity {
                 error.printStackTrace();
                 VolleyLog.d("TAG", "Error: " + error.getMessage());
                 BaseUrl.hideProgressDialog(progressDialog);
-                if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                    Constant.showToast(context, context.getResources().getString(R.string.connection_time_out), 1);
-                }
             }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1282,9 +1262,6 @@ public class PostBookingDetail extends BaseActivity {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
@@ -1329,9 +1306,6 @@ public class PostBookingDetail extends BaseActivity {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
-            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
-                Constant.showToast(context, getResources().getString(R.string.connection_time_out), 1);
-            }
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
                 1000 * 30,
