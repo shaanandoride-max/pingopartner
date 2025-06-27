@@ -461,26 +461,26 @@ public class HomeFragment extends Fragment {
 
                     int profileCompleteFieldCount = 0;
                     // set basic details filed complete count
-                    String profileFieldCount = "/4";
+                    String profileFieldCount = "/2";
 
                     if (BaseUrl.checkProfileStages(getContext(), "1")){
                         profileCompleteFieldCount ++;
                     }
 
-                    if (BaseUrl.checkProfileStages(getContext(), "2")){
+                    /*if (BaseUrl.checkProfileStages(getContext(), "2")){
                         profileCompleteFieldCount ++;
                     }
 
                     if (BaseUrl.checkProfileStages(getContext(), "3")){
                         profileCompleteFieldCount ++;
-                    }
+                    }*/
 
                     if (BaseUrl.checkProfileStages(getContext(), "4")){
                         profileCompleteFieldCount ++;
                     }
 
 
-                    if (profileCompleteFieldCount != 4){
+                    if (profileCompleteFieldCount != 2){
                         // Get current layout params and cast to LinearLayout.LayoutParams
                         LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) profileProgress.getLayoutParams();
 
@@ -504,11 +504,11 @@ public class HomeFragment extends Fragment {
                     profileProgressStagesCard.setOnClickListener(view -> {
                         if (!BaseUrl.checkProfileStages(getContext(), "1")){
                             BaseUrl.nextPage(getActivity(), ProfileActivity.class);
-                        }else if (!BaseUrl.checkProfileStages(getContext(), "2")){
+                        }/*else if (!BaseUrl.checkProfileStages(getContext(), "2")){
                             BaseUrl.nextPage(getActivity(), CompanyDetails.class);
                         }else if (!BaseUrl.checkProfileStages(getContext(), "3")){
                             BaseUrl.nextPage(getActivity(), BankDetailsPage.class);
-                        }else if (!BaseUrl.checkProfileStages(getContext(), "4")){
+                        }*/else if (!BaseUrl.checkProfileStages(getContext(), "4")){
                             BaseUrl.nextPage(getActivity(), UserDocumentPage.class);
                         }
                     });

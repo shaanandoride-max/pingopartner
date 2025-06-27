@@ -562,7 +562,7 @@
                                         android:layout_height="wrap_content"
                                         android:background="@color/grey"
                                         android:orientation="horizontal"
-                                        android:weightSum="4">
+                                        android:weightSum="2">
 
                                         <FrameLayout
                                             android:id="@+id/profileProgress"
