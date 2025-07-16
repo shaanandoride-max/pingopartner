@@ -252,6 +252,7 @@ public class MultiLanguageApp extends OpenAds {
                         "  condition: "+!notificationType.equalsIgnoreCase("notification"));
                 if (!notificationType.equalsIgnoreCase("notification")) {
                     bookingId = result.getNotification().getAdditionalData().getString("booking_id");
+                    Log.d(TAG, "bookingId: " + bookingId);
                     if (notificationType.equalsIgnoreCase("chat")) {
                         receiverId = result.getNotification().getAdditionalData().getString("reciver_id");
                         receiverName = result.getNotification().getAdditionalData().getString("reciver_name");
@@ -292,8 +293,14 @@ public class MultiLanguageApp extends OpenAds {
 
             Constant.setString(this, Session.NOTIFICATION_TYPE, notificationType);
             // Pass data to indicate that the notification fragment should be opened
-            if (notificationType.equalsIgnoreCase("leads")) {
-                intent.putExtra("open_notification", "leads");
+            if (notificationType.equalsIgnoreCase("leads") ||
+                    notificationType.equalsIgnoreCase("bookings")) {
+                if (notificationType.equalsIgnoreCase("leads")) {
+                    intent.putExtra("open_notification", "leads");
+                }
+                if (notificationType.equalsIgnoreCase("bookings")) {
+                    intent.putExtra("open_notification", "bookings");
+                }
                 intent.putExtra("bookingId", bookingId);
             } else if (notificationType.equalsIgnoreCase("chat")) {
                 intent.putExtra("open_notification", "chat");

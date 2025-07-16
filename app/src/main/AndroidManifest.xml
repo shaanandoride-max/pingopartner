@@ -52,6 +52,9 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
         <activity
+            android:name=".activity.MSMEApplyPage"
+            android:exported="false" />
+        <activity
             android:name=".activity.NearPlaces"
             android:exported="false" />
         <activity

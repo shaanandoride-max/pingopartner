@@ -99,7 +99,7 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
                 holder.senderMessage.setText(chatItem.getMsg() + " : " + chatItem.getAssign_price());
 
                 if (bookingModel == null || !bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
-                    holder.senderMessage.setText(chatItem.getMsg() +" Paid "+ " : " + chatItem.getAssign_price());
+                    holder.senderMessage.setText(chatItem.getMsg() +"\nPaid "+ " : " + chatItem.getAssign_commission());
                     if (bookingModel.getVendor_name() != null && !bookingModel.getVendor_name().isEmpty() && !bookingModel.getVendor_name().equalsIgnoreCase("null")) {
                         holder.senderPaidText.setVisibility(View.VISIBLE);
                         holder.senderPaidText.setText("Booking posted by: " + bookingModel.getVendor_name());
@@ -155,9 +155,9 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
 
 
             if (!chatItem.getAssign_price().isEmpty() && !chatItem.getAssign_price().equalsIgnoreCase("0")) {
-                holder.receiverMessage.setText(chatItem.getMsg() + " : " + chatItem.getAssign_price());
+                holder.receiverMessage.setText(chatItem.getMsg());
                 if (bookingModel == null || !bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
-                    holder.receiverMessage.setText(chatItem.getMsg() +" Paid "+ " : " + chatItem.getAssign_price());
+                    holder.receiverMessage.setText(chatItem.getMsg() +"\nPaid "+ " : " + chatItem.getAssign_commission());
                     holder.payButton.setVisibility(View.GONE);
                     if (bookingModel != null && bookingModel.getVendor_id().equalsIgnoreCase(Constant.getString(context, Session.VENDOR_ID))
                             && bookingModel.getFull_name() != null && !bookingModel.getFull_name().isEmpty() && !bookingModel.getFull_name().equalsIgnoreCase("null")){

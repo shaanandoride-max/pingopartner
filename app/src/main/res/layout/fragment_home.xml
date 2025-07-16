@@ -732,13 +732,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:background="@drawable/radiogroup_bg"
+                        android:backgroundTint="@color/transparent"
                         android:fadingEdge="vertical"
                         android:gravity="center"
                         android:orientation="horizontal"
                         android:visibility="visible">
 
                         <RadioButton
-                            android:id="@+id/allBooking"
+                            android:id="@+id/all"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
@@ -748,22 +749,38 @@
                             android:fontFamily="@font/roboto_slab_bold"
                             android:gravity="center"
                             android:maxLines="1"
-                            android:text="All Bookings"
+                            android:text="All"
                             android:textColor="@color/radiobuttoncolor2"
                             android:textSize="14sp" />
 
                         <RadioButton
-                            android:id="@+id/leadsBooking"
+                            android:id="@+id/leads"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginHorizontal="10dp"
+                            android:background="@drawable/rb_leads_bg_path_unselected"
+                            android:button="@android:color/transparent"
+                            android:fontFamily="@font/roboto_slab_bold"
+                            android:gravity="center"
+                            android:maxLines="1"
+                            android:text="Leads"
+                            android:textColor="@color/radiobuttoncolor2"
+                            android:textSize="14sp" />
+
+                        <RadioButton
+                            android:id="@+id/bookings"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:button="@android:color/transparent"
                             android:buttonTint="@color/colorPrimaryDark"
+                            android:background="@drawable/rb_bg_urgent_unselected"
                             android:checked="false"
                             android:fontFamily="@font/roboto_slab_bold"
                             android:gravity="center"
                             android:maxLines="1"
-                            android:text="Leads Bookings"
+                            android:text="Bookings"
                             android:textColor="@color/radiobuttoncolor2"
                             android:textSize="14sp" />
 

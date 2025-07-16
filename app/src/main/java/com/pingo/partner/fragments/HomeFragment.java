@@ -109,7 +109,7 @@ public class HomeFragment extends Fragment {
 
     RadioGroup radio;
 
-    RadioButton allBooking, leadsBooking;
+    RadioButton all, leads, Bookings;
     int selectedTab = 0;
 
     ImageView postBookingButtonImage, freeVehicleButtonImage, memberShipButtonImage, temp,
@@ -171,8 +171,9 @@ public class HomeFragment extends Fragment {
         cabDriverButtonImage = view.findViewById(R.id.cabDriverButtonImage);
         InvoiceButtonImage = view.findViewById(R.id.InvoiceButtonImage);
         forSaleButtonImage = view.findViewById(R.id.forSaleButtonImage);
-        allBooking = view.findViewById(R.id.allBooking);
-        leadsBooking = view.findViewById(R.id.leadsBooking);
+        all = view.findViewById(R.id.all);
+        leads = view.findViewById(R.id.leads);
+        Bookings = view.findViewById(R.id.bookings);
         profileProgressStagesCard = view.findViewById(R.id.profileProgressStagesCard);
         CDProgressStagesCard = view.findViewById(R.id.CDProgressStagesCard);
         closeProfileStagesBtn = view.findViewById(R.id.closeProfileStagesBtn);
@@ -205,7 +206,7 @@ public class HomeFragment extends Fragment {
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
 
-                changeDataSet(checkedId != R.id.allBooking);
+                changeDataSet(checkedId);
 
                 /*if (progressBar.getVisibility() != View.VISIBLE) {
                     progressBar.setVisibility(View.VISIBLE);
@@ -396,9 +397,12 @@ public class HomeFragment extends Fragment {
 //            setHomeIcons();
             HomeFragment.this.GetSlider(view);
             if (selectedTab == 0) {
-                getOtherAppsUrlLiat(false);
+                getLeadsBookingList(true);
+            }
+            if (selectedTab == 1) {
+                getLeadsBookingList(false);
             } else {
-                getLeadsBookingList(notificationBookingId);
+                getOtherAppsUrlLiat(false, false);
             }
         });
 
@@ -407,12 +411,12 @@ public class HomeFragment extends Fragment {
         }
         setHomeIcons();
         GetSlider(view);
-        getOtherAppsUrlLiat(true);
+        getLeadsBookingList(true);
         setProfileStages();
         return view;
     }
 
-    private void changeDataSet(boolean isLeads){
+    private void changeDataSet(int checkedId) {
         listLayout.setVisibility(View.GONE);
         pendingText.setVisibility(View.GONE);
         if (progressBar.getVisibility() != View.VISIBLE) {
@@ -420,20 +424,33 @@ public class HomeFragment extends Fragment {
         }
 //                BaseUrl.hideKeyboard(requireContext(), view);
 
-        if (!isLeads) {
-            allBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
-            allBooking.setTextColor(getResources().getColor(R.color.white));
-            leadsBooking.setBackground(null);
-            leadsBooking.setTextColor(getResources().getColor(R.color.black));
+        if (checkedId == R.id.all) {
+            all.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
+            all.setTextColor(getResources().getColor(R.color.white));
+            leads.setBackground(requireActivity().getDrawable(R.drawable.rb_leads_bg_path_unselected));
+            leads.setTextColor(getResources().getColor(R.color.black));
+            Bookings.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_unselected));
+            Bookings.setTextColor(getResources().getColor(R.color.black));
             selectedTab = 0;
-            getOtherAppsUrlLiat(false);
-        } else {
-            leadsBooking.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
-            leadsBooking.setTextColor(getResources().getColor(R.color.white));
-            allBooking.setBackground(null);
-            allBooking.setTextColor(getResources().getColor(R.color.black));
+            getLeadsBookingList(true);
+        } else if (checkedId == R.id.leads) {
+            all.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_unselected));
+            all.setTextColor(getResources().getColor(R.color.black));
+            leads.setBackground(requireActivity().getDrawable(R.drawable.rb_leads_bg_path_selected));
+            leads.setTextColor(getResources().getColor(R.color.white));
+            Bookings.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_unselected));
+            Bookings.setTextColor(getResources().getColor(R.color.black));
             selectedTab = 1;
-            getLeadsBookingList(notificationBookingId);
+            getLeadsBookingList(false);
+        } else {
+            all.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_unselected));
+            all.setTextColor(getResources().getColor(R.color.black));
+            leads.setBackground(requireActivity().getDrawable(R.drawable.rb_leads_bg_path_unselected));
+            leads.setTextColor(getResources().getColor(R.color.black));
+            Bookings.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
+            Bookings.setTextColor(getResources().getColor(R.color.white));
+            selectedTab = 2;
+            getOtherAppsUrlLiat(false, false);
         }
     }
 
@@ -442,17 +459,17 @@ public class HomeFragment extends Fragment {
         if (selectedTab == 0) {
             getBookingList(Constant.getString(activity, Session.VENDOR_ID), false);
         } else {
-            getLeadsBookingList(notificationBookingId);
+            getLeadsBookingList(false);
         }
     }
 
 
     @SuppressLint("SetTextI18n")
-    private void setProfileStages(){
+    private void setProfileStages() {
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_profile_complete_status", "get_profile_complete_status");
-        Log.d(TAG, "setProfileStages params: "+params);
+        Log.d(TAG, "setProfileStages params: " + params);
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.APP_SETTINGS, params, response -> {
             Log.d(TAG, "setProfileStages response: " + response.toString());
@@ -463,8 +480,8 @@ public class HomeFragment extends Fragment {
                     // set basic details filed complete count
                     String profileFieldCount = "/2";
 
-                    if (BaseUrl.checkProfileStages(getContext(), "1")){
-                        profileCompleteFieldCount ++;
+                    if (BaseUrl.checkProfileStages(getContext(), "1")) {
+                        profileCompleteFieldCount++;
                     }
 
                     /*if (BaseUrl.checkProfileStages(getContext(), "2")){
@@ -475,12 +492,12 @@ public class HomeFragment extends Fragment {
                         profileCompleteFieldCount ++;
                     }*/
 
-                    if (BaseUrl.checkProfileStages(getContext(), "4")){
-                        profileCompleteFieldCount ++;
+                    if (BaseUrl.checkProfileStages(getContext(), "4")) {
+                        profileCompleteFieldCount++;
                     }
 
 
-                    if (profileCompleteFieldCount != 2){
+                    if (profileCompleteFieldCount != 2) {
                         // Get current layout params and cast to LinearLayout.LayoutParams
                         LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) profileProgress.getLayoutParams();
 
@@ -490,9 +507,9 @@ public class HomeFragment extends Fragment {
 // Re-apply the updated layout params
                         profileProgress.setLayoutParams(layoutParams);
 
-                        profileSteps.setText(profileCompleteFieldCount+profileFieldCount);
+                        profileSteps.setText(profileCompleteFieldCount + profileFieldCount);
                         profileProgressStagesCard.setVisibility(View.VISIBLE);
-                    }else {
+                    } else {
                         checkCabList(Constant.getString(activity, Session.VENDOR_ID));
                         profileProgressStagesCard.setVisibility(View.GONE);
                     }
@@ -502,13 +519,13 @@ public class HomeFragment extends Fragment {
                     });
 
                     profileProgressStagesCard.setOnClickListener(view -> {
-                        if (!BaseUrl.checkProfileStages(getContext(), "1")){
+                        if (!BaseUrl.checkProfileStages(getContext(), "1")) {
                             BaseUrl.nextPage(getActivity(), ProfileActivity.class);
                         }/*else if (!BaseUrl.checkProfileStages(getContext(), "2")){
                             BaseUrl.nextPage(getActivity(), CompanyDetails.class);
                         }else if (!BaseUrl.checkProfileStages(getContext(), "3")){
                             BaseUrl.nextPage(getActivity(), BankDetailsPage.class);
-                        }*/else if (!BaseUrl.checkProfileStages(getContext(), "4")){
+                        }*/ else if (!BaseUrl.checkProfileStages(getContext(), "4")) {
                             BaseUrl.nextPage(getActivity(), UserDocumentPage.class);
                         }
                     });
@@ -534,8 +551,8 @@ public class HomeFragment extends Fragment {
     }
 
     @SuppressLint("SetTextI18n")
-    private void setCabDriverCard(int CDCompleteCount){
-        if (CDCompleteCount != 2){
+    private void setCabDriverCard(int CDCompleteCount) {
+        if (CDCompleteCount != 2) {
             // Get current layout params and cast to LinearLayout.LayoutParams
             LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) CDProgress.getLayoutParams();
 
@@ -545,9 +562,9 @@ public class HomeFragment extends Fragment {
 // Re-apply the updated layout params
             CDProgress.setLayoutParams(layoutParams);
 
-            CDSteps.setText(CDCompleteCount+"/2");
+            CDSteps.setText(CDCompleteCount + "/2");
             CDProgressStagesCard.setVisibility(View.VISIBLE);
-        }else CDProgressStagesCard.setVisibility(View.GONE);
+        } else CDProgressStagesCard.setVisibility(View.GONE);
 
         closeCDStagesBtn.setOnClickListener(view -> {
             CDProgressStagesCard.setVisibility(View.GONE);
@@ -576,8 +593,11 @@ public class HomeFragment extends Fragment {
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
 
-                    if (jsonArray.length()>0){checkDriverData(Constant.getString(activity, Session.VENDOR_ID));}
-                    else {setCabDriverCard(0);}
+                    if (jsonArray.length() > 0) {
+                        checkDriverData(Constant.getString(activity, Session.VENDOR_ID));
+                    } else {
+                        setCabDriverCard(0);
+                    }
 
                 } else {
                     setCabDriverCard(0);
@@ -612,10 +632,11 @@ public class HomeFragment extends Fragment {
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
-                    if (jsonArray.length()>0){
+                    if (jsonArray.length() > 0) {
                         setCabDriverCard(2);
+                    } else {
+                        setCabDriverCard(1);
                     }
-                    else {setCabDriverCard(1);}
                 } else {
                     setCabDriverCard(1);
                 }
@@ -714,7 +735,8 @@ public class HomeFragment extends Fragment {
 
                             mPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
                                 @Override
-                                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {}
+                                public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                                }
 
                                 @Override
                                 public void onPageSelected(int position) {
@@ -724,7 +746,8 @@ public class HomeFragment extends Fragment {
                                 }
 
                                 @Override
-                                public void onPageScrollStateChanged(int state) {}
+                                public void onPageScrollStateChanged(int state) {
+                                }
                             });
                         }
 
@@ -746,7 +769,6 @@ public class HomeFragment extends Fragment {
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq);
     }
-
 
 
     @SuppressLint("NotifyDataSetChanged")
@@ -786,12 +808,12 @@ public class HomeFragment extends Fragment {
                         }
                     }
 
-                    Log.d(TAG, "changeToLead : " + changeToLead + " temp size: "+temp.isEmpty());
+                    Log.d(TAG, "changeToLead : " + changeToLead + " temp size: " + temp.isEmpty());
 
-                    if (changeToLead && temp.isEmpty()){
-                        changeDataSet(true);
+                    if (changeToLead && temp.isEmpty()) {
+                        changeDataSet(R.id.leads);
                         return;
-                    }else {
+                    } else {
                         bookingModels.addAll(temp);
                     }
 
@@ -839,33 +861,31 @@ public class HomeFragment extends Fragment {
                             return;
                         }*/
                     }
-                }else {
+                } else {
                     if (changeToLead) {
-                        changeDataSet(true);
+                        changeDataSet(R.id.leads);
                         return;
                     }
                 }
 
                 if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
-                    setListAdapter();
+                    setListAdapter(false);
                 }
             } catch (JSONException e) {
                 if (changeToLead) {
-                    changeDataSet(true);
+                    changeDataSet(R.id.leads);
                     return;
-                }
-                else {
-                    setListAdapter();
+                } else {
+                    setListAdapter(false);
                 }
                 e.printStackTrace();
             }
         }, error -> {
             if (changeToLead) {
-                changeDataSet(true);
+                changeDataSet(R.id.leads);
                 return;
-            }
-            else {
-                setListAdapter();
+            } else {
+                setListAdapter(false);
             }
             error.printStackTrace();
             if (refreshLayout != null) {
@@ -973,10 +993,14 @@ public class HomeFragment extends Fragment {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    private void getOtherAppsUrlLiat(boolean changeToLeads) {
+    @SuppressLint("NotifyDataSetChanged")
+    private void getOtherAppsUrlLiat(boolean changeToLeads, boolean isAll) {
         listLayout.setVisibility(View.GONE);
-        bookingModels.clear();
-        listCount = 0;
+        if (!isAll) {
+            bookingModels.clear();
+            listCount = 0;
+        }
+
         bookingAdapter.notifyDataSetChanged();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
@@ -1111,7 +1135,7 @@ public class HomeFragment extends Fragment {
     }
 
     @SuppressLint("NotifyDataSetChanged")
-    private void getLeadsBookingList(String id) {
+    private void getLeadsBookingList(boolean isAll) {
         listLayout.setVisibility(View.GONE);
 //        BaseUrl.showProgressDialog(progressDialog);
         bookingModels.clear();
@@ -1153,22 +1177,22 @@ public class HomeFragment extends Fragment {
                         model.setLongitude_to(leadJson.getString("long_to"));
 
 
-                        if (!id.isEmpty() && id.equalsIgnoreCase(leadJson.getString("id"))) {
-                            Log.d(TAG, "LeadsNewBookingId: " + "id:- " + leadJson.getString("id") + " notificationBookingId:- " + id);
+                        if (!notificationBookingId.isEmpty() && notificationBookingId.equalsIgnoreCase(leadJson.getString("id"))) {
+                            Log.d(TAG, "LeadsNewBookingId: " + "id:- " + leadJson.getString("id") + " notificationBookingId:- " + notificationBookingId);
                             Log.d(TAG, "LeadsNewBookingId: " + "Received data: " + " id:- " + model.getId() + " pickup_address:- " +
                                     model.getBooking_from() + " drop_address:- " + model.getBooking_to() + " message:- " + model.getMessage());
                             Intent serviceIntent = new Intent(getContext(), LeadsBookingDetail.class);
                             serviceIntent.putExtra("bookingData", model);
                             activity.startActivity(serviceIntent);
+                            notificationBookingId = "";
                             return;
                         }
 
                         model.setBookingOwnerType("Leads");
 
-                        if (model.getStatus().equalsIgnoreCase("1")){
+                        if (model.getStatus().equalsIgnoreCase("1")) {
                             leadsBookedBookingModels.add(model);
-                        }
-                        else {
+                        } else {
                             bookingModels.add(model);
                         }
 
@@ -1218,24 +1242,31 @@ public class HomeFragment extends Fragment {
                     bookingModels.addAll(leadsBookedBookingModels);
 
                     if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
-                        setListAdapter();
+                        setListAdapter(isAll);
                     }
                     // Now you can use the leadBookings ArrayList as needed
                     // For example, you can notify an adapter or update the UI
 
                 } else {
-                    setListAdapter();
+                    setListAdapter(isAll);
                     Log.e(TAG, "Status is false: " + response.getString("msg"));
                 }
 
             } catch (JSONException e) {
-                setListAdapter();
+                setListAdapter(isAll);
                 e.printStackTrace();
                 Log.e(TAG, "JSON Parsing error: " + e.getMessage());
             }
+
+            if (isAll) {
+                getOtherAppsUrlLiat(false, isAll);
+            }
         }, error -> {
-            setListAdapter();
+            setListAdapter(isAll);
             error.printStackTrace();
+            if (isAll) {
+                getOtherAppsUrlLiat(false, isAll);
+            }
             Log.d(TAG, "Volley Error: " + error.getMessage());
            /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
@@ -1252,26 +1283,28 @@ public class HomeFragment extends Fragment {
     }
 
     @SuppressLint("NotifyDataSetChanged")
-    public void setListAdapter() {
-        if (refreshLayout != null) {
-            refreshLayout.setRefreshing(false);
-        }
+    public void setListAdapter(boolean isAll) {
+        if (!isAll) {
+            if (refreshLayout != null) {
+                refreshLayout.setRefreshing(false);
+            }
 
-        if (progressBar.getVisibility() == View.VISIBLE) {
-            progressBar.setVisibility(View.GONE);
-        }
+            if (progressBar.getVisibility() == View.VISIBLE) {
+                progressBar.setVisibility(View.GONE);
+            }
 
-        listCount = bookingModels.size();
-        bookingAdapter.notifyDataSetChanged();
+            listCount = bookingModels.size();
+            bookingAdapter.notifyDataSetChanged();
 
-        if (bookingModels.isEmpty()) {
-            pendingText.setVisibility(View.VISIBLE);
-            listLayout.setVisibility(View.GONE);
-        } else {
-            pendingText.setVisibility(View.GONE);
-            listLayout.setVisibility(View.VISIBLE);
+            if (bookingModels.isEmpty()) {
+                pendingText.setVisibility(View.VISIBLE);
+                listLayout.setVisibility(View.GONE);
+            } else {
+                pendingText.setVisibility(View.GONE);
+                listLayout.setVisibility(View.VISIBLE);
+            }
+            BaseUrl.hideProgressDialog(progressDialog);
         }
-        BaseUrl.hideProgressDialog(progressDialog);
     }
 
     public void setHomeIcons() {

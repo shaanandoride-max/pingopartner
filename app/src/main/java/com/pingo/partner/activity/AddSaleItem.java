@@ -547,7 +547,7 @@ public class AddSaleItem extends AppCompatActivity implements ForSaleImageAdapte
     }
 
     public String getImagePath() {
-        return imgPath;
+        return  imgPath;
     }
 
     public Bitmap decodeFile(String path) {

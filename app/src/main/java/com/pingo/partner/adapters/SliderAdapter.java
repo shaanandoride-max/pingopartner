@@ -34,6 +34,7 @@ import com.pingo.partner.activity.GSTApplyPage;
 import com.pingo.partner.activity.InsuranceFormPage;
 import com.pingo.partner.activity.InvoiceActivity;
 import com.pingo.partner.activity.LoanFormPage;
+import com.pingo.partner.activity.MSMEApplyPage;
 import com.pingo.partner.activity.Membership;
 import com.pingo.partner.activity.WebViewActivity;
 import com.pingo.partner.activity.postbookings.PostNewRide;
@@ -211,9 +212,11 @@ public class SliderAdapter extends PagerAdapter {
             aClass = InsuranceFormPage.class;
         }else if (type.equalsIgnoreCase("8")){
             aClass = GSTApplyPage.class;
-        }else if (type.equalsIgnoreCase("9")){
+        } else if (type.equalsIgnoreCase("9")){
 //            itonary
 //            aClass = GSTApplyPage.class;
+        }else if (type.equalsIgnoreCase("10")) {
+            aClass = MSMEApplyPage.class;
         }
         return aClass;
     }

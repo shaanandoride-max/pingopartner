@@ -86,7 +86,7 @@ public class BookingDetail extends BaseActivity {
     private final static int MY_PERMISSIONS_REQUEST_CALL_PHONE = 23;
     private final List<CabListModel> cab_type_list = new ArrayList<>();
     private final List<DriverList> driverLists = new ArrayList<>();
-    String pickupdate, booking_id, booking_type, driverId, cabId, cabType;
+    String booking_id, booking_type, driverId, cabId, cabType;
     private ProgressDialog progressDialog;
     private Context context;
     private TextView booking_track_status;
@@ -261,7 +261,6 @@ public class BookingDetail extends BaseActivity {
         }
 
         booking_id = intent.getStringExtra("booking_id");
-        pickupdate = intent.getStringExtra("pickupdate");
         booking_type = intent.getStringExtra("booking_type");
         getBookingList(booking_id, true);
         setupview();
@@ -444,75 +443,20 @@ public class BookingDetail extends BaseActivity {
                     JSONArray jsonArray = response.getJSONArray("0");
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
-                        if (jsonObject.getString("id").equals(booking_id)) {
-                            Log.d(TAG, jsonObject.toString());
-//                            BookingModel model = new BookingModel();
-                            BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
+                        Log.d(TAG, jsonObject.toString());
+                        BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
 
-//                            model.setId(jsonObject.getString("id"));
-//                            model.setStatus(jsonObject.getString("status"));
-//                            model.setBooking_from(jsonObject.getString("booking_from"));
-//                            model.setBooking_to(jsonObject.getString("booking_to"));
-//                            model.setPickup_date(jsonObject.getString("pickup_date"));
-//                            model.setPickup_time(jsonObject.getString("pickup_time"));
-//                            model.setPickup_address(jsonObject.getString("pickup_address"));
-//                            model.setPrice(jsonObject.getString("price"));
-//                            model.setCab_type(jsonObject.getString("cab_type"));
-//                            model.setTrip_type(jsonObject.getString("trip_type"));
-//                            model.setToll_tax(jsonObject.getString("toll_tax"));
-//                            model.setDriver_id(jsonObject.getString("driver_id"));
-//                            model.setDrop_date(jsonObject.getString("drop_date"));
-//                            model.setCab_id(jsonObject.getString("cab_id"));
-//                            model.setAdmin_commission(jsonObject.getString("admin_commission"));
-//                            if (jsonObject.has("accepted_vendor"))
-//                                model.setAccepted_vendor(jsonObject.getString("accepted_vendor"));
-//                            if (jsonObject.has("driver_name"))
-//                                model.setDriver_name(jsonObject.getString("driver_name"));
-//                            if (jsonObject.has("cab_no"))
-//                                model.setCab_no(jsonObject.getString("cab_no"));
-//                            if (jsonObject.has("user_contact"))
-//                                model.setContact(jsonObject.getString("user_contact"));
-//                            if (jsonObject.has("accept_time"))
-//                                model.setAccept_Time(jsonObject.getString("accept_time"));
-//                            if (jsonObject.has("booking_days"))
-//                                model.setNo_of_days(jsonObject.getString("booking_days"));
-//                            if (jsonObject.has("number_of_passenger"))
-//                                model.setNo_of_people(jsonObject.getString("number_of_passenger"));
-//                            if (jsonObject.has("booking_hrs"))
-//                                model.setBooking_hrs(jsonObject.getString("booking_hrs"));
-//                            if (jsonObject.has("distance"))
-//                                model.setDistance(jsonObject.getString("distance"));
-//                            model.setTax(jsonObject.getString("tax"));
-//                            if (jsonObject.has("cab_image"))
-//                                model.setCab_img(jsonObject.getString("cab_image"));
-//                            if (jsonObject.has("luggage"))
-//                                model.setLuggage(jsonObject.getString("luggage"));
-//                            if (jsonObject.has("remark"))
-//                                model.setRemark(jsonObject.getString("remark"));
-//                            if (jsonObject.has("night_charge"))
-//                                model.setNight_charge(jsonObject.getString("night_charge"));
-//                            if (jsonObject.has("parking"))
-//                                model.setParking(jsonObject.getString("parking"));
-//                            if (jsonObject.has("extra_price"))
-//                                model.setExtra_price(jsonObject.getString("extra_price"));
-//                            if (jsonObject.has("customer_contact"))
-//                                model.setCustomer_contact(jsonObject.getString("customer_contact"));
-//                            Log.e("jsonObject12", "onSuccess: " + jsonObject.toString());
-//                            Log.e("jsonObject12", "onSuccess: " + jsonObject.getString("id"));
-//                            Log.e("TAGxyz123", "onSuccess: " + model.getDriver_name());
-
-                            if (isReset) {
-                                Log.d(TAG, "getBookingListData reset");
-                                bookingModel = model;
-                                setdata(model);
-                            } else {
+                        if (isReset) {
+                            Log.d(TAG, "getBookingListData reset");
+                            bookingModel = model;
+                            setdata(model);
+                        } else {
+                            Log.d(TAG, "getBookingListData check to reset");
+                            if ((bookingModel != null && !bookingModel.getStatus().equalsIgnoreCase(model.getStatus())) ||
+                                    (Objects.requireNonNull(bookingModel).getPicked() != null && !bookingModel.getPicked().equalsIgnoreCase(model.getPicked()))) {
                                 Log.d(TAG, "getBookingListData check to reset");
-                                if ((bookingModel != null && !bookingModel.getStatus().equalsIgnoreCase(model.getStatus())) ||
-                                        (Objects.requireNonNull(bookingModel).getPicked() != null && !bookingModel.getPicked().equalsIgnoreCase(model.getPicked()))) {
-                                    Log.d(TAG, "getBookingListData check to reset");
-                                    getBookingList(model.getId(), true);
+                                getBookingList(model.getId(), true);
 
-                                }
                             }
                         }
                     }
@@ -593,7 +537,7 @@ public class BookingDetail extends BaseActivity {
 //            Glide.with(context).load("http://ayancab.com/" + bookingModel.getCab_img()).into(car_img);
 //        }
         if (booking_id != null) {
-            bookingId.setText(getString(R.string.booking_id) + pickupdate + bookingModel.getId());
+            bookingId.setText(getString(R.string.booking_id) + bookingModel.getPickup_date().replace("-", "") + bookingModel.getId());
         } else {
             bookingId.setText("No Booking Id");
         }
@@ -1831,7 +1775,7 @@ public class BookingDetail extends BaseActivity {
                         public void run() {
                             Intent intent = new Intent(context, BookingDetail.class);
                             intent.putExtra("booking_id", booking_id);
-                            intent.putExtra("pickupdate", pickupdate.replace("-", ""));
+                            intent.putExtra("pickupdate", bookingModel.getPickup_date().replace("-", ""));
                             intent.putExtra("booking_type", booking_type);
                             startActivity(intent);
                             finish();
@@ -2023,7 +1967,7 @@ public class BookingDetail extends BaseActivity {
 
                         Intent intent = new Intent(context, BookingDetail.class);
                         intent.putExtra("booking_id", booking_id);
-                        intent.putExtra("pickupdate", pickupdate.replace("-", ""));
+                        intent.putExtra("pickupdate", bookingModel.getPickup_date().replace("-", ""));
                         intent.putExtra("booking_type", booking_type);
                         startActivity(intent);
                         finish();

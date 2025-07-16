@@ -970,7 +970,6 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         //To pass:
                     }
                     serviceIntent.putExtra("booking_id", bookingModel.getId());
-                    serviceIntent.putExtra("pickupdate", bookingModel.getPickup_date().replace("-", ""));
                     serviceIntent.putExtra("booking_type", bookingModel.getStatus());
                     context.startActivity(serviceIntent);
 

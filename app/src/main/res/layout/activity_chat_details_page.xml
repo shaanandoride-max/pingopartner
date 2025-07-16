@@ -514,27 +514,48 @@
 
                             <LinearLayout
                                 android:id="@+id/assign_payment_layout"
+                                android:visibility="visible"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:visibility="gone"
                                 android:orientation="vertical">
 
-                                <EditText
-                                    android:id="@+id/assignPriceEditText"
+                                <LinearLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginHorizontal="10dp"
-                                    android:layout_marginVertical="2dp"
-                                    android:background="@drawable/search_button_bg"
-                                    android:drawableStart="@drawable/ic_money"
-                                    android:drawablePadding="10dp"
-                                    android:ems="10"
-                                    android:hint="Enter your commission Amount"
-                                    android:inputType="number"
-                                    android:padding="10dp"
-                                    app:layout_constraintEnd_toEndOf="parent"
-                                    app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toTopOf="parent" />
+                                    android:orientation="horizontal">
+
+                                    <EditText
+                                        android:id="@+id/assignPriceEditText"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginHorizontal="10dp"
+                                        android:layout_marginVertical="2dp"
+                                        android:layout_weight="1"
+                                        android:background="@drawable/search_button_bg"
+                                        android:drawableStart="@drawable/ic_money"
+                                        android:drawablePadding="10dp"
+                                        android:ems="10"
+                                        android:hint="Price"
+                                        android:inputType="number"
+                                        android:padding="10dp"/>
+
+                                    <EditText
+                                        android:id="@+id/assignCommissionEditText"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginHorizontal="10dp"
+                                        android:layout_weight="1"
+                                        android:layout_marginVertical="2dp"
+                                        android:background="@drawable/search_button_bg"
+                                        android:drawableStart="@drawable/ic_money"
+                                        android:drawablePadding="10dp"
+                                        android:ems="10"
+                                        android:hint="Commission"
+                                        android:inputType="number"
+                                        android:padding="10dp"
+                                        />
+
+                                </LinearLayout>
 
                                 <com.google.android.material.button.MaterialButton
                                     android:id="@+id/assignPrice"

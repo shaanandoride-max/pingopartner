@@ -82,7 +82,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
     ActivityChatDetailsPageBinding binding;
     String TAG = "ChatDetailsPageData";
     ArrayList<ChatItemModel> chatList;
-    String senderId = "", receiverId = "", bookingId = "", admissionCommintion = "";
+    String senderId = "", receiverId = "", bookingId = "",  assignCommission = "", assignBookingAmount = "";
     private final Handler handler = new Handler();
     private Runnable runnable;
     private ProgressDialog progressDialog;
@@ -183,7 +183,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                 return;
             }
             binding.sendMessageEditText.setText("");
-            addMessage(senderId, receiverId, bookingId, message, "");
+            addMessage(senderId, receiverId, bookingId, message, "", "");
         });
 
 
@@ -191,13 +191,23 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             @Override
             public void onClick(View view) {
                 String assignPrice = binding.assignPriceEditText.getText().toString().trim();
+                String assignCommission = binding.assignCommissionEditText.getText().toString().trim();
                 if (assignPrice.isEmpty()) {
                     Toast.makeText(ChatDetailsPage.this, "Please add commission", Toast.LENGTH_SHORT).show();
                     binding.assignPriceEditText.setError("Please add amount");
                     return;
                 }
+
+                if (assignCommission.isEmpty()) {
+                    Toast.makeText(ChatDetailsPage.this, "Please add commission", Toast.LENGTH_SHORT).show();
+                    binding.assignCommissionEditText.setError("Please add amount");
+                    return;
+                }
+
                 binding.assignPriceEditText.setText("");
-                addMessage(senderId, receiverId, bookingId, "Vendor Commission", assignPrice);
+                binding.assignCommissionEditText.setText("");
+                addMessage(senderId, receiverId, bookingId, "Booking Price : " + assignPrice +
+                        "\nVendor Commission : "+assignCommission, assignPrice, assignCommission);
             }
         });
 
@@ -419,16 +429,18 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }*/
 
-    private void addMessage(String senderId, String receiverId, String bookingId, String message, String assignPrice) {
+    private void addMessage(String senderId, String receiverId, String bookingId,
+                            String message, String assignPrice, String assignCommission) {
         String tag_json_obj = "json_addMessage_req";
         Map<String, String> params = new HashMap<>();
         params.put("add_chat", "add_chat");
         params.put("sender_id", senderId);
         params.put("reciver_id", receiverId);
         params.put("booking_id", bookingId);
-        params.put("assign_price", assignPrice);
         params.put("msg", message);
-        Log.d(TAG, "Add Message params: " + params);
+        params.put("assign_price", assignPrice);
+        params.put("assign_commission", assignCommission);
+        Log.d(TAG, "addMessage params: "+ params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
                 BaseUrl.VENDOR_CHAT, params, response -> {
             try {
@@ -449,6 +461,9 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         }, error -> {
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
+            if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(ChatDetailsPage.this, getResources().getString(R.string.connection_time_out), 1);
+            }
         });
 
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
@@ -1039,7 +1054,8 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
     @Override
     public void onPayButtonClick(ChatItemModel chatItem) {
         chatItemForPayment = chatItem;
-        admissionCommintion = chatItem.getAssign_price();
+        assignBookingAmount = chatItem.getAssign_price();
+        assignCommission = chatItem.getAssign_commission();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("anything", "1");
@@ -1164,7 +1180,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
     @Override
     public void onPaymentSuccess(String s) {
         try {
-            AcceptBooking(bookingId, admissionCommintion);
+            AcceptBooking(bookingId);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -1179,7 +1195,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
         }
     }
 
-    public void AcceptBooking(final String id, final String adminCommission) {
+    public void AcceptBooking(final String id) {
         createProgressDialog();
         progressDialog.setTitle("Updating Data");
         BaseUrl.showProgressDialog(progressDialog);
@@ -1199,8 +1215,9 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                 BaseUrl.hideProgressDialog(progressDialog);
                 boolean status = response.getBoolean("status");
                 if (status) {
+                    updateBookingPrice(id, assignBookingAmount, assignCommission);
                     Constant.showToast(ChatDetailsPage.this, "Accept Successfully...", 1);
-                    int UserAmount = Integer.parseInt(Constant.getString(ChatDetailsPage.this, Session.WALLET_AMOUNT));
+                    /*int UserAmount = Integer.parseInt(Constant.getString(ChatDetailsPage.this, Session.WALLET_AMOUNT));
 //                        Log.e("TAG", "onResponse: " + UserAmount);
                     int balanceLeft = UserAmount - Integer.parseInt(adminCommission);
 //                        Log.e("TAG", "onResponse: " + balanceLeft);
@@ -1210,14 +1227,8 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
                     serviceIntent.putExtra("action", "Admin Commission Amount for booking id: " + id);
                     serviceIntent.putExtra("txn_type", "debit");
                     serviceIntent.putExtra("txn_amount", adminCommission);
-                    startService(serviceIntent);
+                    startService(serviceIntent);*/
 
-                    Intent intent = new Intent(ChatDetailsPage.this, MainActivity.class);
-                    /*intent.putExtra("booking_id", id);
-                    intent.putExtra("pickupdate", pickupdate.replace("-", ""));
-                    intent.putExtra("booking_type", booking_type);*/
-                    startActivity(intent);
-                    finish();
                 } else {
                     if (response.getString("message").equalsIgnoreCase("This Booking is Already Assign to Another Vendor")) {
                         Constant.showToast(ChatDetailsPage.this, response.getString("message"), 1);
@@ -1233,6 +1244,44 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             BaseUrl.hideProgressDialog(progressDialog);
+//            throw new RuntimeException(error);
+        });
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    public void updateBookingPrice(String bookingId, String bookingPrice, String commission) {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("booking_id", bookingId);
+        params.put("booking_amount", bookingPrice);
+        params.put("vendor_commission", commission);
+
+        Log.d(TAG, "AcceptBooking params: " + params);
+
+        CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.UPDATE_BOOKING_PRICE, params, response -> {
+            Log.d(TAG, response.toString());
+            try {
+                hideProgressDialog();
+                boolean status = response.getBoolean("status");
+                if (status) {
+                    Intent intent = new Intent(ChatDetailsPage.this, MainActivity.class);
+                    startActivity(intent);
+                    finish();
+                }
+            } catch (JSONException e) {
+                hideProgressDialog();
+                e.printStackTrace();
+            }
+        }, error -> {
+            error.printStackTrace();
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+            hideProgressDialog();
 //            throw new RuntimeException(error);
         });
         jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(

@@ -123,6 +123,8 @@ public class BaseUrl {
     public static final String VENDOR_NOTIFICATION = BASE_URL + "vendor_notification.php";
     public static final String DRIVER_LIST_API = BASE_URL + "add_driver.php";
     public static final String BOOKING_API = BASE_URL + "booking.php";
+
+    public static final String UPDATE_BOOKING_PRICE = BASE_URL + "update_booking_price.php";
     public static final String SERVICES = BASE_URL + "services.php";
     public static final String LOAN = BASE_URL + "loan.php";
     public static final String INSURANCE = BASE_URL + "insurance.php";
@@ -135,6 +137,7 @@ public class BaseUrl {
     public static final String PAYMENT_METHOD = BASE_URL + "payment_method.php";
     public static final String GST = BASE_URL + "get_gst.php";
     public static final String CREATE_GST = BASE_URL + "create_gst.php";
+    public static final String CREATE_MSME = BASE_URL + "create_msme.php";
     public static final String GET_NOTIFICATION = BASE_URL + "get_notification.php";
     public static final String GET_REFER = BASE_URL + "get_referal.php";
     public static final String POST_BOOKING = BASE_URL + "post_booking.php";
@@ -168,6 +171,7 @@ public class BaseUrl {
     public static final String Manage_city = BASE_URL + "manage_city.php";
     public static final String Leads_contact_count = BASE_URL + "leads_contact_count.php";
     public static final String Booking_contact_click_count = BASE_URL + "booking_contact_click_count.php";
+    public static final String Service_click_count = BASE_URL + "service_click_count.php";
     public static final String CONTACT_COUNT = BASE_URL + "contact_count.php";
     public static final String FAILED_TRANSACTION = BASE_URL + "failed_transaction.php";
 

@@ -630,7 +630,22 @@ public class MainActivity extends AppCompatActivity {
         try {
             if (intent != null && intent.getStringExtra("open_notification") != null) {
                 Log.d(TAG, "open_notification: " + intent.getStringExtra("open_notification"));
-                if (Objects.requireNonNull(intent.getStringExtra("open_notification")).equalsIgnoreCase("leads")) {
+                if (Objects.requireNonNull(intent.getStringExtra("open_notification")).equalsIgnoreCase("bookings")) {
+//                    Toast.makeText(activity, "New Booking", Toast.LENGTH_SHORT).show();
+                    try {
+                        intent.setClass(MainActivity.this, BookingDetail.class);
+                        notificationNewBookingId = intent.getStringExtra("bookingId");
+                        Log.d(TAG, "bookingId: " + notificationNewBookingId);
+                        intent.putExtra("booking_id", notificationNewBookingId);
+                        intent.putExtra("booking_type", "");
+                        startActivity(intent);
+                    } catch (Exception e) {
+//                        throw new RuntimeException(e);
+//                        openNotification();
+                    }
+                    Log.d(TAG, "LeadsNewBookingId Received data: " + notificationNewBookingId);
+//                    openNewBookingsFragment();
+                }else if (Objects.requireNonNull(intent.getStringExtra("open_notification")).equalsIgnoreCase("leads")) {
 //                    Toast.makeText(activity, "New Booking", Toast.LENGTH_SHORT).show();
                     try {
                         notificationNewBookingId = intent.getStringExtra("bookingId");
@@ -685,6 +700,8 @@ public class MainActivity extends AppCompatActivity {
 
                             else if (serviceType.equalsIgnoreCase("GST")) {
                                 nextPage = GSTApplyPage.class;
+                            }else if (serviceType.equalsIgnoreCase("MSME")) {
+                                nextPage = MSMEApplyPage.class;
                             } else if (serviceType.equalsIgnoreCase("Vehicle Insurance")) {
                                 nextPage = InsuranceFormPage.class;
                             } else if (serviceType.equalsIgnoreCase("Job")) {
