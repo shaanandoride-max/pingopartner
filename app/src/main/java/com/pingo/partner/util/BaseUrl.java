@@ -738,7 +738,7 @@ public class BaseUrl {
 
     public static String getDayAndTimeOnly(String time) {
         String inputPattern = "yyyy-MM-dd HH:mm:ss";
-        String outputPattern = "hh:mm aa";
+        String outputPattern = "yyyy-MM-dd hh:mm aa";
         SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
         SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
 

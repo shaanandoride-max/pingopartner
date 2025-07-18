@@ -78,7 +78,6 @@ public class PostBookingDetail extends BaseActivity {
     private final static int MY_PERMISSIONS_REQUEST_CALL_PHONE = 23;
     private final List<CabListModel> cab_type_list = new ArrayList<>();
     private final List<DriverList> driverLists = new ArrayList<>();
-    String pickupdate;
     String booking_id;
     String driverId;
     String cabId;
@@ -101,7 +100,7 @@ public class PostBookingDetail extends BaseActivity {
     private TextView booking_toll_tax;
     private TextView bookingId;
     private TextView pick_up_address_text;
-    private MaterialButton edit_btn, pass_btn;
+    private MaterialButton pass_btn;
 //    private MaterialButton cancel_ride;
     private MaterialButton call_customer;
     private LinearLayout booking_driver_lyt;
@@ -120,7 +119,7 @@ public class PostBookingDetail extends BaseActivity {
     BookingModel bookingModel;
 
     LinearLayout picked, share_btn,
-            endBooking, cancel_ride;
+            endBooking, cancel_ride, edit_btn;
 
     private Handler handler = new Handler();
     private Runnable runnable;
@@ -206,7 +205,6 @@ public class PostBookingDetail extends BaseActivity {
 
         Intent intent = getIntent();
         booking_id = intent.getStringExtra("booking_id");
-        pickupdate = intent.getStringExtra("pickupdate");
 
         picked.setOnClickListener(view -> {
             final AlertDialog.Builder builder1 = new AlertDialog.Builder(PostBookingDetail.this);
@@ -488,7 +486,7 @@ public class PostBookingDetail extends BaseActivity {
     @SuppressLint("SetTextI18n")
     private void setdata(BookingModel bookingModel) {
         if (booking_id != null) {
-            bookingId.setText("ID: " + pickupdate + booking_id);
+            bookingId.setText("ID: " + bookingModel.getPickup_date().replace("-", "") + booking_id);
         } else {
             bookingId.setText("No Booking Id");
         }
@@ -551,6 +549,7 @@ public class PostBookingDetail extends BaseActivity {
                 pass_btn.setVisibility(View.GONE);
                 edit_btn.setVisibility(View.VISIBLE);
                 share_btn.setVisibility(View.VISIBLE);
+                cancel_ride.setVisibility(View.VISIBLE);
             } else if (bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
                 share_btn.setVisibility(View.VISIBLE);
                 if (bookingModel.getDriver_id().equalsIgnoreCase("0")) {

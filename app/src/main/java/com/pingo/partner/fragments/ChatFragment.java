@@ -95,6 +95,13 @@ public class ChatFragment extends Fragment {
             @SuppressLint("UseCompatLoadingForDrawables")
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
+                if (binding.progressBar.getVisibility() != View.VISIBLE) {
+                    binding.progressBar.setVisibility(View.VISIBLE);
+                }
+
+                binding.emptyText.setVisibility(View.GONE);
+                binding.vendorRecyclerView.setVisibility(View.GONE);
+
                 BaseUrl.hideKeyboard(requireContext(), binding.getRoot());
                 if (checkedId == R.id.posted) {
                     binding.posted.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_path_selected));
@@ -144,6 +151,10 @@ public class ChatFragment extends Fragment {
         };
         // Start the runnable task initially
         handler.post(runnable);
+
+        if (binding.progressBar.getVisibility() != View.VISIBLE) {
+            binding.progressBar.setVisibility(View.VISIBLE);
+        }
 
         binding.swipeRefreshLayout.setOnRefreshListener(() -> {
             getVendorList(true);
@@ -204,10 +215,6 @@ public class ChatFragment extends Fragment {
     }
 
     private void getVendorList(boolean refresh) {
-        if (refresh){
-            binding.swipeRefreshLayout.setRefreshing(true);
-        }
-
         String tag_json_obj = "json_VendorList_req";
         Map<String, String> params = new HashMap<>();
         if (selectedTab == 0) {
@@ -311,6 +318,11 @@ public class ChatFragment extends Fragment {
     }
 
     public void checkListStatus(){
+
+        if (binding.progressBar.getVisibility() == View.VISIBLE) {
+            binding.progressBar.setVisibility(View.GONE);
+        }
+
         if (vendorListData.isEmpty()) {
             binding.vendorRecyclerView.setVisibility(View.GONE);
             binding.emptyText.setVisibility(View.VISIBLE);

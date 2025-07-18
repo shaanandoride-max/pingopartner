@@ -61,8 +61,8 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:visibility="gone"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:visibility="gone">
 
                         <androidx.cardview.widget.CardView
                             android:layout_width="match_parent"
@@ -276,8 +276,8 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:visibility="gone"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:visibility="gone">
 
                         <androidx.cardview.widget.CardView
                             android:layout_width="match_parent"
@@ -384,8 +384,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="80dp"
                     android:baselineAligned="false"
-                    android:visibility="gone"
-                    android:paddingHorizontal="4dp">
+                    android:paddingHorizontal="4dp"
+                    android:visibility="gone">
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -719,11 +719,8 @@
                     android:id="@+id/radioTabLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_alignParentTop="true"
-                    android:paddingStart="@dimen/_10sdp"
-                    android:paddingTop="@dimen/_2sdp"
-                    android:paddingEnd="@dimen/_10sdp"
+                    android:paddingHorizontal="@dimen/_10sdp"
+                    android:paddingVertical="@dimen/_5sdp"
                     android:visibility="visible"
                     app:layout_constraintTop_toBottomOf="@+id/searchLayout">
 
@@ -757,8 +754,8 @@
                             android:id="@+id/leads"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
+                            android:layout_marginHorizontal="3dp"
                             android:layout_weight="1"
-                            android:layout_marginHorizontal="10dp"
                             android:background="@drawable/rb_leads_bg_path_unselected"
                             android:button="@android:color/transparent"
                             android:fontFamily="@font/roboto_slab_bold"
@@ -773,9 +770,9 @@
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
+                            android:background="@drawable/rb_bg_urgent_unselected"
                             android:button="@android:color/transparent"
                             android:buttonTint="@color/colorPrimaryDark"
-                            android:background="@drawable/rb_bg_urgent_unselected"
                             android:checked="false"
                             android:fontFamily="@font/roboto_slab_bold"
                             android:gravity="center"
@@ -792,10 +789,10 @@
                     android:id="@+id/progressBar"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:layout_marginTop="5dp"
                     android:layout_gravity="center"
-                    android:visibility="gone"
-                    android:indeterminate="true" />
+                    android:layout_marginTop="5dp"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/pending_text"
@@ -809,47 +806,67 @@
                     android:textSize="@dimen/_24ssp"
                     android:visibility="gone" />
 
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerviewhome"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/_5sdp"
+                    android:background="@color/gray"
+                    android:visibility="visible"
+                    app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+               <!-- <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerviewhome"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/gray"
+                    android:padding="@dimen/_5sdp"
+                    android:visibility="visible" />-->
+
                 <androidx.core.widget.NestedScrollView
                     android:id="@+id/nested_scrollview"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    android:fillViewport="true">
 
                     <LinearLayout
                         android:id="@+id/listLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:visibility="visible"
                         android:layout_marginTop="-5dp"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:visibility="visible">
 
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/recyclerviewhome"
+
+
+                        <!--<View
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="@color/gray"
-                            android:padding="@dimen/_5sdp"
-                            android:visibility="visible" />
+                            android:layout_height="40dp"
+                            android:visibility="invisible"/>-->
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:paddingStart="20dp"
                             android:fontFamily="@font/gilroy_black"
+                            android:paddingStart="20dp"
                             android:text="Grow\n    your\n        business."
                             android:textColor="@color/gray_purple"
                             android:textSize="40dp"
                             android:textStyle="bold"
+                            android:visibility="gone"
                             tools:ignore="RtlSymmetry" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:paddingStart="20dp"
                             android:fontFamily="@font/gilroy_medium"
+                            android:paddingStart="20dp"
                             android:text="Made with ❤️ for Bharat"
                             android:textColor="@color/gray_purple"
                             android:textSize="14dp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            android:visibility="gone" />
 
                     </LinearLayout>
                 </androidx.core.widget.NestedScrollView>

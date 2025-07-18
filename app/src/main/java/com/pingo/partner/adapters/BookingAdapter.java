@@ -114,6 +114,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private static final int PINGO_PARTNER = 1;
     private static final int LEADS = 2;
     private static final int CABZ4YOU = 3;
+    private static final int LOADING_VIEW_TYPE = 4;
 
 
     View view;
@@ -129,6 +130,49 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private Set<Integer> invalidAdPositions = new HashSet<>();
 
     private SparseArray<NativeAd> adCache = new SparseArray<>();
+
+    private boolean isLastPage = false;
+    private boolean isLoadingAdded = false;
+
+    private static final String FOOTER_TAG = "FOOTER";
+
+    public void setLastPage(boolean lastPage) {
+        this.isLastPage = lastPage;
+    }
+
+    public boolean isLastPage() {
+        return isLastPage;
+    }
+
+    public void addLoadingFooter() {
+        if (!isLastPage && !isLoadingAdded) {
+            isLoadingAdded = true;
+
+            // ✅ Add dummy footer model with tag
+            BookingModel footer = new BookingModel();
+            footer.setBookingOwnerType(FOOTER_TAG); // ← Important to prevent crash
+            bookingModels.add(footer);
+            notifyItemInserted(bookingModels.size() - 1);
+        }
+    }
+
+
+    public void removeLoadingFooter() {
+        if (isLoadingAdded && bookingModels.size() > 0) {
+            int position = bookingModels.size() - 1;
+            BookingModel item = bookingModels.get(position);
+
+            // ✅ Only remove if it's actually the footer
+            if (item.getBookingOwnerType() != null &&
+                    item.getBookingOwnerType().equalsIgnoreCase(FOOTER_TAG)) {
+                bookingModels.remove(position);
+                notifyItemRemoved(position);
+            }
+
+            isLoadingAdded = false;
+        }
+    }
+
 
 
     public BookingAdapter(List<BookingModel> bookingModels, Context context, HomeFragment fragment,
@@ -168,19 +212,20 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     @Override
     public int getItemViewType(int position) {
-        /*if ((position + 1) % (adsAfter + 1) == 0 &&
-                AdsConstants.SHOW_ADMOB.equalsIgnoreCase("1") &&
-                !invalidAdPositions.contains(position)) {
-            return ITEM_TYPE_AD;
-        }*/
-
-//        int realPosition = getRealPosition(position);
         if (position >= bookingModels.size()) {
-            return PINGO_PARTNER; // fallback or safe default
+            return PINGO_PARTNER;
         }
 
-        String type = bookingModels.get(position).getBookingOwnerType();
-        if (type.equalsIgnoreCase("CabZ")) {
+        BookingModel model = bookingModels.get(position);
+        String type = model.getBookingOwnerType();
+
+        if (type == null) {
+            return PINGO_PARTNER; // Fallback
+        }
+
+        if (type.equalsIgnoreCase(FOOTER_TAG)) {
+            return LOADING_VIEW_TYPE;
+        } else if (type.equalsIgnoreCase("CabZ")) {
             return CABZ4YOU;
         } else if (type.equalsIgnoreCase("Leads")) {
             return LEADS;
@@ -188,6 +233,8 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             return PINGO_PARTNER;
         }
     }
+
+
 
 
     /*private int getRealPosition(int position) {
@@ -199,11 +246,9 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        /*if (viewType == CABZ4YOU) {
-            // leads booking design
-            view = LayoutInflater.from(parent.getContext()).inflate(R.layout.cabz_booking_design, parent, false);
-        }else */
-        if (viewType == LEADS) {
+        if (viewType == LOADING_VIEW_TYPE) {
+            view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_loading, parent, false);
+        }else if (viewType == LEADS) {
             // leads booking design
             view = LayoutInflater.from(parent.getContext()).inflate(R.layout.leads_booking_design, parent, false);
         } else {
@@ -211,16 +256,17 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             view = LayoutInflater.from(parent.getContext()).inflate(R.layout.booking_item, parent, false);
         }
         return new ImageHolder(view);
-       /* RecyclerView.ViewHolder viewHolder = null;
-        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        viewHolder = new ImageHolder(inflater.inflate(R.layout.booking_item, parent, false));
-        return viewHolder;*/
     }
 
 
     @SuppressLint({"ResourceType", "SetTextI18n"})
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, @SuppressLint("RecyclerView") int position) {
+
+        if (getItemViewType(position) == LOADING_VIEW_TYPE) {
+            // Don't bind anything for loading footer
+            return;
+        }
 
         final ImageHolder holder1 = (ImageHolder) holder;
         /*
@@ -729,7 +775,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
                 holder1.main_lyt.setOnClickListener(view -> {
                     Intent serviceIntent = new Intent(context, LeadsBookingDetail.class);
-                    serviceIntent.putExtra("bookingData", bookingModel);
+                    serviceIntent.putExtra("bookingId", bookingModel.getId());
                     context.startActivity(serviceIntent);
                 });
 
@@ -1169,6 +1215,11 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }*/
 
         return bookingModels.size();
+
+        /*Log.d(TAG, "bookingList size: "+bookingModels.size());
+        return bookingModels.size() > 5 && isLoadingAdded ? bookingModels.size() + 1 : bookingModels.size();*/
+
+
     }
 
     public static class ImageHolder extends RecyclerView.ViewHolder {

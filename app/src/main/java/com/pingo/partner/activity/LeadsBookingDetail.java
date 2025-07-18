@@ -58,11 +58,11 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
 public class LeadsBookingDetail extends AppCompatActivity {
-
     String TAG = "LeadsBookingDetailData";
     ActivityLeadsBookingDetailBinding binding;
     Intent callIntent;
@@ -72,6 +72,8 @@ public class LeadsBookingDetail extends AppCompatActivity {
     String chatContact;
     private ProgressDialog progressDialog;
     BookingModel bookingModel;
+
+    String notificationBookingId = "";
 
     @Override
     protected void onResume() {
@@ -101,37 +103,14 @@ public class LeadsBookingDetail extends AppCompatActivity {
         progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
 
         try {
-            bookingModel = (BookingModel) getIntent().getSerializableExtra("bookingData");
+            notificationBookingId = getIntent().getStringExtra("bookingId");
+//            bookingModel = (BookingModel) getIntent().getSerializableExtra("bookingData");
 
         } catch (Exception e) {
 //            throw new RuntimeException(e);
         }
 
-        if (bookingModel != null) {
-            if (bookingModel.getStatus().equalsIgnoreCase("0")){
-                binding.contactLayout.setVisibility(View.VISIBLE);
-                binding.status.setVisibility(View.GONE);
-            }else if (bookingModel.getStatus().equalsIgnoreCase("1")){
-                binding.status.setText("Booked");
-                binding.status.setBackgroundColor(Color.parseColor(getString(R.color.green)));
-            }else if (bookingModel.getStatus().equalsIgnoreCase("2")){
-                binding.status.setText("cancelled");
-                binding.status.setBackgroundColor(Color.parseColor(getString(R.color.red)));
-            }
-            binding.carType.setText(bookingModel.getCab_type());
-            binding.createdAt.setText(bookingModel.getCreated_at());
-            binding.from.setText(bookingModel.getBooking_from());
-            binding.to.setText(bookingModel.getBooking_to());
-            binding.message.setText(bookingModel.getMessage());
-
-            binding.call.setOnClickListener(view -> {
-                checkMemberShipStatus(bookingModel, "1");
-            });
-
-            binding.whatsappUs.setOnClickListener(view -> {
-                checkMemberShipStatus(bookingModel, "0");
-            });
-        }
+        getLeadsBookingList();
     }
 
 
@@ -341,6 +320,109 @@ public class LeadsBookingDetail extends AppCompatActivity {
             toolbar.setNavigationOnClickListener(v -> onBackPressed());
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void getLeadsBookingList() {
+        String tag_json_obj = "json_login_req";
+        Map<String, String> params = new HashMap<>();
+        params.put("get_lead", "fetch");
+
+        Log.e(TAG, "getLeadsBookingList: " + params);
+
+        @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
+                BaseUrl.Leads, params, response -> {
+            Log.d(TAG, "getLeadsBookingList: " + response.toString());
+
+            try {
+                // Check if the status is true
+                if (response.getBoolean("status")) {
+                    // Get the msg array from the response
+                    JSONArray msgArray = response.getJSONArray("msg");
+                    ArrayList<BookingModel> tempDataList = new ArrayList<>();
+                    // Loop through the msg array and populate the ArrayList
+                    for (int i = 0; i < msgArray.length(); i++) {
+                        JSONObject leadJson = msgArray.getJSONObject(i);
+                        BookingModel model = new BookingModel();
+                        model.setLeadsBooking(true);
+                        model.setId(leadJson.getString("id"));
+                        model.setBooking_from(leadJson.getString("pickup_address"));
+                        model.setBooking_to(leadJson.getString("drop_address"));
+                        model.setPickup_address(leadJson.getString("pickup_address"));
+                        model.setCab_type(leadJson.getString("vehicle"));
+                        model.setContact(leadJson.getString("phone"));
+                        model.setStatus(leadJson.getString("status"));
+                        model.setMessage(leadJson.getString("message"));
+                        model.setCreated_at(leadJson.getString("created_at"));
+                        model.setLatitude_from(leadJson.getString("lat_from"));
+                        model.setLongitude_from(leadJson.getString("long_from"));
+                        model.setLatitude_to(leadJson.getString("lat_to"));
+                        model.setLongitude_to(leadJson.getString("long_to"));
+
+
+                        if (!notificationBookingId.isEmpty() && notificationBookingId.equalsIgnoreCase(leadJson.getString("id"))) {
+                            Log.d(TAG, "LeadsNewBookingId: " + "id:- " + leadJson.getString("id") + " notificationBookingId:- " + notificationBookingId);
+                            Log.d(TAG, "LeadsNewBookingId: " + "Received data: " + " id:- " + model.getId() + " pickup_address:- " +
+                                    model.getBooking_from() + " drop_address:- " + model.getBooking_to() + " message:- " + model.getMessage());
+                            bookingModel = model;
+                            setLeadsData();
+                            return;
+                        }
+                    }
+
+                }
+
+            } catch (JSONException e) {
+                e.printStackTrace();
+                Log.e(TAG, "JSON Parsing error: " + e.getMessage());
+            }
+        }, error -> {
+            error.printStackTrace();
+            /*if (isAll) {
+                getOtherAppsUrlLiat(false, isAll);
+            }*/
+            Log.d(TAG, "Volley Error: " + error.getMessage());
+           /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
+                Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
+            }*/
+        });
+
+        jsonObjReq.setRetryPolicy(new DefaultRetryPolicy(
+                1000 * 20,
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+        // Adding request to request queue
+        MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
+    }
+
+    @SuppressLint("ResourceType")
+    private void setLeadsData() {
+        if (bookingModel != null) {
+            if (bookingModel.getStatus().equalsIgnoreCase("0")){
+                binding.contactLayout.setVisibility(View.VISIBLE);
+                binding.status.setVisibility(View.GONE);
+            }else if (bookingModel.getStatus().equalsIgnoreCase("1")){
+                binding.status.setText("Booked");
+                binding.status.setBackgroundColor(Color.parseColor(getString(R.color.green)));
+            }else if (bookingModel.getStatus().equalsIgnoreCase("2")){
+                binding.status.setText("cancelled");
+                binding.status.setBackgroundColor(Color.parseColor(getString(R.color.red)));
+            }
+            binding.carType.setText(bookingModel.getCab_type());
+            binding.createdAt.setText(bookingModel.getCreated_at());
+            binding.from.setText(bookingModel.getBooking_from());
+            binding.to.setText(bookingModel.getBooking_to());
+            binding.message.setText(bookingModel.getMessage());
+
+            binding.call.setOnClickListener(view -> {
+                checkMemberShipStatus(bookingModel, "1");
+            });
+
+            binding.whatsappUs.setOnClickListener(view -> {
+                checkMemberShipStatus(bookingModel, "0");
+            });
         }
     }
 

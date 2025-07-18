@@ -71,16 +71,16 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end|bottom"
                 android:layout_marginBottom="10dp"
+                android:layout_marginEnd="10dp"
                 android:backgroundTint="@color/colorPrimary"
                 android:text="Post Booking"
                 android:textColor="@android:color/white"
                 app:icon="@drawable/calendar_add1"
                 app:iconTint="@android:color/white"
-                app:strokeColor="@android:color/white"
-                app:strokeWidth="2dp"
                 app:layout_constraintBottom_toTopOf="@+id/coordinatorLayout"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:strokeColor="@android:color/white"
+                app:strokeWidth="2dp" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>

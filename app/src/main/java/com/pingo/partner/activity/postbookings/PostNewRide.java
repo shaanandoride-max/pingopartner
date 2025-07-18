@@ -932,7 +932,6 @@ public class PostNewRide extends BaseActivity {
                     Toast.makeText(PostNewRide.this, "Booking Successfully updated", Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(PostNewRide.this, PostBookingDetail.class);
                     intent.putExtra("booking_id", bookingModel.getId());
-                    intent.putExtra("pickupdate", bookingModel.getPickup_date().replace("-", ""));
                     intent.putExtra("booking_type", bookingModel.getStatus());
                     finish();
                     startActivity(intent);

@@ -31,10 +31,8 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.viewpager.widget.ViewPager;
 
 import com.android.volley.DefaultRetryPolicy;
-import com.android.volley.NoConnectionError;
 import com.android.volley.Request;
 import com.android.volley.Response;
-import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.StringRequest;
@@ -43,13 +41,10 @@ import com.google.android.material.floatingactionbutton.ExtendedFloatingActionBu
 import com.google.gson.Gson;
 import com.pingo.partner.util.App;
 import com.pingo.partner.R;
-import com.pingo.partner.activity.BankDetailsPage;
-import com.pingo.partner.activity.CompanyDetails;
 import com.pingo.partner.activity.ContentListPage;
 import com.pingo.partner.activity.DriverJobActivity;
 import com.pingo.partner.activity.ForSalePage;
 import com.pingo.partner.activity.InvoiceActivity;
-import com.pingo.partner.activity.LeadsBookingDetail;
 import com.pingo.partner.activity.Membership;
 import com.pingo.partner.activity.MyDriversAndCabs;
 import com.pingo.partner.activity.ProfileActivity;
@@ -98,7 +93,7 @@ public class HomeFragment extends Fragment {
     private int size;
     private Handler handler;
     private Runnable Update;
-    private int currentPage = 0;
+    private int currentPage = 0, currentBookingSet = 1, totalBookingSet = 1;
     private Timer swipeTimer;
 
     String notificationBookingId = "";
@@ -124,6 +119,16 @@ public class HomeFragment extends Fragment {
     FrameLayout profileProgress, CDProgress;
 
     private ProgressBar progressBar;
+    LinearLayoutManager manager;
+    private boolean isLoading = false;
+    private boolean dataFetchingInProgress = false;
+
+    private boolean loading = false;
+
+//    NestedScrollView nestedScrollView;
+
+    String runningDataSet = "0"; // 0 for leads, 1 for booking
+
 
     public HomeFragment() {
         // Required empty public constructor
@@ -132,6 +137,53 @@ public class HomeFragment extends Fragment {
     public HomeFragment(ExtendedFloatingActionButton extendedFloatingActionButton) {
         // Required empty public constructor
         this.extendedFloatingActionButton = extendedFloatingActionButton;
+    }
+
+    private void loadMoreItems() {
+        isLoading = true;
+//        bookingAdapter.addLoadingFooter();  // show loading at bottom
+
+        if (!dataFetchingInProgress) {
+            new Handler().postDelayed(this::callNextSet, 1500);  // small delay to simulate network
+        }
+    }
+
+    public void callNextSet() {
+        Log.d(TAG, "callNextSet run ");
+
+        if (isLoading) {
+//            bookingAdapter.removeLoadingFooter();
+            isLoading = false;
+        }
+
+        /*bookingAdapter.removeLoadingFooter();
+        bookingAdapter.addLoadingFooter();  // show loader for next batch*/
+
+        if (selectedTab == 0) {
+            if (runningDataSet.equalsIgnoreCase("1")) {
+                getBookingList(Constant.getString(activity, Session.VENDOR_ID), false);
+            } else {
+                getLeadsBookingList(true);
+            }
+        } else if (selectedTab == 1) {
+            getLeadsBookingList(false);
+        } else {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID), false);
+        }
+
+        Log.d(TAG, "Requesting page: " + currentBookingSet + " of " + totalBookingSet);
+    }
+
+
+    private void resetDataValues() {
+//        listLayout.setVisibility(View.GONE);
+//        bookingModels.clear();
+//        leadsBookedBookingModels.clear();
+        bookingAdapter.setLastPage(false);
+        listCount = 0;
+        bookingAdapter.notifyDataSetChanged();
+        currentBookingSet = 1;
+        totalBookingSet = 1;
     }
 
     @SuppressLint("MissingInflatedId")
@@ -179,16 +231,67 @@ public class HomeFragment extends Fragment {
         closeProfileStagesBtn = view.findViewById(R.id.closeProfileStagesBtn);
 
         closeCDStagesBtn = view.findViewById(R.id.closeCDStagesBtn);
+//        nestedScrollView = view.findViewById(R.id.nested_scrollview);
 
 
         fragment = this;
         bookingAdapter = new BookingAdapter(bookingModels, activity, fragment, null, null, false, false, true);
+        manager = new LinearLayoutManager(getActivity());
         recyclerView = view.findViewById(R.id.recyclerviewhome);
-        recyclerView.setHasFixedSize(true);
+        recyclerView.setLayoutManager(manager);
+        recyclerView.setAdapter(bookingAdapter);
+
+        /*recyclerView.setHasFixedSize(true);
         recyclerView.setNestedScrollingEnabled(false);
         recyclerView.setItemViewCacheSize(20);
         recyclerView.setDrawingCacheEnabled(true);
-        recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
+        recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);*/
+
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                super.onScrolled(recyclerView, dx, dy);
+
+                // ✅ FAB animation
+                if (extendedFloatingActionButton != null) {
+                    if (dy > 12 && extendedFloatingActionButton.isExtended()) {
+                        extendedFloatingActionButton.shrink();
+                    }
+
+                    if (dy < -12 && !extendedFloatingActionButton.isExtended()) {
+                        extendedFloatingActionButton.extend();
+                    }
+
+                    if (!recyclerView.canScrollVertically(-1)) { // Top reached
+                        extendedFloatingActionButton.extend();
+                    }
+                }
+
+                // ✅ Pagination logic (converted from scrollY logic)
+                LinearLayoutManager layoutManager = (LinearLayoutManager) recyclerView.getLayoutManager();
+                int visibleItemCount = layoutManager.getChildCount();
+                int totalItemCount = layoutManager.getItemCount();
+                int firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition();
+
+                Log.e(TAG, "isLoading: " + isLoading + " currentBookingSet: " + currentBookingSet
+                        + " totalBookingSet: " + totalBookingSet + " LastPage: " + bookingAdapter.isLastPage());
+
+                if (!isLoading && currentBookingSet <= totalBookingSet && !bookingAdapter.isLastPage()) {
+                    if ((visibleItemCount + firstVisibleItemPosition) >= totalItemCount
+                            && firstVisibleItemPosition >= 0) {
+                        Log.d(TAG, "RecyclerView: Triggering loadMoreItems()");
+                        loadMoreItems();
+                    }
+                } else if (currentBookingSet > totalBookingSet
+                        && !bookingAdapter.isLastPage()
+                        && runningDataSet.equalsIgnoreCase("0")) {
+                    resetDataValues();
+                    runningDataSet = "1";
+                    loadMoreItems();
+                }
+            }
+        });
+
 
         pendingText = view.findViewById(R.id.pending_text);
         refreshLayout = view.findViewById(R.id.swipeRefreshLayout);
@@ -255,10 +358,11 @@ public class HomeFragment extends Fragment {
             }
         });*/
 
-        NestedScrollView scrollView = view.findViewById(R.id.nested_scrollview); // set the actual ID
-        scrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
+
+        /*nestedScrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
                 (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
 
+                    // FAB animation handling
                     if (extendedFloatingActionButton != null) {
                         if (scrollY - oldScrollY > 12 && extendedFloatingActionButton.isExtended()) {
                             extendedFloatingActionButton.shrink();
@@ -268,11 +372,35 @@ public class HomeFragment extends Fragment {
                             extendedFloatingActionButton.extend();
                         }
 
-                        if (scrollY == 0) { // at top
+                        if (scrollY == 0) {
                             extendedFloatingActionButton.extend();
                         }
                     }
-                });
+
+                    // 📌 PAGINATION logic (instead of RecyclerView's onScrollListener)
+                    View lastChild = nestedScrollView.getChildAt(nestedScrollView.getChildCount() - 1);
+                    Log.e(TAG, "lastChildCount: " + nestedScrollView.getChildCount() +" lastChildCount: " + (nestedScrollView.getChildCount()-1));
+                    if (lastChild != null) {
+                        int diff = lastChild.getBottom() - (nestedScrollView.getHeight() + scrollY);
+
+                        Log.e(TAG, "isLoading: " + isLoading + " currentBookingSet: "+currentBookingSet + " totalBookingSet: "+
+                                totalBookingSet + " LastPage: "+bookingAdapter.isLastPage());
+                        if (diff < 300 && !isLoading) {
+                            Log.d(TAG, "NestedScrollView: Triggering loadMoreItems()");
+                            loadMoreItems(); // ← your pagination method
+
+                            if (currentBookingSet < totalBookingSet && !bookingAdapter.isLastPage()) {
+                                loadMoreItems();
+                            }
+                            else if (currentBookingSet >= totalBookingSet && bookingAdapter.isLastPage() && runningDataSet.equalsIgnoreCase("0")) {
+                                resetDataValues();
+                                runningDataSet = "1";
+                                loadMoreItems();
+                            }
+                        }
+                    }
+                });*/
+
 
 
         View topLayout = view.findViewById(R.id.topLayout);
@@ -381,18 +509,13 @@ public class HomeFragment extends Fragment {
         });
 
 
-        LinearLayoutManager manager = new LinearLayoutManager(activity);
-        recyclerView.setLayoutManager(manager);
-        recyclerView.setAdapter(bookingAdapter);
 
-        recyclerView.setHasFixedSize(true);
-        recyclerView.setItemViewCacheSize(20);
-        recyclerView.setDrawingCacheEnabled(true);
-        recyclerView.setDrawingCacheQuality(View.DRAWING_CACHE_QUALITY_HIGH);
 
 
 //        refreshLayout.setRefreshing(true);
         refreshLayout.setOnRefreshListener(() -> {
+            resetDataValues();
+            bookingModels.clear();
             Log.d(TAG, "selectedTab: " + selectedTab);
 //            setHomeIcons();
             HomeFragment.this.GetSlider(view);
@@ -402,7 +525,7 @@ public class HomeFragment extends Fragment {
             if (selectedTab == 1) {
                 getLeadsBookingList(false);
             } else {
-                getOtherAppsUrlLiat(false, false);
+                getBookingList(Constant.getString(activity, Session.VENDOR_ID), false);
             }
         });
 
@@ -411,13 +534,20 @@ public class HomeFragment extends Fragment {
         }
         setHomeIcons();
         GetSlider(view);
-        getLeadsBookingList(true);
+
+//        getLeadsBookingList(true);
+        getLeadsBookingList(false);
+
         setProfileStages();
         return view;
     }
 
+    @SuppressLint("UseCompatLoadingForDrawables")
     private void changeDataSet(int checkedId) {
-        listLayout.setVisibility(View.GONE);
+        resetDataValues();
+        bookingModels.clear();
+        bookingAdapter.notifyDataSetChanged();
+        recyclerView.setVisibility(View.GONE);
         pendingText.setVisibility(View.GONE);
         if (progressBar.getVisibility() != View.VISIBLE) {
             progressBar.setVisibility(View.VISIBLE);
@@ -450,16 +580,21 @@ public class HomeFragment extends Fragment {
             Bookings.setBackground(requireActivity().getDrawable(R.drawable.rb_bg_urgent_selected));
             Bookings.setTextColor(getResources().getColor(R.color.white));
             selectedTab = 2;
-            getOtherAppsUrlLiat(false, false);
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID), false);
         }
     }
 
     public void refreshWithNewLocation() {
+        bookingModels.clear();
         // Optionally, reload nearby bookings or refresh lists
+        resetDataValues();
         if (selectedTab == 0) {
-            getBookingList(Constant.getString(activity, Session.VENDOR_ID), false);
-        } else {
+            getLeadsBookingList(true);
+        }
+        if (selectedTab == 1) {
             getLeadsBookingList(false);
+        } else {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID), false);
         }
     }
 
@@ -773,6 +908,7 @@ public class HomeFragment extends Fragment {
 
     @SuppressLint("NotifyDataSetChanged")
     private void getBookingList(String string, boolean changeToLead) {
+        runningDataSet = "1";
 //        BaseUrl.showProgressDialog(progressDialog);
 
         String tag_json_obj = "json_login_req";
@@ -781,6 +917,7 @@ public class HomeFragment extends Fragment {
         params.put("vendor_id", string);
         params.put("updated_api_booking", "anything");
         params.put("screen", "home");
+        params.put("page", String.valueOf(currentBookingSet));
         Log.e(TAG, "getBookingList: " + params);
 
         @SuppressLint({"NotifyDataSetChanged", "UseCompatLoadingForDrawables"})
@@ -788,14 +925,15 @@ public class HomeFragment extends Fragment {
                 BaseUrl.BOOKING_API, params, response -> {
             Log.d(TAG, " getBookingList:- " + response.toString());
             try {
-                if (refreshLayout != null) {
-                    refreshLayout.setRefreshing(false);
-                }
+
+                totalBookingSet = response.getInt("total_pages");
+                currentBookingSet = response.getInt("current_page");
+
+                List<BookingModel> temp = new ArrayList<>();
 
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
-                    List<BookingModel> temp = new ArrayList<>();
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
                         BookingModel model = new Gson().fromJson(jsonObject.toString(), BookingModel.class);
@@ -813,79 +951,65 @@ public class HomeFragment extends Fragment {
                     if (changeToLead && temp.isEmpty()) {
                         changeDataSet(R.id.leads);
                         return;
-                    } else {
-                        bookingModels.addAll(temp);
                     }
 
-                    // Now sort based on user location proximity
-                    try {
-                        double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
-                        double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
 
-                        Collections.sort(bookingModels, (b1, b2) -> {
-                            String latStr1 = b1.getLatitude_from();
-                            String lngStr1 = b1.getLongitude_from();
-                            String latStr2 = b2.getLatitude_from();
-                            String lngStr2 = b2.getLongitude_from();
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        bookingAdapter.removeLoadingFooter(); // ✅ 1. Remove footer
 
-                            boolean isB1Invalid = TextUtils.isEmpty(latStr1) || TextUtils.isEmpty(lngStr1);
-                            boolean isB2Invalid = TextUtils.isEmpty(latStr2) || TextUtils.isEmpty(lngStr2);
+                        int oldSize = bookingModels.size();   // ✅ 2. Take size AFTER removing footer
+                        bookingModels.addAll(temp);   // ✅ 3. Add new data
+                        bookingAdapter.notifyItemRangeInserted(oldSize, temp.size()); // ✅ 4. Notify range
 
-                            if (isB1Invalid && !isB2Invalid) return 1;  // b1 should go after
-                            if (!isB1Invalid && isB2Invalid) return -1; // b2 should go after
-                            if (isB1Invalid && isB2Invalid) return 0;   // both invalid, keep as-is
+                        if (currentBookingSet == 1 && !bookingModels.isEmpty()) {
+                            setListAdapter(); // Only on first page load
+                        }
 
-                            double lat1 = Double.parseDouble(latStr1);
-                            double lng1 = Double.parseDouble(lngStr1);
-                            double lat2 = Double.parseDouble(latStr2);
-                            double lng2 = Double.parseDouble(lngStr2);
+//                        bookingAdapter.removeLoadingFooter();
 
-                            float[] dist1 = new float[1];
-                            float[] dist2 = new float[1];
 
-                            Location.distanceBetween(userLat, userLng, lat1, lng1, dist1);
-                            Location.distanceBetween(userLat, userLng, lat2, lng2, dist2);
+                        // ✅ Handle pagination footer ONLY here
+                        if (currentBookingSet < totalBookingSet || (currentBookingSet == totalBookingSet && selectedTab == 0)) {
+                            currentBookingSet++;
+                            bookingAdapter.addLoadingFooter(); // Add after data is inserted
+                        } else {
+                            bookingAdapter.setLastPage(true);
+                        }
 
-                            boolean b1Exact = (lat1 == userLat && lng1 == userLng);
-                            boolean b2Exact = (lat2 == userLat && lng2 == userLng);
+                        isLoading = false;
 
-                            if (b1Exact && !b2Exact) return -1;
-                            if (!b1Exact && b2Exact) return 1;
+                        if (currentBookingSet == totalBookingSet){
+                            getOtherAppsUrlLiat(false, false);
+                        }
+                    });
 
-                            return Float.compare(dist1[0], dist2[0]);
-                        });
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        /*if (changeToLead) {
-                            changeDataSet(true);
-                            return;
-                        }*/
-                    }
+
                 } else {
+                    bookingAdapter.removeLoadingFooter();
                     if (changeToLead) {
                         changeDataSet(R.id.leads);
                         return;
                     }
+                    getOtherAppsUrlLiat(false, false);
                 }
 
-                if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
-                    setListAdapter(false);
-                }
             } catch (JSONException e) {
+                getOtherAppsUrlLiat(false, false);
                 if (changeToLead) {
                     changeDataSet(R.id.leads);
                     return;
                 } else {
-                    setListAdapter(false);
+                    setListAdapter();
                 }
                 e.printStackTrace();
+                Log.d(TAG, "getBookingList error: " + e);
             }
         }, error -> {
             if (changeToLead) {
                 changeDataSet(R.id.leads);
                 return;
             } else {
-                setListAdapter(false);
+                setListAdapter();
             }
             error.printStackTrace();
             if (refreshLayout != null) {
@@ -995,13 +1119,13 @@ public class HomeFragment extends Fragment {
 
     @SuppressLint("NotifyDataSetChanged")
     private void getOtherAppsUrlLiat(boolean changeToLeads, boolean isAll) {
-        listLayout.setVisibility(View.GONE);
+        runningDataSet = "1";
+        recyclerView.setVisibility(View.GONE);
         if (!isAll) {
-            bookingModels.clear();
             listCount = 0;
+            bookingAdapter.notifyDataSetChanged();
         }
 
-        bookingAdapter.notifyDataSetChanged();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("get_url", "fetch");
@@ -1028,15 +1152,11 @@ public class HomeFragment extends Fragment {
                             }
                         }
                     }
-                } else {
-                    getBookingList(Constant.getString(activity, Session.VENDOR_ID), changeToLeads);
                 }
             } catch (JSONException e) {
                 e.printStackTrace();
-                getBookingList(Constant.getString(activity, Session.VENDOR_ID), changeToLeads);
             }
         }, error -> {
-            getBookingList(Constant.getString(activity, Session.VENDOR_ID), changeToLeads);
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -1053,6 +1173,7 @@ public class HomeFragment extends Fragment {
     }
 
     public void getOthersAppBookings(String baseUrl, String bookingUrl, boolean changeToLeads) {
+        bookingAdapter.setLastPage(true);
         String tag_json_obj1 = "json_other_api_req";
         Map<String, String> params1 = new HashMap<String, String>();
         params1.put("get_booking", "fetch");
@@ -1070,6 +1191,9 @@ public class HomeFragment extends Fragment {
                 boolean otherApiStatus = response1.getBoolean("status");
                 if (otherApiStatus) {
                     JSONArray jsonArray = response1.getJSONArray("0");
+
+                    List<BookingModel> temp = new ArrayList<>();
+
                     for (int bookingItmes = 0; bookingItmes < jsonArray.length(); bookingItmes++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(bookingItmes);
                         if (jsonObject.getString("status").equalsIgnoreCase("vendor_pass") ||
@@ -1077,16 +1201,16 @@ public class HomeFragment extends Fragment {
                             BookingModel model = new Gson().fromJson(jsonObject.toString().replaceAll("\\n", ""), BookingModel.class);
                             model.setBookingOwnerType("CabZ");
                             model.setImage(baseUrl + model.getImage());
-                            bookingModels.add(model);
+                            temp.add(model);
                         }
                     }
 
-                    // Now sort based on user location proximity
+                    /*// Now sort based on user location proximity
                     try {
                         double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
                         double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
 
-                        Collections.sort(bookingModels, (b1, b2) -> {
+                        Collections.sort(temp, (b1, b2) -> {
                             double lat1 = Double.parseDouble(b1.getLatitude_from());
                             double lng1 = Double.parseDouble(b1.getLongitude_from());
                             double lat2 = Double.parseDouble(b2.getLatitude_from());
@@ -1108,18 +1232,18 @@ public class HomeFragment extends Fragment {
                         });
                     } catch (Exception e) {
                         e.printStackTrace();
-                    }
+                    }*/
 
-                    getBookingList(Constant.getString(activity, Session.VENDOR_ID), changeToLeads);
-                } else {
-                    getBookingList(Constant.getString(activity, Session.VENDOR_ID), changeToLeads);
+                    int oldSize = bookingModels.size();   // ✅ 2. Take size AFTER removing footer
+                    bookingModels.addAll(temp);   // ✅ 3. Add new data
+                    bookingAdapter.notifyItemRangeInserted(oldSize, temp.size());
+                    setListAdapter();
+                    isLoading = false;
                 }
             } catch (JSONException e) {
-                getBookingList(Constant.getString(activity, Session.VENDOR_ID), changeToLeads);
                 e.printStackTrace();
             }
         }, error -> {
-            getBookingList(Constant.getString(activity, Session.VENDOR_ID), changeToLeads);
             error.printStackTrace();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
@@ -1136,15 +1260,17 @@ public class HomeFragment extends Fragment {
 
     @SuppressLint("NotifyDataSetChanged")
     private void getLeadsBookingList(boolean isAll) {
-        listLayout.setVisibility(View.GONE);
-//        BaseUrl.showProgressDialog(progressDialog);
-        bookingModels.clear();
-        leadsBookedBookingModels.clear();
-        listCount = 0;
-        bookingAdapter.notifyDataSetChanged();
+        runningDataSet = "0";
+        if (currentBookingSet == 1) {
+            recyclerView.setVisibility(View.GONE);
+            bookingModels.clear();
+            leadsBookedBookingModels.clear();
+            listCount = 0;
+        }
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<>();
         params.put("get_lead", "fetch");
+        params.put("page", String.valueOf(currentBookingSet));
         Log.e(TAG, "getLeadsBookingList: " + params);
 
         @SuppressLint("NotifyDataSetChanged") CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST,
@@ -1152,11 +1278,15 @@ public class HomeFragment extends Fragment {
             Log.d(TAG, "getLeadsBookingList: " + response.toString());
 
             try {
+
+                totalBookingSet = response.getInt("total_pages");
+                currentBookingSet = response.getInt("current_page");
+
                 // Check if the status is true
                 if (response.getBoolean("status")) {
                     // Get the msg array from the response
                     JSONArray msgArray = response.getJSONArray("msg");
-
+                    ArrayList<BookingModel> tempDataList = new ArrayList<>();
                     // Loop through the msg array and populate the ArrayList
                     for (int i = 0; i < msgArray.length(); i++) {
                         JSONObject leadJson = msgArray.getJSONObject(i);
@@ -1177,7 +1307,7 @@ public class HomeFragment extends Fragment {
                         model.setLongitude_to(leadJson.getString("long_to"));
 
 
-                        if (!notificationBookingId.isEmpty() && notificationBookingId.equalsIgnoreCase(leadJson.getString("id"))) {
+                        /*if (!notificationBookingId.isEmpty() && notificationBookingId.equalsIgnoreCase(leadJson.getString("id"))) {
                             Log.d(TAG, "LeadsNewBookingId: " + "id:- " + leadJson.getString("id") + " notificationBookingId:- " + notificationBookingId);
                             Log.d(TAG, "LeadsNewBookingId: " + "Received data: " + " id:- " + model.getId() + " pickup_address:- " +
                                     model.getBooking_from() + " drop_address:- " + model.getBooking_to() + " message:- " + model.getMessage());
@@ -1186,87 +1316,71 @@ public class HomeFragment extends Fragment {
                             activity.startActivity(serviceIntent);
                             notificationBookingId = "";
                             return;
-                        }
+                        }*/
+
 
                         model.setBookingOwnerType("Leads");
 
-                        if (model.getStatus().equalsIgnoreCase("1")) {
+                        tempDataList.add(model);
+
+                        /*if (model.getStatus().equalsIgnoreCase("1")) {
                             leadsBookedBookingModels.add(model);
                         } else {
                             bookingModels.add(model);
+                        }*/
+
+                    }
+
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        bookingAdapter.removeLoadingFooter(); // ✅ 1. Remove footer
+
+                        int oldSize = bookingModels.size();   // ✅ 2. Take size AFTER removing footer
+                        bookingModels.addAll(tempDataList);   // ✅ 3. Add new data
+                        bookingAdapter.notifyItemRangeInserted(oldSize, tempDataList.size()); // ✅ 4. Notify range
+
+                        if (currentBookingSet == 1 && !bookingModels.isEmpty()) {
+                            setListAdapter(); // Only on first page load
                         }
 
-                    }
+//                        bookingAdapter.removeLoadingFooter();
 
-                    // Now sort based on user location proximity
-                    try {
-                        double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
-                        double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
 
-                        Collections.sort(bookingModels, (b1, b2) -> {
-                            String latStr1 = b1.getLatitude_from();
-                            String lngStr1 = b1.getLongitude_from();
-                            String latStr2 = b2.getLatitude_from();
-                            String lngStr2 = b2.getLongitude_from();
+                        // ✅ Handle pagination footer ONLY here
 
-                            boolean isB1Invalid = TextUtils.isEmpty(latStr1) || TextUtils.isEmpty(lngStr1);
-                            boolean isB2Invalid = TextUtils.isEmpty(latStr2) || TextUtils.isEmpty(lngStr2);
+                        if (currentBookingSet == totalBookingSet){
+                            sortBookingModels();
+                        }
 
-                            if (isB1Invalid && !isB2Invalid) return 1;  // b1 should go after
-                            if (!isB1Invalid && isB2Invalid) return -1; // b2 should go after
-                            if (isB1Invalid && isB2Invalid) return 0;   // both invalid, keep as-is
+                        if ((currentBookingSet < totalBookingSet) || (currentBookingSet == totalBookingSet && selectedTab == 0)) {
+                            currentBookingSet++;
+                            bookingAdapter.addLoadingFooter(); // Add after data is inserted
+                        } else {
+                            bookingAdapter.setLastPage(true);
+                        }
 
-                            double lat1 = Double.parseDouble(latStr1);
-                            double lng1 = Double.parseDouble(lngStr1);
-                            double lat2 = Double.parseDouble(latStr2);
-                            double lng2 = Double.parseDouble(lngStr2);
 
-                            float[] dist1 = new float[1];
-                            float[] dist2 = new float[1];
 
-                            Location.distanceBetween(userLat, userLng, lat1, lng1, dist1);
-                            Location.distanceBetween(userLat, userLng, lat2, lng2, dist2);
+                        isLoading = false;
+                    });
 
-                            boolean b1Exact = (lat1 == userLat && lng1 == userLng);
-                            boolean b2Exact = (lat2 == userLat && lng2 == userLng);
 
-                            if (b1Exact && !b2Exact) return -1;
-                            if (!b1Exact && b2Exact) return 1;
-
-                            return Float.compare(dist1[0], dist2[0]);
-                        });
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-
-                    bookingModels.addAll(leadsBookedBookingModels);
-
-                    if (bookingModels.isEmpty() || bookingModels.size() > listCount) {
-                        setListAdapter(isAll);
-                    }
-                    // Now you can use the leadBookings ArrayList as needed
-                    // For example, you can notify an adapter or update the UI
 
                 } else {
-                    setListAdapter(isAll);
+                    setListAdapter();
                     Log.e(TAG, "Status is false: " + response.getString("msg"));
                 }
 
             } catch (JSONException e) {
-                setListAdapter(isAll);
+                setListAdapter();
                 e.printStackTrace();
                 Log.e(TAG, "JSON Parsing error: " + e.getMessage());
             }
-
-            if (isAll) {
-                getOtherAppsUrlLiat(false, isAll);
-            }
         }, error -> {
-            setListAdapter(isAll);
+            setListAdapter();
             error.printStackTrace();
-            if (isAll) {
+            /*if (isAll) {
                 getOtherAppsUrlLiat(false, isAll);
-            }
+            }*/
             Log.d(TAG, "Volley Error: " + error.getMessage());
            /* if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(getContext(), getResources().getString(R.string.connection_time_out), 1);
@@ -1282,29 +1396,70 @@ public class HomeFragment extends Fragment {
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
 
-    @SuppressLint("NotifyDataSetChanged")
-    public void setListAdapter(boolean isAll) {
-        if (!isAll) {
-            if (refreshLayout != null) {
-                refreshLayout.setRefreshing(false);
-            }
+    private void sortBookingModels() {
+        // Now sort based on user location proximity
+        try {
+            double userLat = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LATITUDE));
+            double userLng = Double.parseDouble(Constant.getString(getContext(), Session.USER_LOCATION_LONGITUDE));
 
-            if (progressBar.getVisibility() == View.VISIBLE) {
-                progressBar.setVisibility(View.GONE);
-            }
+            Collections.sort(bookingModels, (b1, b2) -> {
+                String latStr1 = b1.getLatitude_from();
+                String lngStr1 = b1.getLongitude_from();
+                String latStr2 = b2.getLatitude_from();
+                String lngStr2 = b2.getLongitude_from();
 
-            listCount = bookingModels.size();
-            bookingAdapter.notifyDataSetChanged();
+                boolean isB1Invalid = TextUtils.isEmpty(latStr1) || TextUtils.isEmpty(lngStr1);
+                boolean isB2Invalid = TextUtils.isEmpty(latStr2) || TextUtils.isEmpty(lngStr2);
 
-            if (bookingModels.isEmpty()) {
-                pendingText.setVisibility(View.VISIBLE);
-                listLayout.setVisibility(View.GONE);
-            } else {
-                pendingText.setVisibility(View.GONE);
-                listLayout.setVisibility(View.VISIBLE);
-            }
-            BaseUrl.hideProgressDialog(progressDialog);
+                if (isB1Invalid && !isB2Invalid) return 1;  // b1 should go after
+                if (!isB1Invalid && isB2Invalid) return -1; // b2 should go after
+                if (isB1Invalid && isB2Invalid)
+                    return 0;   // both invalid, keep as-is
+
+                double lat1 = Double.parseDouble(latStr1);
+                double lng1 = Double.parseDouble(lngStr1);
+                double lat2 = Double.parseDouble(latStr2);
+                double lng2 = Double.parseDouble(lngStr2);
+
+                float[] dist1 = new float[1];
+                float[] dist2 = new float[1];
+
+                Location.distanceBetween(userLat, userLng, lat1, lng1, dist1);
+                Location.distanceBetween(userLat, userLng, lat2, lng2, dist2);
+
+                boolean b1Exact = (lat1 == userLat && lng1 == userLng);
+                boolean b2Exact = (lat2 == userLat && lng2 == userLng);
+
+                if (b1Exact && !b2Exact) return -1;
+                if (!b1Exact && b2Exact) return 1;
+
+                return Float.compare(dist1[0], dist2[0]);
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    public void setListAdapter() {
+        if (refreshLayout != null) {
+            refreshLayout.setRefreshing(false);
+        }
+
+        if (progressBar.getVisibility() == View.VISIBLE) {
+            progressBar.setVisibility(View.GONE);
+        }
+
+        listCount = bookingModels.size();
+
+        if (bookingModels.isEmpty()) {
+            pendingText.setVisibility(View.VISIBLE);
+            recyclerView.setVisibility(View.GONE);
+        } else {
+            pendingText.setVisibility(View.GONE);
+            recyclerView.setVisibility(View.VISIBLE);
+        }
+        BaseUrl.hideProgressDialog(progressDialog);
     }
 
     public void setHomeIcons() {
@@ -1391,5 +1546,7 @@ public class HomeFragment extends Fragment {
         // Adding request to request queue
         MultiLanguageApp.getInstance().addToRequestQueue(jsonObjReq, tag_json_obj);
     }
+
+
 
 }

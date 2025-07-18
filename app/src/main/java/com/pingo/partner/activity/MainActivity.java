@@ -649,9 +649,9 @@ public class MainActivity extends AppCompatActivity {
 //                    Toast.makeText(activity, "New Booking", Toast.LENGTH_SHORT).show();
                     try {
                         notificationNewBookingId = intent.getStringExtra("bookingId");
-                        Bundle bundle = new Bundle();
-                        bundle.putString("bookingId", notificationNewBookingId);
-                        homeFragment.setArguments(bundle);
+                        Intent serviceIntent = new Intent(MainActivity.this, LeadsBookingDetail.class);
+                        intent.putExtra("bookingId", notificationNewBookingId);
+                        activity.startActivity(serviceIntent);
                     } catch (Exception e) {
 //                        throw new RuntimeException(e);
 //                        openNotification();

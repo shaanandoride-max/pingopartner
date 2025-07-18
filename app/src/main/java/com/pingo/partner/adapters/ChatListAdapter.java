@@ -96,7 +96,7 @@ public class ChatListAdapter extends RecyclerView.Adapter<ChatListAdapter.ChatVi
 //                throw new RuntimeException(e);
             }
             if (!chatItem.getAssign_price().isEmpty() && !chatItem.getAssign_price().equalsIgnoreCase("0")) {
-                holder.senderMessage.setText(chatItem.getMsg() + " : " + chatItem.getAssign_price());
+                holder.senderMessage.setText(chatItem.getMsg());
 
                 if (bookingModel == null || !bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
                     holder.senderMessage.setText(chatItem.getMsg() +"\nPaid "+ " : " + chatItem.getAssign_commission());
