@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -11,10 +13,12 @@ import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
@@ -53,6 +57,11 @@ public class AllBookingActivity extends AppCompatActivity {
     RecyclerView recyclerView;
     LinearLayout emptyLayout;
     private ProgressBar progressBar;
+    private SwipeRefreshLayout refreshLayout;
+
+    private boolean isLoading = false;
+    private boolean dataFetchingInProgress = false;
+    private int currentBookingSet = 1, totalBookingSet = 1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +72,7 @@ public class AllBookingActivity extends AppCompatActivity {
         postBooking = findViewById(R.id.postBooking);
         myBooking = findViewById(R.id.myBooking);
         radio = findViewById(R.id.radio);
+        refreshLayout = findViewById(R.id.swipeRefreshLayout);
 
         progressBar = findViewById(R.id.progressBar);
 
@@ -72,7 +82,7 @@ public class AllBookingActivity extends AppCompatActivity {
         emptyLayout = findViewById(R.id.emptyLayout);
         LinearLayoutManager manager = new LinearLayoutManager(activity);
         recyclerView.setLayoutManager(manager);
-        recyclerView.setHasFixedSize(true);
+//        recyclerView.setHasFixedSize(true);
         recyclerView.setAdapter(bookingAdapter);
         progressDialog = new ProgressDialog(activity);
 
@@ -91,22 +101,57 @@ public class AllBookingActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                super.onScrolled(recyclerView, dx, dy);
+
+                // ✅ Pagination logic (converted from scrollY logic)
+                LinearLayoutManager layoutManager = (LinearLayoutManager) recyclerView.getLayoutManager();
+                int visibleItemCount = layoutManager.getChildCount();
+                int totalItemCount = layoutManager.getItemCount();
+                int firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition();
+
+                Log.e(TAG, "isLoading: " + isLoading + " currentBookingSet: " + currentBookingSet
+                        + " totalBookingSet: " + totalBookingSet + " LastPage: " + bookingAdapter.isLastPage());
+
+                if (!isLoading && currentBookingSet <= totalBookingSet && !bookingAdapter.isLastPage()) {
+                    if ((visibleItemCount + firstVisibleItemPosition) >= totalItemCount
+                            && firstVisibleItemPosition >= 0) {
+                        Log.d(TAG, "RecyclerView: Triggering loadMoreItems()");
+                        loadMoreItems();
+                    }
+                }
+            }
+        });
+
+
+        refreshLayout.setOnRefreshListener(() -> {
+            resetDataValues();
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, selectedTab == 0);
+        });
+
         radio.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @SuppressLint("UseCompatLoadingForDrawables")
             @Override
             public void onCheckedChanged(RadioGroup radioGroup, int checkedId) {
+                resetDataValues();
 //                BaseUrl.hideKeyboard(requireContext(), view);
                 if (progressBar.getVisibility() != View.VISIBLE) {
                     progressBar.setVisibility(View.VISIBLE);
                 }
                 if (checkedId == R.id.postBooking) {
                     postBooking.setBackground(getDrawable(R.drawable.rb_bg_urgent_selected));
-                    myBooking.setBackground(null);
+                    postBooking.setTextColor(getResources().getColor(R.color.white));
+                    myBooking.setBackground(getDrawable(R.drawable.rb_bg_path_unselected));
+                    myBooking.setTextColor(getResources().getColor(R.color.black));
                     selectedTab = 0;
                     getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, true);
                 } else {
                     myBooking.setBackground(getDrawable(R.drawable.rb_bg_path_selected));
-                    postBooking.setBackground(null);
+                    myBooking.setTextColor(getResources().getColor(R.color.white));
+                    postBooking.setBackground(getDrawable(R.drawable.rb_bg_urgent_unselected));
+                    postBooking.setTextColor(getResources().getColor(R.color.black));
                     selectedTab = 1;
                     getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, false);
                 }
@@ -116,7 +161,47 @@ public class AllBookingActivity extends AppCompatActivity {
         if (progressBar.getVisibility() != View.VISIBLE) {
             progressBar.setVisibility(View.VISIBLE);
         }
+
         getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, false);
+    }
+
+    private void loadMoreItems() {
+        isLoading = true;
+//        bookingAdapter.addLoadingFooter();  // show loading at bottom
+
+        if (!dataFetchingInProgress) {
+            new Handler().postDelayed(this::callNextSet, 1500);  // small delay to simulate network
+        }
+    }
+
+    public void callNextSet() {
+        Log.d(TAG, "callNextSet run ");
+
+        if (isLoading) {
+//            bookingAdapter.removeLoadingFooter();
+            isLoading = false;
+        }
+
+        /*bookingAdapter.removeLoadingFooter();
+        bookingAdapter.addLoadingFooter();  // show loader for next batch*/
+
+        if (selectedTab == 0) {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, true);
+        } else if (selectedTab == 1) {
+            getBookingList(Constant.getString(activity, Session.VENDOR_ID), true, false);
+        }
+
+        Log.d(TAG, "Requesting page: " + currentBookingSet + " of " + totalBookingSet);
+    }
+
+    private void resetDataValues() {
+//        listLayout.setVisibility(View.GONE);
+        bookingModels.clear();
+//        leadsBookedBookingModels.clear();
+        bookingAdapter.setLastPage(false);
+        bookingAdapter.notifyDataSetChanged();
+        currentBookingSet = 1;
+        totalBookingSet = 1;
     }
 
     public void back(){
@@ -132,11 +217,10 @@ public class AllBookingActivity extends AppCompatActivity {
     }
 
     public void getBookingList(String vendorID, boolean isProgress, boolean isPostBooking) {
-        bookingModels.clear();
-        bookingAdapter.notifyDataSetChanged();
         String tag_json_obj = "json_login_req";
         Map<String, String> params = new HashMap<String, String>();
         params.put("updated_api_booking", "anything");
+        params.put("page", String.valueOf(currentBookingSet));
         if (isPostBooking) {
             params.put("get_post_booking", "fetch");
         }else {
@@ -151,9 +235,12 @@ public class AllBookingActivity extends AppCompatActivity {
             Log.d(TAG, "getBookingList response : " + response.toString());
             try {
                 BaseUrl.hideProgressDialog(progressDialog);
+                totalBookingSet = response.getInt("total_pages");
+                currentBookingSet = response.getInt("current_page");
                 boolean status = response.getBoolean("status");
                 if (status) {
                     JSONArray jsonArray = response.getJSONArray("0");
+                    ArrayList<BookingModel> tempDataList = new ArrayList<>();
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
                         if ((isPostBooking && jsonObject.getString("post_by_id").equalsIgnoreCase(vendorID)) ||
@@ -202,16 +289,33 @@ public class AllBookingActivity extends AppCompatActivity {
                                 model.setExtra_price(jsonObject.getString("extra_price"));
 
                             model.setBookingOwnerType("Pingo");
-                            bookingModels.add(model);
+                            tempDataList.add(model);
                         }
                     }
-                    bookingAdapter.notifyDataSetChanged();
 
-                    if (!bookingModels.isEmpty()){
-                        showData();
-                    }else {
-                        showNoData();
-                    }
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        bookingAdapter.removeLoadingFooter(); // ✅ 1. Remove footer
+
+                        int oldSize = bookingModels.size();   // ✅ 2. Take size AFTER removing footer
+                        bookingModels.addAll(tempDataList);   // ✅ 3. Add new data
+                        bookingAdapter.notifyItemRangeInserted(oldSize, tempDataList.size()); // ✅ 4. Notify range
+
+                        if (currentBookingSet == 1 && !bookingModels.isEmpty()) {
+                            showData(); // Only on first page load
+                        }
+
+//                        bookingAdapter.removeLoadingFooter();
+
+
+                        if ((currentBookingSet < totalBookingSet)) {
+                            currentBookingSet++;
+                            bookingAdapter.addLoadingFooter(); // Add after data is inserted
+                        } else {
+                            bookingAdapter.setLastPage(true);
+                        }
+
+                        isLoading = false;
+                    });
                 } else {
                     showNoData();
                 }
@@ -240,6 +344,10 @@ public class AllBookingActivity extends AppCompatActivity {
     public void showData(){
         recyclerView.setVisibility(View.VISIBLE);
         emptyLayout.setVisibility(View.GONE);
+
+        if (refreshLayout.isRefreshing()){
+            refreshLayout.setRefreshing(false);
+        }
 
         if (progressBar.getVisibility() == View.VISIBLE) {
             progressBar.setVisibility(View.GONE);

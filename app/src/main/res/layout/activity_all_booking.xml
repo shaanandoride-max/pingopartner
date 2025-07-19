@@ -10,117 +10,134 @@
 
     <include layout="@layout/toolbar" />
 
-    <RelativeLayout
-        android:id="@+id/radioTabLayout"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefreshLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="@dimen/_10sdp"
-        android:paddingTop="@dimen/_2sdp"
-        android:paddingEnd="@dimen/_10sdp"
-        android:visibility="visible"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_height="match_parent">
 
-        <RadioGroup
-            android:id="@+id/radio"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:background="@drawable/radiogroup_bg"
-            android:fadingEdge="vertical"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:visibility="visible">
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            tools:context=".activity.AllBookingActivity">
 
-            <RadioButton
-                android:id="@+id/myBooking"
-                android:layout_width="0dp"
+            <RelativeLayout
+                android:id="@+id/radioTabLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/_10sdp"
+                android:paddingTop="@dimen/_2sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                android:visibility="visible"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <RadioGroup
+                    android:id="@+id/radio"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:background="@drawable/radiogroup_bg"
+                    android:backgroundTint="@color/transparent"
+                    android:fadingEdge="vertical"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:visibility="visible">
+
+                    <RadioButton
+                        android:id="@+id/myBooking"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/rb_bg_path_selected"
+                        android:button="@android:color/transparent"
+                        android:layout_marginEnd="5dp"
+                        android:checked="true"
+                        android:fontFamily="@font/roboto_slab_bold"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="Received"
+                        android:textColor="@color/radiobuttoncolor2"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/postBooking"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:button="@android:color/transparent"
+                        android:buttonTint="@color/colorPrimaryDark"
+                        android:background="@drawable/rb_bg_urgent_unselected"
+                        android:checked="false"
+                        android:fontFamily="@font/roboto_slab_bold"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="Post Bookings"
+                        android:textColor="@color/radiobuttoncolor2"
+                        android:textSize="14sp" />
+
+                </RadioGroup>
+
+            </RelativeLayout>
+
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:layout_marginTop="5dp"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/booking_recyclerview"
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/rb_bg_path_selected"
-                android:button="@android:color/transparent"
-                android:checked="true"
-                android:fontFamily="@font/roboto_slab_bold"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="Received"
-                android:textColor="@color/radiobuttoncolor2"
-                android:textSize="14sp" />
+                android:layout_marginTop="-5dp"
+                android:elevation="1dp"
+                android:padding="@dimen/_5sdp"
+                android:visibility="visible"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/radioTabLayout" />
 
-            <RadioButton
-                android:id="@+id/postBooking"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:button="@android:color/transparent"
-                android:buttonTint="@color/colorPrimaryDark"
-                android:checked="false"
-                android:fontFamily="@font/roboto_slab_bold"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="Post Bookings"
-                android:textColor="@color/radiobuttoncolor2"
-                android:textSize="14sp" />
+            <LinearLayout
+                android:id="@+id/emptyLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:orientation="vertical"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/radioTabLayout">
 
-        </RadioGroup>
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/animationView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:lottie_autoPlay="true"
+                    app:lottie_loop="true"
+                    app:lottie_rawRes="@raw/waiting_animation"
+                    app:lottie_speed="1" />
 
-    </RelativeLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:text="No Booking"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Body2"
+                    android:textColor="@color/black"
+                    android:textSize="@dimen/_24ssp" />
 
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="5dp"
-        android:layout_gravity="center"
-        android:visibility="gone"
-        android:indeterminate="true" />
+            </LinearLayout>
+        </LinearLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/booking_recyclerview"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:elevation="1dp"
-        android:layout_marginTop="-5dp"
-        android:padding="@dimen/_5sdp"
-        android:visibility="visible"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/radioTabLayout" />
-
-    <LinearLayout
-        android:id="@+id/emptyLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:orientation="vertical"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/radioTabLayout">
-
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/animationView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="true"
-            app:lottie_rawRes="@raw/waiting_animation"
-            app:lottie_speed="1" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:text="No Booking"
-            android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-            android:textColor="@color/black"
-            android:textSize="@dimen/_24ssp" />
-
-    </LinearLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 </LinearLayout>

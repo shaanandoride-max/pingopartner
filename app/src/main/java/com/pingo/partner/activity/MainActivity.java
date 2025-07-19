@@ -53,9 +53,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.android.volley.DefaultRetryPolicy;
-import com.android.volley.NoConnectionError;
 import com.android.volley.Request;
-import com.android.volley.TimeoutError;
 import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
@@ -133,7 +131,7 @@ public class MainActivity extends AppCompatActivity {
     public FragmentManager fm = null;
     public Fragment active;
     public Fragment homeFragment, accecptFragment, rejectFragment, completeFragment, newFragment, chatFragment;
-    public boolean homeClicked = false, accecptClicked = false, newClicked = false, rejectClicked = false, completeClicked = false, chatClicked = false;
+    public boolean homeClicked = false, acceptClicked = false, newClicked = false, rejectClicked = false, completeClicked = false, chatClicked = false;
 
 
     Session session;
@@ -809,9 +807,9 @@ public class MainActivity extends AppCompatActivity {
                         bottomNavigationView.getMenu().findItem(R.id.chat).setChecked(true);
                     } else if (fragmentName.equalsIgnoreCase("accept")) {
                         loadFragment("Accept Bookings");
-                        if (!accecptClicked) {
+                        if (!acceptClicked) {
                             fm.beginTransaction().add(R.id.content_frame, accecptFragment).show(accecptFragment).hide(active).commit();
-                            accecptClicked = true;
+                            acceptClicked = true;
                         } else {
                             if (active != accecptFragment) {
                                 fm.beginTransaction().show(accecptFragment).hide(active).commit();
