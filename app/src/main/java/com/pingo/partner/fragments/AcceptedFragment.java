@@ -4,12 +4,15 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -65,6 +68,10 @@ public class AcceptedFragment extends Fragment {
     private LinearLayout pendingText;
     private ProgressDialog progressDialog;
 
+    private boolean isLoading = false;
+    private boolean dataFetchingInProgress = false;
+    private int currentBookingSet = 1, totalBookingSet = 1;
+
     String TAG = "AcceptedFragmentData";
 
     public AcceptedFragment() {
@@ -85,16 +92,81 @@ public class AcceptedFragment extends Fragment {
         pendingText = view.findViewById(R.id.accept_text);
         LinearLayoutManager manager = new LinearLayoutManager(mcontext);
         recyclerView.setLayoutManager(manager);
-        recyclerView.setHasFixedSize(true);
         recyclerView.setAdapter(bookingAdapter);
+
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                super.onScrolled(recyclerView, dx, dy);
+
+                // ✅ Pagination logic (converted from scrollY logic)
+                LinearLayoutManager layoutManager = (LinearLayoutManager) recyclerView.getLayoutManager();
+                int visibleItemCount = layoutManager.getChildCount();
+                int totalItemCount = layoutManager.getItemCount();
+                int firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition();
+
+                Log.e(TAG, "isLoading: " + isLoading + " currentBookingSet: " + currentBookingSet
+                        + " totalBookingSet: " + totalBookingSet + " LastPage: " + bookingAdapter.isLastPage());
+
+                if (!isLoading && currentBookingSet <= totalBookingSet && !bookingAdapter.isLastPage()) {
+                    if ((visibleItemCount + firstVisibleItemPosition) >= totalItemCount
+                            && firstVisibleItemPosition >= 0) {
+                        Log.d(TAG, "RecyclerView: Triggering loadMoreItems()");
+                        loadMoreItems();
+                    }
+                }
+            }
+        });
+
         refreshLayout.setRefreshing(true);
-        refreshLayout.setOnRefreshListener(() -> getBookingList(Constant.getString(mcontext, Session.VENDOR_ID), true));
+        refreshLayout.setOnRefreshListener(() -> {
+            resetDataValues();
+            getBookingList(Constant.getString(mcontext, Session.VENDOR_ID), true);
+        });
+
         getBookingList(Constant.getString(mcontext, Session.VENDOR_ID), true);
         return view;
     }
 
+
+    private void loadMoreItems() {
+        isLoading = true;
+//        bookingAdapter.addLoadingFooter();  // show loading at bottom
+
+        if (!dataFetchingInProgress) {
+            new Handler().postDelayed(this::callNextSet, 1500);  // small delay to simulate network
+        }
+    }
+
+    public void callNextSet() {
+        Log.d(TAG, "callNextSet run ");
+
+        if (isLoading) {
+//            bookingAdapter.removeLoadingFooter();
+            isLoading = false;
+        }
+
+        getBookingList(Constant.getString(mcontext, Session.VENDOR_ID), true);
+
+        Log.d(TAG, "Requesting page: " + currentBookingSet + " of " + totalBookingSet);
+    }
+
+    private void resetDataValues() {
+//        listLayout.setVisibility(View.GONE);
+        bookingModels.clear();
+//        leadsBookedBookingModels.clear();
+        bookingAdapter.setLastPage(false);
+        bookingAdapter.notifyDataSetChanged();
+        currentBookingSet = 1;
+        totalBookingSet = 1;
+    }
+
+
+
     public void getBookingList(String string, boolean b) {
-        BaseUrl.showProgressDialog(progressDialog);
+        if (currentBookingSet == 1) {
+            BaseUrl.showProgressDialog(progressDialog);
+        }
         String tag_json_obj = "json_login_req";
 //        getCabZ4youBookingLiat();
         pendingText.setVisibility(View.GONE);
@@ -109,15 +181,19 @@ public class AcceptedFragment extends Fragment {
         params.put("vendor_id", string);
         params.put("updated_api_booking", "anything");
         params.put("screen", "accepted");
+        params.put("page", String.valueOf(currentBookingSet));
         Log.e(TAG, "getBookingList: " + params);
         CustomVolleyJsonRequest jsonObjReq = new CustomVolleyJsonRequest(Request.Method.POST, BaseUrl.BOOKING_API, params, response -> {
             Log.d(TAG, response.toString());
             try {
                 refreshLayout.setRefreshing(false);
+                totalBookingSet = response.getInt("total_pages");
+                currentBookingSet = response.getInt("current_page");
                 boolean status = response.getBoolean("status");
                 if (status) {
                     bookingModels.clear();
                     JSONArray jsonArray = response.getJSONArray("0");
+                    ArrayList<BookingModel> tempDataList = new ArrayList<>();
                     for (int i = 0; i < jsonArray.length(); i++) {
                         JSONObject jsonObject = jsonArray.getJSONObject(i);
                         if (jsonObject.getString("status").equalsIgnoreCase("confirmed")) {
@@ -126,13 +202,34 @@ public class AcceptedFragment extends Fragment {
 
                             if (model.getVendor_id().equalsIgnoreCase(new Session(getActivity()).getUserDetails().get(Session.VENDOR_ID))) {
                                 model.setBookingOwnerType("Pingo");
-                                bookingModels.add(model);
+                                tempDataList.add(model);
                             }
                         }
                     }
-                    if (bookingModels.isEmpty() || bookingModels.size() > listCount){
-                        setListAdapter();
-                    }
+                    new Handler(Looper.getMainLooper()).post(() -> {
+                        bookingAdapter.removeLoadingFooter(); // ✅ 1. Remove footer
+
+                        int oldSize = bookingModels.size();   // ✅ 2. Take size AFTER removing footer
+                        bookingModels.addAll(tempDataList);   // ✅ 3. Add new data
+                        bookingAdapter.notifyItemRangeInserted(oldSize, tempDataList.size()); // ✅ 4. Notify range
+
+                        if (currentBookingSet == 1 && !bookingModels.isEmpty()) {
+                            setListAdapter(); // Only on first page load
+                        }
+
+//                        bookingAdapter.removeLoadingFooter();
+
+
+                        if ((currentBookingSet < totalBookingSet)) {
+                            currentBookingSet++;
+                            bookingAdapter.addLoadingFooter(); // Add after data is inserted
+                        } else {
+                            bookingAdapter.setLastPage(true);
+                        }
+
+                        isLoading = false;
+                    });
+
                 }else {
                     setListAdapter();
                 }
@@ -253,9 +350,6 @@ public class AcceptedFragment extends Fragment {
 
     public void setListAdapter(){
         listCount = bookingModels.size();
-        bookingAdapter = new BookingAdapter(bookingModels, mcontext, null, null, this, false, false);
-        recyclerView.setAdapter(bookingAdapter);
-
         if (bookingModels.isEmpty()) {
             pendingText.setVisibility(View.VISIBLE);
             recyclerView.setVisibility(View.GONE);
@@ -303,6 +397,7 @@ public class AcceptedFragment extends Fragment {
                     serviceIntent1.putExtra("txn_amount", perchantAmount);
                     mcontext.startService(serviceIntent1);
 
+                    resetDataValues();
                     getBookingList(Constant.getString(mcontext, Session.VENDOR_ID), false);
                    /* if (getActivity() != null) {
                         ((MainActivity) getActivity()).updatenavigationHeader();

@@ -21,6 +21,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -34,7 +35,6 @@ import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 
-import com.airbnb.lottie.L;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NoConnectionError;
 import com.android.volley.Request;
@@ -134,6 +134,8 @@ public class PostNewRide extends BaseActivity {
     RadioGroup contactButtonCheck;
     RadioButton callChatButton, chatButton;
 
+    CheckBox enableDiractPaymentBtn;
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -198,6 +200,9 @@ public class PostNewRide extends BaseActivity {
         this.et_commission = findViewById(R.id.et_commission);
         this.et_tax = findViewById(R.id.et_tax);
         this.et_toll_Tax = findViewById(R.id.et_toll_Tax);
+        this.enableDiractPaymentBtn = findViewById(R.id.enableDirectPaymentBtn);
+
+
         setspinners();
 
         this.spinner = findViewById(R.id.spinner_add_cab);
@@ -240,11 +245,14 @@ public class PostNewRide extends BaseActivity {
                 Constant.showToast(activity, "Missing Field Required!", 0);
                 return;
             }*/
+
             if (TextUtils.isEmpty(et_pick_up_address.getText().toString())) {
                 et_pick_up_address.setError("Pickup Address Required!");
                 Constant.showToast(activity, "Pick Address Required!", 0);
                 return;
             }
+
+
             if (TextUtils.isEmpty(et_reciver_address.getText().toString())) {
                 if (!triptype_spinner.getSelectedItem().toString().equalsIgnoreCase("Local")) {
                     et_reciver_address.setError("Drop Address Required!");
@@ -290,6 +298,7 @@ public class PostNewRide extends BaseActivity {
                 Constant.showToast(activity, "Cab Type Required", 0);
                 return;
             }
+
             if (TextUtils.isEmpty(driver_allowance_string) || Objects.equals(driver_allowance_string, "-1")) {
                 driver_allowance.performClick();
                 Constant.showToast(activity, "Parking Required", 0);
@@ -465,9 +474,7 @@ public class PostNewRide extends BaseActivity {
             }
         });
 
-        et_drop_time.setOnClickListener(v ->
-
-        {
+        et_drop_time.setOnClickListener(v -> {
             if (date2.isEmpty()) {
                 Toast.makeText(activity, "Select Drop Date First!", Toast.LENGTH_SHORT).show();
             } else {
@@ -516,8 +523,10 @@ public class PostNewRide extends BaseActivity {
             public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
                 if (i == 0) {
                     llPriceSection.setVisibility(View.VISIBLE);
+                    enableDiractPaymentBtn.setVisibility(View.VISIBLE);
                 } else {
                     llPriceSection.setVisibility(View.GONE);
+                    enableDiractPaymentBtn.setVisibility(View.GONE);
                 }
             }
 
@@ -669,6 +678,10 @@ public class PostNewRide extends BaseActivity {
             } else {
                 et_tax.setSelection(2);
             }
+        }
+
+        if (bookingModel.getDirect_pay() != null) {
+            enableDiractPaymentBtn.setChecked(bookingModel.getDirect_pay().equalsIgnoreCase("true"));
         }
 
         if (bookingModel.getToll_tax() != null) {
@@ -844,7 +857,6 @@ public class PostNewRide extends BaseActivity {
                 }, error -> {
             Log.d(TAG, "attemptOrder vally error: " + error);
         }) {
-
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<>();
@@ -880,6 +892,10 @@ public class PostNewRide extends BaseActivity {
                 params.put("wallet_amount", "0");
                 String call_button = "";
                 String chat_button = "";
+                String direct_pay_button = "";
+                if (enableDiractPaymentBtn.isChecked()){
+                    direct_pay_button = "true";
+                }
                 if (callChatButton.isChecked()){
                     call_button = "true";
                     chat_button = "true";
@@ -887,6 +903,7 @@ public class PostNewRide extends BaseActivity {
                 if (chatButton.isChecked()){
                     chat_button = "true";
                 }
+                params.put("direct_pay", direct_pay_button);
                 params.put("chat_btn", chat_button);
                 params.put("call_btn", call_button);
                 if (!multipleReceivingAddressEditText.isEmpty()) {
@@ -980,6 +997,10 @@ public class PostNewRide extends BaseActivity {
                 params.put("wallet_amount", "0");
                 String call_button = "";
                 String chat_button = "";
+                String direct_pay_button = "";
+                if (enableDiractPaymentBtn.isChecked()){
+                    direct_pay_button = "true";
+                }
                 if (callChatButton.isChecked()){
                     call_button = "true";
                     chat_button = "true";
@@ -987,6 +1008,7 @@ public class PostNewRide extends BaseActivity {
                 if (chatButton.isChecked()){
                     chat_button = "true";
                 }
+                params.put("direct_pay", direct_pay_button);
                 params.put("chat_btn", chat_button);
                 params.put("call_btn", call_button);
                 if (!multipleReceivingAddressEditText.isEmpty()) {

@@ -106,21 +106,21 @@ public class BookingDetail extends BaseActivity {
     private TextView booking_parking;
     private TextView booking_extra_price;
     private TextView booking_night_charge;
-//    private TextView booking_view_more;
+    //    private TextView booking_view_more;
     private TextView booking_to;
     private TextView bookingId;
     private TextView pick_up_address_text;
     private LinearLayout llprice;
-//    private TextView customer_number;
+    //    private TextView customer_number;
 //    private TextView call_customer;
     private TextView tvVendorPrice, tvVendorCommission;
     private TextView tvTotalAmount;
     //    private ImageView car_img;
     private MaterialButton bid_btn;
     private MaterialButton acceptBtn;
-//    private MaterialButton rejectBtn;
+    //    private MaterialButton rejectBtn;
     private MaterialButton assign_ride;
-//    private MaterialButton cancel_ride;
+    //    private MaterialButton cancel_ride;
 //    private MaterialButton complete_ride;
 //    private MaterialButton share_btn;
     private LinearLayout tax_lyt;
@@ -542,7 +542,7 @@ public class BookingDetail extends BaseActivity {
             bookingId.setText("No Booking Id");
         }
 
-        if (Constant.getString(BookingDetail.this, Session.VENDOR_ID).equals(bookingModel.getPost_by_id())){
+        if (Constant.getString(BookingDetail.this, Session.VENDOR_ID).equals(bookingModel.getPost_by_id())) {
             contactLayout.setVisibility(View.GONE);
             call.setVisibility(View.GONE);
             whatsapp_us.setVisibility(View.GONE);
@@ -651,7 +651,9 @@ public class BookingDetail extends BaseActivity {
                 && !bookingModel.getDistance().equalsIgnoreCase("null") && !bookingModel.getDistance().equalsIgnoreCase("0")) {
             Log.e("TAG", "onBindViewHolder getDistance : " + bookingModel.getDistance());
             distance_tv.setText(bookingModel.getDistance() + " Kms");
-        }else {distanceLayout.setVisibility(View.GONE);}
+        } else {
+            distanceLayout.setVisibility(View.GONE);
+        }
         /*if (bookingModel.getBooking_hrs().trim().isEmpty()) {
             findViewById(R.id.bookinghrsview).setVisibility(View.GONE);
             findViewById(R.id.bookinghrslayout).setVisibility(View.GONE);
@@ -747,7 +749,7 @@ public class BookingDetail extends BaseActivity {
         if (bookingModel.getRemark() != null && !bookingModel.getRemark().trim().isEmpty()
                 && !bookingModel.getRemark().equalsIgnoreCase("null")) {
             booking_remark.setText(bookingModel.getRemark());
-        }else {
+        } else {
             remark_lyt.setVisibility(View.GONE);
         }
 
@@ -809,7 +811,7 @@ public class BookingDetail extends BaseActivity {
         if (bookingModel.getPrice() != null && !bookingModel.getPrice().trim().isEmpty()
                 && !bookingModel.getPrice().equalsIgnoreCase("null") && !bookingModel.getPrice().equalsIgnoreCase("0")) {
             tvTotalAmount.setText("Total Amount: " + context.getResources().getString(R.string.currency) + bookingModel.getPrice());
-        }else {
+        } else {
             tvTotalAmount.setVisibility(View.GONE);
         }
 
@@ -819,11 +821,15 @@ public class BookingDetail extends BaseActivity {
 
             if (adminCommision > 0) {
                 tvVendorCommission.setText("Vendor Commission: " + context.getResources().getString(R.string.currency) + adminCommision);
-            }else {tvVendorCommission.setVisibility(View.GONE);}
+            } else {
+                tvVendorCommission.setVisibility(View.GONE);
+            }
 
             if (adminCommision > totalAmount - adminCommision) {
                 tvVendorPrice.setText("Vendor Amount: " + context.getResources().getString(R.string.currency) + (totalAmount - adminCommision));
-            }else {tvVendorPrice.setVisibility(View.GONE);}
+            } else {
+                tvVendorPrice.setVisibility(View.GONE);
+            }
 
         }
 
@@ -836,7 +842,7 @@ public class BookingDetail extends BaseActivity {
         vendor_contact_details.setVisibility(View.GONE);
 
         if (!Constant.getString(BookingDetail.this, Session.VENDOR_ID).equalsIgnoreCase(bookingModel.getPost_by_id())
-        && !bookingModel.getStatus().equalsIgnoreCase("completed") && !bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
+                && !bookingModel.getStatus().equalsIgnoreCase("completed") && !bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
             contactLayout.setVisibility(View.VISIBLE);
         }
 
@@ -850,7 +856,11 @@ public class BookingDetail extends BaseActivity {
             if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
                 booking_track_status.setText(context.getResources().getString(R.string.pending1));
                 booking_track_status.setTextColor(context.getResources().getColor(R.color.yellow));
-                accept_lyt.setVisibility(View.VISIBLE);
+                if (bookingModel.getDirect_pay() != null && bookingModel.getDirect_pay().equalsIgnoreCase("true")) {
+                    accept_lyt.setVisibility(View.VISIBLE);
+                }else{
+                    accept_lyt.setVisibility(View.GONE);
+                }
             } else if (bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
                 if (bookingModel.getDriver_id().equalsIgnoreCase("0")) {
                     booking_track_status.setText("Accepted");
@@ -887,7 +897,9 @@ public class BookingDetail extends BaseActivity {
                         vendor_details.setText("Name:- " + bookingModel.getPost_vendor_name() + "\n" +
                                 "Contact:- " + bookingModel.getPost_vendor_contact());
                         vendor_contact_details.setVisibility(View.GONE);
-                    }else {vendor_contact_details.setVisibility(View.GONE);}
+                    } else {
+                        vendor_contact_details.setVisibility(View.GONE);
+                    }
                 }
 
             } else if (bookingModel.getStatus().equalsIgnoreCase("completed")) {
@@ -984,7 +996,7 @@ public class BookingDetail extends BaseActivity {
 
             int UserAmount = Integer.parseInt(Constant.getString(context, Session.WALLET_AMOUNT));
             int balanceLeft = UserAmount - perchantAmount;
-            Log.d(TAG, "onClick: balance:- " + " UserAmount:- "+UserAmount+ " perchantAmount:- "+perchantAmount);
+            Log.d(TAG, "onClick: balance:- " + " UserAmount:- " + UserAmount + " perchantAmount:- " + perchantAmount);
             Log.d(TAG, "onClick: balanceLeft" + balanceLeft);
 
             builder.setTitle("Cancel Booking?");
@@ -1007,7 +1019,7 @@ public class BookingDetail extends BaseActivity {
 
         assign_ride.setOnClickListener(v -> assingToDriverDialog(false, bookingModel));
 
-        acceptBtn.setOnClickListener(v ->  {
+        acceptBtn.setOnClickListener(v -> {
             if (progressDialog != null) {
                 progressDialog.setTitle("Requesting for payment");
                 progressDialog.setMessage("Please Wait.");
@@ -1144,7 +1156,7 @@ public class BookingDetail extends BaseActivity {
                 if (!bookingModel.getExtra_price().isEmpty() && !bookingModel.getExtra_price().equalsIgnoreCase("0")) {
                     message += "\n📊 Price/Extra Km: ₹" + bookingModel.getExtra_price();
                 }
-                message+="\n\n🚖 बुकिंग Accept करने के लिए Link पर क्लिक करें:"+"\n🔗 https://play.google.com/store/apps/details?id=" + getPackageName();
+                message += "\n\n🚖 बुकिंग Accept करने के लिए Link पर क्लिक करें:" + "\n🔗 https://play.google.com/store/apps/details?id=" + getPackageName();
 
                 // Creating new intent
                 Intent intent = new Intent(Intent.ACTION_SEND);
@@ -1419,7 +1431,7 @@ public class BookingDetail extends BaseActivity {
         }
     }
 
-    public void checkPaymentProcess(){
+    public void checkPaymentProcess() {
         // Generate a random delay between 1 and 5 seconds
         int delayInSeconds = new Random().nextInt(8) + 1; // Random value between 1 and 5
 
@@ -1568,7 +1580,7 @@ public class BookingDetail extends BaseActivity {
         commissionAmount.setText("Commission Amount: " + getString(R.string.currency) + bookingModel.getAdmin_commission());
         walletAmount.setText("Wallet Amount: " + getString(R.string.currency) + Constant.getString(this, Session.WALLET_AMOUNT));
 
-        if ((int)Double.parseDouble(Constant.getString(this, Session.WALLET_AMOUNT)) <= 0){
+        if ((int) Double.parseDouble(Constant.getString(this, Session.WALLET_AMOUNT)) <= 0) {
             radioWallet.setClickable(false);
             radioWallet.setTextColor(ContextCompat.getColor(context, R.color.gray_light3));
             walletAmount.setTextColor(ContextCompat.getColor(context, R.color.gray_light3));
@@ -1589,7 +1601,7 @@ public class BookingDetail extends BaseActivity {
             public void onFinish() {
                 if (dialog != null && dialog.isShowing()) {
                     dialog.dismiss();
-                    BaseUrl.transactionFailed(TAG, BookingDetail.this, bookingModel.getAdmin_commission(), "Cab Payment","Payment Time Out.");
+                    BaseUrl.transactionFailed(TAG, BookingDetail.this, bookingModel.getAdmin_commission(), "Cab Payment", "Payment Time Out.");
                     RazPayment.checkAndSetBookingPaymentProcess(BookingDetail.this, bookingModel, progressDialog, false, false);
                     hideProgressDialog();
                     Toast.makeText(BookingDetail.this, "Payment session expired.", Toast.LENGTH_SHORT).show();
@@ -1613,7 +1625,7 @@ public class BookingDetail extends BaseActivity {
         });
 
         btnCancel.setOnClickListener(v -> {
-            BaseUrl.transactionFailed(TAG, context, bookingModel.getAdmin_commission(), "Cab Payment",  "Payment Canceled");
+            BaseUrl.transactionFailed(TAG, context, bookingModel.getAdmin_commission(), "Cab Payment", "Payment Canceled");
             RazPayment.checkAndSetBookingPaymentProcess(BookingDetail.this, bookingModel, progressDialog, false, false);
             hideProgressDialog();
             countDownTimer.cancel();
@@ -2028,7 +2040,7 @@ public class BookingDetail extends BaseActivity {
                                 if ((!checkType.equalsIgnoreCase("3") && jsonObject.getString("name").equalsIgnoreCase("Booking Chat and Call")) ||
                                         (checkType.equalsIgnoreCase("3") && jsonObject.getString("name").equalsIgnoreCase("Booking Accept"))) {
                                     if (jsonObject.getString("status").equalsIgnoreCase("1")) {
-                                        Log.d(TAG, "checkMemberShipStatus: "+ " type "+jsonObject.getString("name"));
+                                        Log.d(TAG, "checkMemberShipStatus: " + " type " + jsonObject.getString("name"));
                                         ismMemberShipAvailable = true;
                                         break;
                                     }
@@ -2036,24 +2048,24 @@ public class BookingDetail extends BaseActivity {
                             }
                         }
 
-                        Log.d(TAG, "ismMemberShipAvailable: "+ismMemberShipAvailable);
+                        Log.d(TAG, "ismMemberShipAvailable: " + ismMemberShipAvailable);
 
                         if (ismMemberShipAvailable && !bookingModel.getStatus().equalsIgnoreCase("confirmed")) {
                             checkActiveMemberShipStatus(bookingModel, checkType);
                         } else {
-                            if (checkType.equalsIgnoreCase("0")){
+                            if (checkType.equalsIgnoreCase("0")) {
                                 bookingContactCount(bookingModel.getId(), "1", "0");
                                 Intent intent = new Intent(BookingDetail.this, ChatDetailsPage.class);
                                 intent.putExtra("receiverId", bookingModel.getPost_by_id());
                                 intent.putExtra("bookingId", bookingModel.getId());
                                 intent.putExtra("userName", bookingModel.getPost_by_name());
                                 context.startActivity(intent);
-                            }else if (checkType.equalsIgnoreCase("1")){
+                            } else if (checkType.equalsIgnoreCase("1")) {
                                 bookingContactCount(bookingModel.getId(), "0", "1");
                                 BaseUrl.call(BookingDetail.this, bookingModel.getCust_mob());
-                            }else if (checkType.equalsIgnoreCase("2")){
+                            } else if (checkType.equalsIgnoreCase("2")) {
                                 BaseUrl.call(BookingDetail.this, bookingModel.getPost_vendor_contact());
-                            }else if (checkType.equalsIgnoreCase("3")){
+                            } else if (checkType.equalsIgnoreCase("3")) {
                                 assingToDriverDialog(true, bookingModel);
                             }
 
@@ -2136,17 +2148,17 @@ public class BookingDetail extends BaseActivity {
             try {
                 boolean status = response.getBoolean("status");
                 if (status) {
-                    if (checkType.equalsIgnoreCase("0")){
+                    if (checkType.equalsIgnoreCase("0")) {
                         Intent intent = new Intent(BookingDetail.this, ChatDetailsPage.class);
                         intent.putExtra("receiverId", bookingModel.getPost_by_id());
                         intent.putExtra("bookingId", bookingModel.getId());
                         intent.putExtra("userName", bookingModel.getPost_by_name());
                         context.startActivity(intent);
-                    }else if (checkType.equalsIgnoreCase("1")){
+                    } else if (checkType.equalsIgnoreCase("1")) {
                         BaseUrl.call(BookingDetail.this, bookingModel.getCust_mob());
-                    }else if (checkType.equalsIgnoreCase("2")){
+                    } else if (checkType.equalsIgnoreCase("2")) {
                         BaseUrl.call(BookingDetail.this, bookingModel.getPost_vendor_contact());
-                    }else if (checkType.equalsIgnoreCase("3")){
+                    } else if (checkType.equalsIgnoreCase("3")) {
                         assingToDriverDialog(true, bookingModel);
                     }
                     hideProgressDialog();

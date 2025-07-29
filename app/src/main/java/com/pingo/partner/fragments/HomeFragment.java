@@ -1152,12 +1152,16 @@ public class HomeFragment extends Fragment {
                             }
                         }
                     }
+                }else {
+                    setListAdapter();
                 }
             } catch (JSONException e) {
                 e.printStackTrace();
+                setListAdapter();
             }
         }, error -> {
             error.printStackTrace();
+            setListAdapter();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(getActivity(), getResources().getString(R.string.connection_time_out), 1);
@@ -1237,14 +1241,16 @@ public class HomeFragment extends Fragment {
                     int oldSize = bookingModels.size();   // ✅ 2. Take size AFTER removing footer
                     bookingModels.addAll(temp);   // ✅ 3. Add new data
                     bookingAdapter.notifyItemRangeInserted(oldSize, temp.size());
-                    setListAdapter();
                     isLoading = false;
                 }
+                setListAdapter();
             } catch (JSONException e) {
                 e.printStackTrace();
+                setListAdapter();
             }
         }, error -> {
             error.printStackTrace();
+            setListAdapter();
             VolleyLog.d("TAG", "Error: " + error.getMessage());
             /*if (error instanceof TimeoutError || error instanceof NoConnectionError) {
                 Constant.showToast(getActivity(), getResources().getString(R.string.connection_time_out), 1);

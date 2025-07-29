@@ -115,8 +115,8 @@ public class BookingModel implements Serializable {
     private String pet;
     private String pid;
     private String post_by_name;
-    private String chat_btn, call_btn, picked, accept_vendor_name, accept_vendor_contact, post_vendor_name, post_vendor_contact;
-
+    private String chat_btn, call_btn, picked, accept_vendor_name, accept_vendor_contact,
+            post_vendor_name, post_vendor_contact, direct_pay;
 
     String bookingOwnerType;
 
@@ -124,6 +124,14 @@ public class BookingModel implements Serializable {
 
 
     public BookingModel() {
+    }
+
+    public String getDirect_pay() {
+        return direct_pay;
+    }
+
+    public void setDirect_pay(String direct_pay) {
+        this.direct_pay = direct_pay;
     }
 
     public String getPost_vendor_name() {

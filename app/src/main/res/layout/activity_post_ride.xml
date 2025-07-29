@@ -8,7 +8,7 @@
     android:weightSum="2"
     tools:context=".activity.postbookings.PostNewRide">
 
-    <include layout="@layout/toolbar"/>
+    <include layout="@layout/toolbar" />
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -427,9 +427,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:visibility="gone"
                         android:layout_marginBottom="10dp"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:visibility="gone">
 
                         <RadioButton
                             android:id="@+id/rbAmount"
@@ -458,7 +458,6 @@
                     </RadioGroup>
 
 
-
                     <RelativeLayout
                         android:layout_width="match_parent"
                         android:layout_height="45dp"
@@ -481,47 +480,63 @@
                         android:id="@+id/llPriceSection"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:orientation="horizontal">
+                        android:orientation="vertical">
 
-                        <EditText
-                            android:id="@+id/et_price"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="@dimen/_2sdp"
-                            android:layout_weight="1"
-                            android:background="@drawable/spinner_bg"
-                            android:digits="0123456789"
-                            android:ems="10"
-                            android:hint="Booking Amount"
-                            android:inputType="number"
-                            android:padding="@dimen/_10sdp"
-                            android:textColor="#000"
-                            android:textColorHint="@color/normal_gray"
-                            android:textSize="14sp" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal">
 
-                        <EditText
-                            android:id="@+id/et_commission"
-                            android:layout_width="0dp"
+                            <EditText
+                                android:id="@+id/et_price"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/_2sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:digits="0123456789"
+                                android:ems="10"
+                                android:hint="Booking Amount"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="14sp" />
+
+                            <EditText
+                                android:id="@+id/et_commission"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/_2sdp"
+                                android:layout_weight="1"
+                                android:background="@drawable/spinner_bg"
+                                android:ems="10"
+                                android:hint="Commission"
+                                android:inputType="number"
+                                android:padding="@dimen/_10sdp"
+                                android:textColor="#000"
+                                android:textColorHint="@color/normal_gray"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <CheckBox
+                            android:id="@+id/enableDirectPaymentBtn"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/_2sdp"
-                            android:layout_weight="1"
-                            android:background="@drawable/spinner_bg"
-                            android:ems="10"
-                            android:hint="Commission"
-                            android:inputType="number"
-                            android:padding="@dimen/_10sdp"
-                            android:textColor="#000"
-                            android:textColorHint="@color/normal_gray"
-                            android:textSize="14sp" />
+                            android:layout_marginVertical="5dp"
+                            android:checked="true"
+                            android:text="Enable diract payment."/>
+
+
                     </LinearLayout>
 
                     <RadioGroup
                         android:id="@+id/contactButtonCheck"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:visibility="visible"
                         android:layout_marginVertical="10dp"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:visibility="visible">
 
                         <RadioButton
                             android:id="@+id/chatButton"
@@ -553,33 +568,33 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:visibility="gone"
                         android:text="Tax"
-                        android:textColor="@color/black" />
+                        android:textColor="@color/black"
+                        android:visibility="gone" />
 
                     <Spinner
                         android:id="@+id/et_tax"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:layout_marginTop="10dp"
-                        android:visibility="gone"
                         android:background="@drawable/spinner_bg"
                         android:entries="@array/incl_tax"
                         android:padding="@dimen/_2sdp"
                         android:prompt="@string/tax_prompt"
                         android:textColor="@color/black"
-                        android:textSize="@dimen/_10sdp" />
-                    
+                        android:textSize="@dimen/_10sdp"
+                        android:visibility="gone" />
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
-                        
+
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:layout_marginEnd="4dp"
+                            android:layout_weight="1"
                             android:orientation="vertical">
 
                             <TextView
@@ -607,8 +622,8 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:layout_marginStart="4dp"
+                            android:layout_weight="1"
                             android:orientation="vertical">
 
                             <TextView
@@ -633,7 +648,7 @@
                                 android:textSize="@dimen/_10sdp" />
 
                         </LinearLayout>
-                        
+
                     </LinearLayout>
 
                     <EditText

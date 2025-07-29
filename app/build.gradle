@@ -18,29 +18,19 @@ apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
 android {
-    compileSdk 34
+    compileSdk 35 // ✅ Updated to Android 15
 
     defaultConfig {
         applicationId "com.pingo.partner"
         minSdkVersion 24
-        //noinspection OldTargetApi
-        targetSdkVersion 34
-        versionCode 11
-        versionName "1.1.1"
+        targetSdkVersion 35 // ✅ Updated to Android 15
+        versionCode 11       // ✅ Recommended to bump up versionCode
+        versionName "1.1.1"  // ✅ Optional versionName update
+
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled true
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
-
-    /*packagingOptions {
-        exclude 'META-INF/DEPENDENCIES'
-        exclude 'META-INF/LICENSE'
-        exclude 'META-INF/LICENSE.txt'
-        exclude 'META-INF/license.txt'
-        exclude 'META-INF/NOTICE'
-        exclude 'META-INF/NOTICE.txt'
-        exclude 'META-INF/notice.txt'
-    }*/
 
     buildTypes {
         release {
@@ -49,18 +39,23 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
-    buildFeatures{
+
+    buildFeatures {
         viewBinding true
     }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    namespace 'com.pingo.partner'
+
     kotlinOptions {
         jvmTarget = '17'
     }
+
+    namespace 'com.pingo.partner'
 }
+
 
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar"])
