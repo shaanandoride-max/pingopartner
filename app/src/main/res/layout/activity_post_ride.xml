@@ -525,7 +525,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginVertical="5dp"
                             android:checked="true"
-                            android:text="Enable diract payment."/>
+                            android:text="Diract pay."/>
 
 
                     </LinearLayout>

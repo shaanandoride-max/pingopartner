@@ -723,22 +723,37 @@ public class BaseUrl {
     }
 
 
-    public static String convertDateFormat(String date, String inputFormat, String outputFormat) {
-        String changedDate = "";
-        try {
-            SimpleDateFormat dateFormatprev = new SimpleDateFormat(inputFormat);
-            Date d = dateFormatprev.parse(date);
-            SimpleDateFormat dateFormat = new SimpleDateFormat(outputFormat);
-            changedDate = dateFormat.format(d);
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
+    public static String convertDateFormat(String date, String outputFormat) {
+        String[] knownFormats = {
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd",
+                "dd-MM-yyyy",
+                "MM/dd/yyyy",
+                "dd MMM yyyy",
+                "EEE MMM dd HH:mm:ss z yyyy",
+                "dd/MM/yyyy HH:mm:ss",
+                "dd/MM/yyyy"
+        };
+
+        for (String format : knownFormats) {
+            try {
+                SimpleDateFormat inputFormat = new SimpleDateFormat(format, Locale.getDefault());
+                inputFormat.setLenient(false);
+                Date parsedDate = inputFormat.parse(date);
+                SimpleDateFormat outputFormatter = new SimpleDateFormat(outputFormat, Locale.getDefault());
+                return outputFormatter.format(parsedDate);
+            } catch (ParseException ignored) {}
         }
-        return changedDate;
+
+        // If no format matched, return original date or throw exception
+        return date; // or: throw new IllegalArgumentException("Unknown date format: " + date);
     }
+
 
     public static String getDayAndTimeOnly(String time) {
         String inputPattern = "yyyy-MM-dd HH:mm:ss";
-        String outputPattern = "yyyy-MM-dd hh:mm aa";
+        String outputPattern = "dd-MM-yyyy hh:mm aa";
         SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
         SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
 

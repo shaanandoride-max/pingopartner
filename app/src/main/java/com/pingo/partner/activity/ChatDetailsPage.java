@@ -745,7 +745,7 @@ public class ChatDetailsPage extends AppCompatActivity implements ChatListAdapte
     @SuppressLint("SetTextI18n")
     public void setData(BookingModel bookingModel) {
         binding.bookingId.setText("ID: " + bookingModel.getPickup_date().replace("-", "")+bookingModel.getId());
-        binding.dateText.setText(Html.fromHtml(BaseUrl.convertDateFormat(bookingModel.getPickup_date(), "yyyy-MM-dd", "dd-MM-yyyy")) + " @ " + bookingModel.getPickup_time());
+        binding.dateText.setText(Html.fromHtml(BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy")) + " @ " + bookingModel.getPickup_time());
 
         if (bookingModel.getBooking_from() != null) {
             String city = BaseUrl.extractCity(bookingModel.getBooking_from());

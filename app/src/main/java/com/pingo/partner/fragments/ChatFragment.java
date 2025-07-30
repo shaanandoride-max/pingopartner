@@ -264,7 +264,7 @@ public class ChatFragment extends Fragment {
                             vendorItem.setContact(itemObj.getString("contact"));
                             vendorItem.setFull_name(itemObj.getString("full_name"));
                             vendorItem.setProfile(itemObj.getString("profile"));
-                            vendorItem.setPickup_date(itemObj.getString("pickup_date"));
+                            vendorItem.setPickup_date(BaseUrl.convertDateFormat(itemObj.getString("pickup_date"),  "dd-MM-yyyy"));
                             vendorItem.setPost_by_id(itemObj.getString("post_by_id"));
 
                             tempVendorListData.add(vendorItem);

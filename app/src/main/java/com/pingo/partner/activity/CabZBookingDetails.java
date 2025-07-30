@@ -343,14 +343,14 @@ public class CabZBookingDetails extends AppCompatActivity {
         }
         ///////////////////////////////////
         if (bookingModel.getPickup_date() != null) {
-            date_text.setText(bookingModel.getPickup_date());
+            date_text.setText(BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy"));
         }
         if (bookingModel.getDistance() != null) {
             booking_package_km.setText(bookingModel.getDistance());
             package_km_layout.setVisibility(View.VISIBLE);
         }else {package_km_layout.setVisibility(View.GONE);}
         if (bookingModel.getDrop_date() != null) {
-            booking_status.setText(bookingModel.getDrop_date());
+            booking_status.setText(BaseUrl.convertDateFormat(bookingModel.getDrop_date(),  "dd-MM-yyyy"));
         }
         if (bookingModel.getDrop_add() != null) {
             pick_up_address_text.setText(bookingModel.getDrop_add());
@@ -367,7 +367,7 @@ public class CabZBookingDetails extends AppCompatActivity {
         if (bookingModel.getPickup_time() != null) {
             if (bookingModel.getPickup_time().contains("AM") || bookingModel.getPickup_time().contains("am") ||
                     bookingModel.getPickup_time().contains("PM") || bookingModel.getPickup_time().contains("pm")) {
-                time_text.setText(Constant.getTimeOnly(context, bookingModel.getPickup_date() + " " + bookingModel.getPickup_time()));
+                time_text.setText(Constant.getTimeOnly(context, BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy") + " " + bookingModel.getPickup_time()));
             } else {
                 time_text.setText(BaseUrl.convert24FormatTo12Format(bookingModel.getPickup_time()));
             }
@@ -654,7 +654,7 @@ public class CabZBookingDetails extends AppCompatActivity {
             String message = "Booking~~ Cabz4U Service " +
                     "\nPickup :" + bookingModel.getPickup_address() +
                     "\nDrop : " + bookingModel.getBooking_to() +
-                    "\nDate :  " + bookingModel.getPickup_date() +
+                    "\nDate :  " + BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy") +
                     "\nTime :  " + bookingModel.getPickup_time() +
                     "\nCab Type :  " + bookingModel.getCab_type() +
                     "\nTrip Type :  " + bookingModel.getTrip_type() +

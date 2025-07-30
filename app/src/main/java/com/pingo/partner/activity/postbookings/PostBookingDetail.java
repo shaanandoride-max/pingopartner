@@ -26,16 +26,13 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.widget.Toolbar;
 import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.android.volley.DefaultRetryPolicy;
-import com.android.volley.NoConnectionError;
 import com.android.volley.Request;
 import com.android.volley.Response;
-import com.android.volley.TimeoutError;
 import com.android.volley.VolleyError;
 import com.android.volley.VolleyLog;
 import com.android.volley.toolbox.StringRequest;
@@ -87,7 +84,7 @@ public class PostBookingDetail extends BaseActivity {
     private TextView booking_track_status;
     private TextView date_text;
     private TextView time_text;
-    private TextView booking_from;
+    private TextView booking_from, booking_to;
     private TextView booking_price;
     private TextView booking_status;
     private TextView booking_cab_type;
@@ -113,13 +110,15 @@ public class PostBookingDetail extends BaseActivity {
 //    private TextView booking_hrs;
     private TextView distance_tv;
     private TextView no_of_people;
-    private TextView booking_days, accepted_vendor_details;
+    private TextView driverEarn, accepted_vendor_details;
     private CardView remark_lyt;
 
     BookingModel bookingModel;
 
     LinearLayout picked, share_btn,
             endBooking, cancel_ride, edit_btn;
+
+    ImageView call_vendor;
 
     private Handler handler = new Handler();
     private Runnable runnable;
@@ -156,8 +155,10 @@ public class PostBookingDetail extends BaseActivity {
         this.bookingId = findViewById(R.id.booking_id);
         this.time_text = findViewById(R.id.time_text);
         this.booking_from = findViewById(R.id.booking_from);
+        this.booking_to = findViewById(R.id.booking_to);
         this.remark_lyt = findViewById(R.id.remark_lyt);
 
+        this.call_vendor = findViewById(R.id.call_vendor);
         this.accepted_vendor_details = findViewById(R.id.accepted_vendor_details);
         this.vendor_contact_details = findViewById(R.id.contact_details);
 
@@ -200,7 +201,7 @@ public class PostBookingDetail extends BaseActivity {
         this.distance_tv = findViewById(R.id.distance_tv);
 //        this.booking_hrs = findViewById(R.id.booking_hrs);
         this.no_of_people = findViewById(R.id.no_of_people);
-        this.booking_days = findViewById(R.id.booking_days);
+        this.driverEarn = findViewById(R.id.driverEarn);
         ///////////////////
 
         Intent intent = getIntent();
@@ -219,6 +220,10 @@ public class PostBookingDetail extends BaseActivity {
                     (dialog, id) -> dialog.cancel());
             AlertDialog alert11 = builder1.create();
             alert11.show();
+        });
+
+        call_vendor.setOnClickListener(v -> {
+            BaseUrl.call(PostBookingDetail.this, bookingModel.getAccept_vendor_contact());
         });
 
         endBooking.setOnClickListener(new View.OnClickListener() {
@@ -517,12 +522,9 @@ public class PostBookingDetail extends BaseActivity {
             no_of_people.setText(bookingModel.getNo_of_people());
         }
         if (bookingModel.getNo_of_days() != null) {
-            booking_days.setText(bookingModel.getNo_of_days());
+            driverEarn.setText(bookingModel.getNo_of_days());
         }
-        if (bookingModel.getNo_of_days().trim().equalsIgnoreCase("0")) {
-            findViewById(R.id.dayslayout).setVisibility(View.GONE);
-//            findViewById(R.id.daysview).setVisibility(View.GONE);
-        }
+
         if (bookingModel.getExtra_price().trim().equalsIgnoreCase("0")) {
             findViewById(R.id.extralayout).setVisibility(View.GONE);
         }
@@ -544,7 +546,7 @@ public class PostBookingDetail extends BaseActivity {
                 booking_track_status.setTextColor(context.getResources().getColor(R.color.colorPrimary));
             } else if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
                 booking_track_status.setText(context.getResources().getString(R.string.pending1));
-                booking_track_status.setTextColor(context.getResources().getColor(R.color.yellow));
+                booking_track_status.setTextColor(context.getResources().getColor(R.color.blue));
                 passEditActionLayout.setVisibility(View.VISIBLE);
                 pass_btn.setVisibility(View.GONE);
                 edit_btn.setVisibility(View.VISIBLE);
@@ -587,13 +589,14 @@ public class PostBookingDetail extends BaseActivity {
         }
 
         if (bookingModel.getPickup_date() != null) {
-            date_text.setText(bookingModel.getPickup_date());
+            date_text.setText(BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy"));
         }
 
         if (bookingModel.getDrop_date() != null) {
-            booking_status.setText(bookingModel.getDrop_date());
+            booking_status.setText(BaseUrl.convertDateFormat(bookingModel.getDrop_date(),  "dd-MM-yyyy"));
         }
-        if (bookingModel.getDrop_date().startsWith("0000")) {
+        if (bookingModel.getDrop_date().startsWith("0000") ||
+                (bookingModel.getTrip_type() != null && bookingModel.getTrip_type().equalsIgnoreCase("round trip"))) {
             findViewById(R.id.dropdatelayout).setVisibility(View.GONE);
 //            findViewById(R.id.dropview).setVisibility(View.GONE);
         }
@@ -613,9 +616,9 @@ public class PostBookingDetail extends BaseActivity {
         if (bookingModel.getBooking_from() != null) {
             booking_from.setText(bookingModel.getBooking_from());
         }
-        /*if (bookingModel.getBooking_to() != null) {
+        if (bookingModel.getBooking_to() != null) {
             booking_to.setText(bookingModel.getBooking_to());
-        }*/
+        }
 
         if (bookingModel.getPrice() != null && !bookingModel.getPrice().equalsIgnoreCase("0")) {
             booking_price.setText(context.getResources().getString(R.string.currency) + bookingModel.getPrice());
@@ -632,6 +635,15 @@ public class PostBookingDetail extends BaseActivity {
 //                throw new RuntimeException(e);
             }
         }
+
+        if (bookingModel.getAdmin_commission() != null) {
+            int adminCommision = Integer.parseInt(bookingModel.getAdmin_commission());
+            int totalAmount = Integer.parseInt(bookingModel.getPrice());
+
+            driverEarn.setText(context.getResources().getString(R.string.currency) + (totalAmount - adminCommision));
+
+        }
+
         if (bookingModel.getCab_type() != null) {
             booking_cab_type.setText(bookingModel.getCab_type());
         }

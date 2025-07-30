@@ -122,7 +122,7 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         }
 
         if (bookingModel.getPickup_date() != null) {
-            holder1.date_text.setText(bookingModel.getPickup_date());
+            holder1.date_text.setText(BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy"));
         }
 
         if (bookingModel.getCab_type() != null) {
@@ -207,7 +207,7 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 String message = "Vehicle Available ~~ Pingo Partner Service " +
                         "\nFrom :" + bookingModel.getPickup_address() +
                         "\nTo : " + bookingModel.getBooking_to() +
-                        "\nDate :  " + bookingModel.getPickup_date() +
+                        "\nDate :  " + BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy") +
                         "\nTime :  " + bookingModel.getPickup_time() +
                         "\nCar Type :  " + bookingModel.getCab_type() +
                         "\nYou can also book your taxi from Pingo Partner App and register your vehicle from the below link" +
@@ -235,7 +235,7 @@ public class AvailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 String message = "Vehicle Available ~~ Pingo Partner Service " +
                         "\nFrom :" + bookingModel.getPickup_address() +
                         "\nTo : " + bookingModel.getBooking_to() +
-                        "\nDate :  " + bookingModel.getPickup_date() +
+                        "\nDate :  " + BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy") +
                         "\nTime :  " + bookingModel.getPickup_time() +
                         "\nCar Type :  " + bookingModel.getCab_type() +
                         "\nYou can also book your taxi from Pingo Partner App and register your vehicle from the below link" +

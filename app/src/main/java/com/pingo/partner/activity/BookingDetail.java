@@ -20,8 +20,6 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.AdapterView;
@@ -37,7 +35,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.widget.AppCompatButton;
-import androidx.appcompat.widget.Toolbar;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 
@@ -63,7 +60,6 @@ import com.pingo.partner.model.DriverList;
 import com.pingo.partner.service.AddMoneyToWallet;
 import com.pingo.partner.util.BaseActivity;
 import com.pingo.partner.util.BaseUrl;
-import com.pingo.partner.util.Constants;
 import com.pingo.partner.util.CustomVolleyJsonRequest;
 import com.pingo.partner.util.UserStatusChecker;
 
@@ -135,7 +131,7 @@ public class BookingDetail extends BaseActivity {
 
     private TextView distance_tv;
     private TextView no_of_people;
-    private TextView booking_days;
+    private TextView driverEarn;
 
     private TextView bidamt;
     private TextView luggage_tv, vendor_details;
@@ -247,7 +243,7 @@ public class BookingDetail extends BaseActivity {
         /////////////////
         this.distance_tv = findViewById(R.id.distance_tv);
         this.no_of_people = findViewById(R.id.no_of_people);
-        this.booking_days = findViewById(R.id.booking_days);
+        this.driverEarn = findViewById(R.id.driverEarn);
         this.luggage_tv = findViewById(R.id.luggage_tv);
         this.share_btn = findViewById(R.id.share_btn);
         ///////////////////
@@ -658,25 +654,24 @@ public class BookingDetail extends BaseActivity {
             findViewById(R.id.bookinghrsview).setVisibility(View.GONE);
             findViewById(R.id.bookinghrslayout).setVisibility(View.GONE);
         }*/
-//        Toast.makeText(context,bookingModel.getNo_of_people()+ "", Toast.LENGTH_SHORT).show();
+//        Toast.makeText(context,bookingModel.getNo_of_people() + "", Toast.LENGTH_SHORT).show();
+
         if (bookingModel.getNo_of_people() != null) {
             no_of_people.setText(bookingModel.getNo_of_people());
         }
         if (bookingModel.getNo_of_days() != null) {
-            booking_days.setText(bookingModel.getNo_of_days());
+            driverEarn.setText(bookingModel.getNo_of_days());
         }
-//        Toast.makeText(context, bookingModel.getNo_of_days()+"", Toast.LENGTH_SHORT).show();
-        if (bookingModel.getNo_of_days().trim().equalsIgnoreCase("0")) {
-            findViewById(R.id.dayslayout).setVisibility(View.GONE);
-        }
+
         ///////////////////////////////////
         if (bookingModel.getPickup_date() != null) {
-            date_text.setText(bookingModel.getPickup_date());
+            date_text.setText(BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy"));
         }
         if (bookingModel.getDrop_date() != null) {
-            booking_status.setText(bookingModel.getDrop_date());
+            booking_status.setText(BaseUrl.convertDateFormat(bookingModel.getDrop_date(),  "dd-MM-yyyy"));
         }
-        if (bookingModel.getDrop_date().startsWith("0000")) {
+        if (bookingModel.getDrop_date().startsWith("0000")||
+                (bookingModel.getTrip_type() != null && !bookingModel.getTrip_type().equalsIgnoreCase("round trip"))) {
             findViewById(R.id.dropdatelayout).setVisibility(View.GONE);
 //            findViewById(R.id.dropview).setVisibility(View.GONE);
         }
@@ -730,7 +725,7 @@ public class BookingDetail extends BaseActivity {
 
 
         if (bookingModel.getPrice() != null && !bookingModel.getPrice().trim().equalsIgnoreCase("0")) {
-//            llprice.setVisibility(View.VISIBLE);
+            llprice.setVisibility(View.VISIBLE);
             booking_price.setText(context.getResources().getString(R.string.currency) + bookingModel.getPrice());
             if (bookingModel.getAdmin_commission() != null) {
                 booking_admin_commision.setText(bookingModel.getAdmin_commission());
@@ -825,11 +820,13 @@ public class BookingDetail extends BaseActivity {
                 tvVendorCommission.setVisibility(View.GONE);
             }
 
-            if (adminCommision > totalAmount - adminCommision) {
+            /*if (adminCommision > totalAmount - adminCommision) {
                 tvVendorPrice.setText("Vendor Amount: " + context.getResources().getString(R.string.currency) + (totalAmount - adminCommision));
             } else {
                 tvVendorPrice.setVisibility(View.GONE);
-            }
+            }*/
+
+            driverEarn.setText(context.getResources().getString(R.string.currency) + (totalAmount - adminCommision));
 
         }
 
@@ -855,7 +852,7 @@ public class BookingDetail extends BaseActivity {
         if (bookingModel.getStatus() != null) {
             if (bookingModel.getStatus().equalsIgnoreCase("vendor_pass")) {
                 booking_track_status.setText(context.getResources().getString(R.string.pending1));
-                booking_track_status.setTextColor(context.getResources().getColor(R.color.yellow));
+                booking_track_status.setTextColor(context.getResources().getColor(R.color.blue));
                 if (bookingModel.getDirect_pay() != null && bookingModel.getDirect_pay().equalsIgnoreCase("true")) {
                     accept_lyt.setVisibility(View.VISIBLE);
                 }else{
@@ -1121,7 +1118,7 @@ public class BookingDetail extends BaseActivity {
                     message += "\n📍 Drop: " + bookingModel.getBooking_to();
                 }
                 if (!bookingModel.getPickup_date().isEmpty()) {
-                    message += "\n📅 Date: " + bookingModel.getPickup_date();
+                    message += "\n📅 Date: " + BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy");
                 }
                 if (!bookingModel.getPickup_time().isEmpty()) {
                     message += "\n⏰ Time: " + bookingModel.getPickup_time();

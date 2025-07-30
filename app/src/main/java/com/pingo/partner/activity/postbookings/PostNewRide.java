@@ -625,7 +625,7 @@ public class PostNewRide extends BaseActivity {
         }
 
         if (bookingModel.getPickup_date() != null) {
-            et_pickup_date.setText(convertDateFormat(bookingModel.getPickup_date(), "yyyy-MM-dd", "dd-MM-yyyy"));
+            et_pickup_date.setText(BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy"));
             date = bookingModel.getPickup_date();
         }
 

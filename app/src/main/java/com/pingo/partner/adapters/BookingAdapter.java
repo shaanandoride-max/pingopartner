@@ -801,7 +801,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             holder1.contactLayout.setVisibility(View.VISIBLE);
                         }
                         holder1.booking_track_status.setText(context.getResources().getString(R.string.pending1));
-                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.yellow));
+                        holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.blue));
                     } else if (bookingModel.getStatus().equalsIgnoreCase("booked")) {
                         holder1.booking_track_status.setText("Pending");
                         holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_yellow));
@@ -821,10 +821,10 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
                         if (bookingModel.getDriver_id().equalsIgnoreCase("0")) {
                             holder1.booking_track_status.setText("Accepted");
-                            holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.blue));
+                            holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
                         } else {
                             holder1.booking_track_status.setText("Accepted & Assigned");
-                            holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.dark_blue));
+                            holder1.booking_track_status.setTextColor(context.getResources().getColor(R.color.green));
                         }
                     } else if (bookingModel.getStatus().equalsIgnoreCase("cancelled")) {
                         holder1.booking_track_status.setText("Cancelled");
@@ -905,7 +905,7 @@ public class BookingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
                 if (bookingModel.getBookingOwnerType().equalsIgnoreCase("Pingo")) {
                     if (bookingModel.getPickup_date() != null) {
-                        holder1.date_text.setText(convertDateFormat(bookingModel.getPickup_date(), "yyyy-MM-dd", "dd-MM-yyyy"));
+                        holder1.date_text.setText(BaseUrl.convertDateFormat(bookingModel.getPickup_date(),  "dd-MM-yyyy"));
                     }
                 } else {
                     holder1.date_text.setText(bookingModel.getPickup_date());
